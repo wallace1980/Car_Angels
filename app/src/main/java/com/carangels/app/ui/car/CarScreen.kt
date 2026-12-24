@@ -14,6 +14,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +30,14 @@ import com.carangels.app.ui.BackButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CarScreen(viewModel: CarViewModel, onBack: () -> Unit, onEdit: () -> Unit, onOpenEngine: () -> Unit) {
+fun CarScreen(
+    viewModel: CarViewModel,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onOpenCard: () -> Unit,
+    onOpenModels: () -> Unit,
+    onOpenStore: () -> Unit,
+) {
     val car by viewModel.car.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(
@@ -51,6 +59,7 @@ fun CarScreen(viewModel: CarViewModel, onBack: () -> Unit, onEdit: () -> Unit, o
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
+                    TextButton(onOpenCard) { Text(stringResource(R.string.card_open)) }
                     IconButton(onEdit) { Icon(Icons.Default.Edit, stringResource(R.string.car_edit)) }
                 },
             )
@@ -62,9 +71,9 @@ fun CarScreen(viewModel: CarViewModel, onBack: () -> Unit, onEdit: () -> Unit, o
                 Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.car_tab_assistant)) })
             }
             if (tab == 0) {
-                DocumentsTab(viewModel)
+                DocumentsTab(viewModel, onOpenStore)
             } else {
-                AssistantTab(viewModel, car?.name.orEmpty(), onOpenEngine)
+                AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels)
             }
         }
     }

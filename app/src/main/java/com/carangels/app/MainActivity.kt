@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -14,12 +15,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.carangels.app.ui.car.CarScreen
 import com.carangels.app.ui.car.CarViewModel
-import com.carangels.app.ui.engine.EngineScreen
-import com.carangels.app.ui.engine.EngineViewModel
+import com.carangels.app.ui.card.CardScreen
+import com.carangels.app.ui.card.CardViewModel
 import com.carangels.app.ui.garage.EditCarScreen
 import com.carangels.app.ui.garage.EditCarViewModel
 import com.carangels.app.ui.garage.GarageScreen
 import com.carangels.app.ui.garage.GarageViewModel
+import com.carangels.app.ui.settings.SettingsScreen
+import com.carangels.app.ui.settings.SettingsTab
+import com.carangels.app.ui.settings.SettingsViewModel
 import com.carangels.app.ui.theme.CarAngelsTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,29 +44,41 @@ private fun CarAngelsNavigation(container: AppContainer) {
                 viewModel = viewModelOf { GarageViewModel(container.garage) },
                 onOpenCar = { nav.navigate("car/$it") },
                 onAddCar = { nav.navigate("edit") },
-                onOpenEngine = { nav.navigate("engine") },
+                onOpenSettings = { nav.navigate("settings/${SettingsTab.MODELS}") },
             )
         }
         composable("car/{carId}") { entry ->
             val carId = checkNotNull(entry.arguments?.getString("carId"))
+            val resources = LocalResources.current
             CarScreen(
-                viewModel = viewModelOf { CarViewModel(carId, container) },
+                viewModel = viewModelOf { CarViewModel(carId, container) { resources.getString(it.label) } },
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate("edit?carId=$carId") },
-                onOpenEngine = { nav.navigate("engine") },
+                onOpenCard = { nav.navigate("card/$carId") },
+                onOpenModels = { nav.navigate("settings/${SettingsTab.MODELS}") },
+                onOpenStore = { nav.navigate("settings/${SettingsTab.STORE}") },
+            )
+        }
+        composable("card/{carId}") { entry ->
+            val carId = checkNotNull(entry.arguments?.getString("carId"))
+            CardScreen(
+                viewModel = viewModelOf { CardViewModel(carId, container.garage) },
+                onBack = { nav.popBackStack() },
+                onEdit = { nav.navigate("edit?carId=$carId") },
             )
         }
         composable("edit?carId={carId}") { entry ->
             val carId = entry.arguments?.getString("carId")
             EditCarScreen(
-                viewModel = viewModelOf { EditCarViewModel(carId, container.garage) },
+                viewModel = viewModelOf { EditCarViewModel(carId, container.garage, container.photoFinder) },
                 onDone = { nav.popBackStack() },
                 onDeleted = { nav.popBackStack("garage", inclusive = false) },
             )
         }
-        composable("engine") {
-            EngineScreen(
-                viewModel = viewModelOf { EngineViewModel(container) },
+        composable("settings/{tab}") { entry ->
+            SettingsScreen(
+                viewModel = viewModelOf { SettingsViewModel(container) },
+                startTab = SettingsTab.valueOf(checkNotNull(entry.arguments?.getString("tab"))),
                 onBack = { nav.popBackStack() },
             )
         }

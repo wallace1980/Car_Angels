@@ -7,10 +7,13 @@ import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +23,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,7 +32,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -48,18 +56,22 @@ import coil3.compose.AsyncImage
 import com.carangels.app.R
 import com.carangels.app.data.CarDocument
 import com.carangels.app.data.DocumentKind
+import com.carangels.app.data.PagePictures
+import com.carangels.app.data.ReadState
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
+import com.carangels.app.ui.rememberPage
 import java.io.File
 
 private val DOCUMENT_TYPES = arrayOf("application/pdf", "image/*", "video/*")
 
 @Composable
-fun DocumentsTab(viewModel: CarViewModel) {
+fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
     val documents = viewModel.documents.collectAsStateWithLifecycle().value ?: return
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(OpenMultipleDocuments(), viewModel::addDocuments)
     var deleting by remember { mutableStateOf<CarDocument?>(null) }
+    var renaming by remember { mutableStateOf<CarDocument?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         if (viewModel.importing) {
@@ -72,6 +84,12 @@ fun DocumentsTab(viewModel: CarViewModel) {
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
+        }
+        if (viewModel.limitReached) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(stringResource(R.string.documents_limit), color = MaterialTheme.colorScheme.error)
+                TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
+            }
         }
         if (documents.isEmpty()) {
             if (!viewModel.importing) {
@@ -96,12 +114,15 @@ fun DocumentsTab(viewModel: CarViewModel) {
                 }
                 items(documents, key = { it.id }) { document ->
                     val file = viewModel.file(document)
-                    DocumentRow(document, file, onOpen = { context.open(document, file) }, onDelete = { deleting = document })
+                    DocumentRow(document, file, viewModel.pictures, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document })
                 }
             }
         }
     }
 
+    renaming?.let { document ->
+        RenameDialog(document, onConfirm = { viewModel.renameDocument(document, it) }, onDismiss = { renaming = null })
+    }
     deleting?.let { document ->
         ConfirmDelete(
             title = stringResource(R.string.documents_delete_title, document.title),
@@ -113,7 +134,14 @@ fun DocumentsTab(viewModel: CarViewModel) {
 }
 
 @Composable
-private fun DocumentRow(document: CarDocument, file: File, onOpen: () -> Unit, onDelete: () -> Unit) {
+private fun DocumentRow(
+    document: CarDocument,
+    file: File,
+    pictures: PagePictures,
+    onOpen: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val kind = stringResource(
         when (document.kind) {
             DocumentKind.PDF -> R.string.kind_pdf
@@ -132,8 +160,11 @@ private fun DocumentRow(document: CarDocument, file: File, onOpen: () -> Unit, o
                     .background(MaterialTheme.colorScheme.secondaryContainer),
                 Alignment.Center,
             ) {
+                val first = if (document.kind == DocumentKind.IMAGE) null else rememberPage(pictures, document, page = 1, width = 160)
                 if (document.kind == DocumentKind.IMAGE) {
                     AsyncImage(file, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else if (first != null) {
+                    Image(first.asImageBitmap(), contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Text(
                         kind,
@@ -143,16 +174,50 @@ private fun DocumentRow(document: CarDocument, file: File, onOpen: () -> Unit, o
                 }
             }
         },
-        supportingContent = { Text("$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}") },
+        supportingContent = {
+            Text("$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}\n${readStatus(document)}")
+        },
         trailingContent = {
-            IconButton(onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.documents_delete_action)) }
+            Row {
+                IconButton(onRename) { Icon(Icons.Default.Edit, stringResource(R.string.documents_rename)) }
+                IconButton(onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.documents_delete_action)) }
+            }
         },
     ) {
         Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-private fun Context.open(document: CarDocument, file: File) {
+@Composable
+private fun readStatus(document: CarDocument): String = when (document.readState) {
+    ReadState.WAITING ->
+        if (document.pageCount == 0) stringResource(R.string.documents_waiting)
+        else stringResource(R.string.documents_reading, document.pagesRead, document.pageCount)
+    ReadState.READY -> stringResource(R.string.documents_ready)
+    ReadState.FAILED -> stringResource(R.string.documents_unreadable)
+}
+
+/** Photos and videos are found by their title, so a good one matters. */
+@Composable
+private fun RenameDialog(document: CarDocument, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var title by remember { mutableStateOf(document.title) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.documents_rename)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (document.kind != DocumentKind.PDF) Text(stringResource(R.string.documents_rename_body))
+                OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton({ onDismiss(); onConfirm(title.trim()) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+fun Context.open(document: CarDocument, file: File) {
     val uri = FileProvider.getUriForFile(this, "$packageName.files", file, document.title)
     val view = Intent(Intent.ACTION_VIEW)
         .setDataAndType(uri, document.mimeType)

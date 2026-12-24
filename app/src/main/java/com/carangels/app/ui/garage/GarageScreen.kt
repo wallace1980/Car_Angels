@@ -15,13 +15,14 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,14 +62,16 @@ fun GarageScreen(
     viewModel: GarageViewModel,
     onOpenCar: (String) -> Unit,
     onAddCar: () -> Unit,
-    onOpenEngine: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val cars by viewModel.cars.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.garage_title), style = MaterialTheme.typography.headlineMedium) },
-                actions = { TextButton(onOpenEngine) { Text(stringResource(R.string.garage_engine)) } },
+                actions = {
+                    IconButton(onOpenSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings_title)) }
+                },
             )
         },
         floatingActionButton = {
@@ -166,7 +169,7 @@ private fun CarStamp(entry: CarWithCount, photo: File?, onClick: () -> Unit) {
     }
 }
 
-/** The car's photo, or a drawn car when there is none. [photo] is a File or a Uri. */
+/** The car's photo, or a drawn car when there is none. [photo] is a File, a Uri or JPEG bytes. */
 @Composable
 fun CarPhoto(photo: Any?, modifier: Modifier = Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {

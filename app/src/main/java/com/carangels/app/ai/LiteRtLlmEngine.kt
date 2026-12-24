@@ -10,6 +10,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.ThinkingConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +35,6 @@ class LiteRtLlmEngine(
     // Guards everything below. Held for a whole answer, so a model is never closed while it is writing.
     private val mutex = Mutex()
     private var engine: Engine? = null
-    private var conversation: Conversation? = null
-    private var conversationKey: Pair<String, String>? = null
 
     override suspend fun load(model: File, choice: Accelerator?) = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -66,6 +65,8 @@ class LiteRtLlmEngine(
                         Accelerator.GPU -> Backend.GPU()
                         Accelerator.CPU -> Backend.CPU(threadCount = threads)
                     },
+                    // Room for the instructions, excerpts, recent questions and the answer. More would cost memory.
+                    maxNumTokens = MAX_TOKENS,
                     // Keeps the prepared weights, which makes the next load much faster.
                     cacheDir = context.cacheDir.path,
                 ),
@@ -95,31 +96,26 @@ class LiteRtLlmEngine(
 
     override fun reply(request: ChatRequest): Flow<String> = flow {
         mutex.withLock {
-            val active = conversationFor(request)
-            val answer = StringBuilder()
-            var finished = false
-            try {
-                active.sendMessageStream(request.question).collect {
-                    answer.append(it.toString())
-                    emit(answer.toString())
-                }
-                finished = true
-            } finally {
-                // A stopped or failed answer leaves the conversation half-written, so start afresh next time.
-                if (!finished) {
-                    runCatching { active.cancelProcess() }
-                    closeConversation()
+            // Every question gets a new conversation. Old excerpts would otherwise fill the model's memory, and
+            // nothing from one car can reach another.
+            conversationFor(request).use { conversation ->
+                val answer = StringBuilder()
+                var finished = false
+                try {
+                    conversation.sendMessageStream(request.question).collect {
+                        answer.append(it.toString())
+                        emit(answer.toString())
+                    }
+                    finished = true
+                } finally {
+                    if (!finished) runCatching { conversation.cancelProcess() }
                 }
             }
         }
     }.flowOn(Dispatchers.IO)
 
-    /** Continues the open conversation, or starts a new one when the car or its instructions changed. */
-    private fun conversationFor(request: ChatRequest): Conversation {
-        val key = request.carId to request.instructions
-        conversation?.takeIf { conversationKey == key }?.let { return it }
-        closeConversation()
-        val opened = checkNotNull(engine) { "no model is loaded" }.createConversation(
+    private fun conversationFor(request: ChatRequest): Conversation =
+        checkNotNull(engine) { "no model is loaded" }.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(request.instructions),
                 initialMessages = request.history.map {
@@ -128,26 +124,18 @@ class LiteRtLlmEngine(
                         ChatRole.ASSISTANT -> Message.model(it.text)
                     }
                 },
+                // Hidden reasoning makes a phone several times slower, and the facts come from the documents.
+                thinkingConfig = ThinkingConfig(enableThinking = false),
             ),
         )
-        conversation = opened
-        conversationKey = key
-        return opened
-    }
-
-    private fun closeConversation() {
-        conversation?.close()
-        conversation = null
-        conversationKey = null
-    }
 
     private fun close() {
-        closeConversation()
         engine?.close()
         engine = null
     }
 
     private companion object {
         const val TAG = "LiteRtLlmEngine"
+        const val MAX_TOKENS = 4096
     }
 }

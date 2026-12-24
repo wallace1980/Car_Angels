@@ -30,6 +30,12 @@ class GarageFiles(private val context: Context) {
         return name
     }
 
+    fun savePhoto(carId: String, jpeg: ByteArray): String {
+        val name = "photo-${UUID.randomUUID()}"
+        File(carFolder(carId).apply { mkdirs() }, name).writeBytes(jpeg)
+        return name
+    }
+
     fun deletePhoto(carId: String, name: String) {
         File(carFolder(carId), name).delete()
     }

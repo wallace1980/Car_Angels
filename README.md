@@ -4,43 +4,83 @@ An Android app for owners of rare and collector cars who maintain and repair the
 
 ## What works today
 
-- **Garage dashboard:** one stamp per car, with photo, name, make, model, year and description.
+- **Garage dashboard:** one stamp per car, with a real photo of the model or the owner's own picture.
 - **Separate space per car:** documents, files and conversation belong to one car and are deleted with it.
-- **Documents:** import PDFs, pictures and videos. They are copied to the phone and open in the phone's own viewer.
-- **AI engine:** import a `.litertlm` model and run it on the NPU, GPU or CPU.
-- **Assistant:** knows the car's details and its document titles.
-- **Private:** the app has no internet permission and is excluded from cloud backup.
+- **Documents:** import PDFs, pictures and videos. The app reads PDF text, and uses text recognition on scanned pages and pictures.
+- **Assistant:** answers from the pages of the car's own documents, cites them, and shows the pages with their drawings under the answer. Tap a page to zoom.
+- **ID card:** a trading card with the car's specifications for ordering parts, shared as a picture and text. Chassis, engine and gearbox numbers are hidden unless the owner shows them.
+- **Models:** a list of free models for phones, with their size. Download, load, import or delete them in **Settings > Models**.
+- **Store:** 50 documents are included, for all cars together, with options for 100 and 200.
 
-Not built yet: the assistant cannot read inside PDFs, pictures or videos. That is the next step, described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Limits to know about
+
+- **Payments are not connected.** The store screen works, but nothing can be bought until products exist in Google Play Console. Debug builds treat the user as premium. Release builds include 50 documents.
+- **Videos are found by title only.** The assistant does not watch them.
+- **Search matches words**, with common English and French workshop synonyms. A question worded very differently from the manual can miss the right page.
+- **Answers can be wrong.** Always check torque values and safety steps on the page shown.
+
+## What leaves the phone
+
+Documents, questions and answers stay on the phone. The app uses the internet for two things:
+
+- Finding car photos on Wikimedia Commons, which receives the make, model and year.
+- Downloading models from Hugging Face.
+
+Google's text recognition library, ML Kit, can also send usage statistics to Google. It processes the pictures on the phone.
 
 ## Run it on Windows
 
 You need Android Studio (for its SDK and JDK) and the API 36 "Google Play Intel x86_64" system image.
 
-In Antigravity or VS Code, open this folder and press **Ctrl+Shift+B**. This creates and starts a Galaxy S25 emulator, builds the app, installs it and opens it. Other actions are under **Terminal > Run Task**.
+In Antigravity or VS Code, open this folder and press **Ctrl+Shift+B**, then choose the virtual phone or the USB phone. Other actions are under **Terminal > Run Task**.
 
 The same from a terminal:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run.ps1
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Target Virtual
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Target Usb
 ```
 
 | Script | Purpose |
 | --- | --- |
-| `run.ps1` | Start the emulator, build, install and open the app |
+| `run.ps1 -Target Virtual` or `Usb` | Build, install and open the app on the chosen phone |
+| `check-phone.ps1` | Check that a USB phone is connected and ready |
 | `gradle.ps1 :app:testDebugUnitTest` | Unit tests |
-| `device-tests.ps1` | Tests on the emulator. **Removes the app and its data from the emulator** |
-| `push-model.ps1 <file>` | Copy a model into the app on the emulator |
-| `logs.ps1` | Live app log |
+| `device-tests.ps1` | Tests on the virtual phone. **Removes the app and its data from it** |
+| `push-model.ps1 <file> -Target Virtual` or `Usb` | Copy a model file from the PC into the app |
+| `logs.ps1 -Target Virtual` or `Usb` | Live app log |
 
-The emulator matches the S25's screen (1080 x 2340, 480 dpi) and Android 16. It is not One UI, and it has no Snapdragon GPU or NPU, so models run on its CPU. Speed can only be judged on a real phone.
+### Virtual phone
 
-## Choosing a model
+It matches the Galaxy S25's screen (1080 x 2340, 480 dpi) and Android 16. It is not One UI, and it has no Snapdragon GPU or NPU, so models run on its CPU. Speed can only be judged on a real phone.
 
-Download a model from the [LiteRT Community](https://huggingface.co/litert-community), copy it to the phone, then use **AI engine > Import a model**.
+### Samsung phone on USB
 
-| Model | Runs on | Notes |
+Written for a Galaxy Z Fold 3, and usable with any recent Android phone.
+
+1. Install the [Samsung USB driver](https://developer.samsung.com/android-usb-driver) on the PC.
+2. On the phone, open **Settings > About phone > Software information** and tap **Build number** seven times.
+3. In **Settings > Developer options**, turn on **USB debugging**.
+4. Plug the phone in, unlock it and accept **Allow USB debugging**.
+5. Run `check-phone.ps1`, or the task **Check the USB phone**.
+
+If Samsung's **Auto Blocker** is on, it blocks USB debugging. It is under **Settings > Security and privacy**.
+
+The Fold 3 has a Snapdragon 888. The NPU libraries in the app need Snapdragon 8 Gen 2 or newer, so this phone uses its GPU, or its CPU if the GPU does not work.
+
+## Models
+
+All come from the [LiteRT Community](https://huggingface.co/litert-community), use the Apache 2.0 licence and need no account. Each download is checked against a known SHA-256.
+
+| Model | Storage | Memory, up to about |
 | --- | --- | --- |
-| [Qwen3-0.6B](https://huggingface.co/litert-community/Qwen3-0.6B) | GPU, CPU | 0.6 GB. Good for testing the app. Its repair advice is not reliable |
-| [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | GPU, CPU | Larger and more capable. Not tested in this app yet |
-| [Gemma3-1B for SM8750](https://huggingface.co/litert-community/Gemma3-1B-IT) | NPU of the S25 | Pick the `sm8750` file. Requires accepting Google's licence. Not tested in this app yet |
+| Gemma 4 E4B | 3.5 GB | 3.3 GB |
+| **Gemma 4 E2B** (recommended) | 2.5 GB | 1.7 GB |
+| Qwen 3.5 2B | 2.1 GB | 4.2 GB |
+| Qwen 2.5 1.5B | 1.6 GB | 2.2 GB |
+| Qwen 3 1.7B | 1.0 GB | 2.5 GB |
+| Qwen 3 0.6B | 0.6 GB | 2.9 GB |
+
+Gemma 4 E2B and Qwen 3 0.6B have been run in this app, on the virtual phone. The others have not. The memory figures are the publisher's.
+
+You can also import another `.litertlm` file, such as one compiled for the Galaxy S25's NPU.

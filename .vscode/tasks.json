@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Car Angels: Run on Galaxy S25",
+      "label": "Car Angels: Run (choose the phone)",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -10,7 +10,9 @@
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}\\scripts\\run.ps1"
+        "${workspaceFolder}\\scripts\\run.ps1",
+        "-Target",
+        "${input:target}"
       ],
       "problemMatcher": [],
       "presentation": {
@@ -23,7 +25,62 @@
       }
     },
     {
-      "label": "Car Angels: Start Galaxy S25 emulator",
+      "label": "Car Angels: Run on virtual Galaxy S25",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run.ps1",
+        "-Target",
+        "Virtual"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Car Angels: Run on USB phone",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run.ps1",
+        "-Target",
+        "Usb"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Car Angels: Check the USB phone",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\check-phone.ps1"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Car Angels: Start virtual Galaxy S25",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -62,7 +119,7 @@
       }
     },
     {
-      "label": "Car Angels: Device tests (clears the app's data)",
+      "label": "Car Angels: Device tests on the virtual phone (clears the app's data)",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -105,7 +162,9 @@
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}\\scripts\\logs.ps1"
+        "${workspaceFolder}\\scripts\\logs.ps1",
+        "-Target",
+        "${input:target}"
       ],
       "problemMatcher": [],
       "presentation": {
@@ -114,7 +173,7 @@
       }
     },
     {
-      "label": "Car Angels: Copy a model to the emulator",
+      "label": "Car Angels: Copy a model to the phone",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -123,7 +182,10 @@
         "Bypass",
         "-File",
         "${workspaceFolder}\\scripts\\push-model.ps1",
-        "${input:model}"
+        "-Model",
+        "${input:model}",
+        "-Target",
+        "${input:target}"
       ],
       "problemMatcher": [],
       "presentation": {
@@ -133,6 +195,22 @@
     }
   ],
   "inputs": [
+    {
+      "id": "target",
+      "type": "pickString",
+      "description": "Which phone?",
+      "options": [
+        {
+          "label": "Virtual Galaxy S25",
+          "value": "Virtual"
+        },
+        {
+          "label": "Real phone on USB",
+          "value": "Usb"
+        }
+      ],
+      "default": "Virtual"
+    },
     {
       "id": "model",
       "type": "promptString",

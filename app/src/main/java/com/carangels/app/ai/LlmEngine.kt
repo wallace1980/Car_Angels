@@ -12,9 +12,8 @@ sealed interface EngineState {
     data class Failed(val model: String, val reason: String) : EngineState
 }
 
-/** One question about one car. */
+/** One question about one car. [question] already includes the document excerpts to use. */
 data class ChatRequest(
-    val carId: String,
     val instructions: String,
     val history: List<ChatMessage>,
     val question: String,

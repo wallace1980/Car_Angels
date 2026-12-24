@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission on purpose: cars, documents and conversations stay on the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only for downloading models and finding car photos. Documents and conversations stay on the phone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".CarAngelsApp"

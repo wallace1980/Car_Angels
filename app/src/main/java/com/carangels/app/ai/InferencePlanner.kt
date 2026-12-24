@@ -4,6 +4,9 @@ class ModelNotUsableException(message: String) : Exception(message)
 
 /** Decides which accelerators to try for a model, best first. */
 object InferencePlanner {
+    /** No model may use more than 6 GB, whatever the phone. */
+    const val MAX_MODEL_MEMORY = 6_000_000_000L
+
     // NPU models are compiled for one chip, and the publisher puts that chip in the file name.
     private val CHIP_IN_NAME = Regex("""(?:sm|qcs|mt)\d{4}""", RegexOption.IGNORE_CASE)
 
@@ -21,7 +24,7 @@ object InferencePlanner {
         skipped: Set<Accelerator>,
     ): List<Accelerator> {
         // Weights stay in memory while the model runs, next to Android and its working buffers.
-        if (modelBytes > device.totalMemory * 0.6) {
+        if (modelBytes > minOf((device.totalMemory * 0.6).toLong(), MAX_MODEL_MEMORY)) {
             throw ModelNotUsableException("this model is too large for the phone's memory")
         }
 

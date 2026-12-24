@@ -1,0 +1,142 @@
+package com.carangels.app.ui.garage
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.carangels.app.data.Car
+import com.carangels.app.data.CarPhotoFinder
+import com.carangels.app.data.CarSpec
+import com.carangels.app.data.FoundPhoto
+import com.carangels.app.data.GarageRepository
+import com.carangels.app.data.NewPhoto
+import com.carangels.app.data.PhotosBusyException
+import com.carangels.app.data.SpecField
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.json.JSONException
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+
+class EditCarViewModel(
+    carId: String?,
+    private val garage: GarageRepository,
+    private val finder: CarPhotoFinder,
+) : ViewModel() {
+    val isNew = carId == null
+    var car by mutableStateOf(Car(id = carId ?: UUID.randomUUID().toString(), name = "", createdAt = System.currentTimeMillis()))
+        private set
+    val specs = mutableStateMapOf<SpecField, String>()
+
+    var newPhoto by mutableStateOf<NewPhoto?>(null)
+        private set
+    var foundPhotos by mutableStateOf(emptyList<FoundPhoto>())
+        private set
+    var searching by mutableStateOf(false)
+        private set
+    var searchMessage by mutableStateOf<SearchMessage?>(null)
+        private set
+    private var search: Job? = null
+
+    var finished by mutableStateOf(false)
+        private set
+    var deleted by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+    private var busy by mutableStateOf(!isNew)
+
+    val canSave get() = car.name.isNotBlank() && !busy
+    val savedPhoto: File? get() = garage.photoFile(car)
+
+    enum class SearchMessage { NOTHING, BUSY, OFFLINE }
+
+    init {
+        if (carId != null) {
+            viewModelScope.launch {
+                garage.car(carId)?.let { car = it }
+                garage.observeSpecs(carId).first().forEach { specs[it.field] = it.value }
+                busy = false
+                if (car.photo == null) findPhotos()
+            }
+        }
+    }
+
+    fun edit(changed: Car) {
+        val renamed = changed.make != car.make || changed.model != car.model || changed.year != car.year
+        car = changed
+        // Looks for photos once the owner stops typing. A photo already on the stamp is never replaced by itself.
+        if (renamed && car.photo == null) findPhotos(wait = 1200)
+    }
+
+    fun findPhotos(wait: Long = 0) {
+        search?.cancel()
+        searching = false
+        if (car.make.isBlank() || car.model.isBlank()) return
+        search = viewModelScope.launch {
+            delay(wait)
+            searching = true
+            searchMessage = null
+            try {
+                foundPhotos = finder.find(car.make.trim(), car.model.trim(), car.year)
+                if (foundPhotos.isEmpty()) searchMessage = SearchMessage.NOTHING
+                if (car.photo == null && newPhoto !is NewPhoto.Own) newPhoto = foundPhotos.firstOrNull()?.let(NewPhoto::Found)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: PhotosBusyException) {
+                Log.w("EditCar", "Photo service is busy: ${e.message}")
+                searchMessage = SearchMessage.BUSY
+            } catch (e: IOException) {
+                Log.w("EditCar", "Photo search failed", e)
+                searchMessage = SearchMessage.OFFLINE
+            } catch (_: JSONException) {
+                searchMessage = SearchMessage.OFFLINE
+            } finally {
+                searching = false
+            }
+        }
+    }
+
+    fun usePhoto(photo: NewPhoto) {
+        newPhoto = photo
+    }
+
+    fun save() {
+        busy = true
+        viewModelScope.launch {
+            try {
+                val filled = specs.filterValues { it.isNotBlank() }.map { (field, value) -> CarSpec(car.id, field, value.trim()) }
+                garage.saveCar(car.trimmed(), filled, newPhoto)
+                finished = true
+            } catch (e: IOException) {
+                error = e.message ?: e.toString()
+                busy = false
+            }
+        }
+    }
+
+    fun delete() {
+        busy = true
+        viewModelScope.launch {
+            garage.deleteCar(car.id)
+            deleted = true
+        }
+    }
+
+    private fun Car.trimmed() = copy(
+        name = name.trim(),
+        make = make.trim(),
+        model = model.trim(),
+        engine = engine.trim(),
+        mileage = mileage.trim(),
+        chassisNumber = chassisNumber.trim(),
+        description = description.trim(),
+    )
+}

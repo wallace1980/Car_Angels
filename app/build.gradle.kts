@@ -15,12 +15,15 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     // One APK for phones (with the large Qualcomm NPU libraries) and a light one for the emulator.
     splits {
@@ -47,7 +50,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // The test user is premium: every option in the store is unlocked.
+            buildConfigField("boolean", "PREMIUM_TEST_USER", "true")
+        }
         release {
+            buildConfigField("boolean", "PREMIUM_TEST_USER", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -82,6 +90,10 @@ dependencies {
 
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
+
+    // Reads the owner's documents on the phone: text from PDFs, and OCR for scans and photos.
+    implementation(libs.pdfbox)
+    implementation(libs.mlkit.text)
 
     // On-device LLM runtime (CPU and GPU), plus the Qualcomm NPU libraries (arm64 only).
     implementation(libs.litertlm)

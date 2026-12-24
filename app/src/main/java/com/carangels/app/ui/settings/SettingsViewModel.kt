@@ -1,4 +1,4 @@
-package com.carangels.app.ui.engine
+package com.carangels.app.ui.settings
 
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -8,19 +8,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carangels.app.AppContainer
 import com.carangels.app.ai.Accelerator
+import com.carangels.app.ai.CatalogModel
 import com.carangels.app.ai.EngineState
+import com.carangels.app.data.DocumentPlan
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 
-class EngineViewModel(container: AppContainer) : ViewModel() {
-    private val store = container.models
+class SettingsViewModel(container: AppContainer) : ViewModel() {
+    private val models = container.models
     private val settings = container.aiSettings
     private val probe = container.deviceProbe
     private val llm = container.llm
 
-    val state = llm.state
-    val models = store.models
+    val engine = llm.state
+    val installed = models.models
+    val downloads = models.downloads
 
     var device by mutableStateOf(probe.profile())
         private set
@@ -35,9 +40,19 @@ class EngineViewModel(container: AppContainer) : ViewModel() {
     var importError by mutableStateOf<String?>(null)
         private set
 
+    val store = container.store
+    val documentCount = container.garage.observeDocumentCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     init {
-        store.refresh()
+        models.refresh()
     }
+
+    fun use(plan: DocumentPlan) = store.use(plan)
+
+    fun download(model: CatalogModel, wifiOnly: Boolean) = models.download(model, wifiOnly)
+
+    fun cancelDownload(model: CatalogModel) = models.cancelDownload(model)
 
     fun choose(accelerator: Accelerator?) {
         settings.choice = accelerator
@@ -49,14 +64,14 @@ class EngineViewModel(container: AppContainer) : ViewModel() {
         importError = null
         viewModelScope.launch {
             try {
-                store.import(source) { importProgress = it }
+                models.import(source) { importProgress = it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // Other apps supply this file and can fail in any way.
                 importError = e.message ?: e.toString()
             } finally {
                 importProgress = null
-                device = probe.profile()
+                refreshPhone()
             }
         }
     }
@@ -64,26 +79,26 @@ class EngineViewModel(container: AppContainer) : ViewModel() {
     fun load(model: File) {
         viewModelScope.launch {
             llm.load(model, choice)
-            refreshAfterEngineChange()
+            refreshPhone()
         }
     }
 
     fun unload() {
         viewModelScope.launch {
             llm.unload()
-            refreshAfterEngineChange()
+            refreshPhone()
         }
     }
 
     fun delete(model: File) {
         viewModelScope.launch {
-            if ((state.value as? EngineState.Ready)?.model == model.name) llm.unload()
-            store.delete(model)
-            refreshAfterEngineChange()
+            if ((engine.value as? EngineState.Ready)?.model == model.name) llm.unload()
+            models.delete(model)
+            refreshPhone()
         }
     }
 
-    private fun refreshAfterEngineChange() {
+    private fun refreshPhone() {
         device = probe.profile()
         skipped = settings.crashed
     }

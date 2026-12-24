@@ -1,10 +1,13 @@
 package com.carangels.app.ui.garage
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +17,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,81 +48,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.carangels.app.R
-import com.carangels.app.data.Car
-import com.carangels.app.data.GarageRepository
+import com.carangels.app.data.NewPhoto
+import com.carangels.app.data.SpecField
+import com.carangels.app.data.SpecGroup
 import com.carangels.app.ui.BackButton
 import com.carangels.app.ui.ConfirmDelete
-import kotlinx.coroutines.launch
-import java.io.File
-import java.io.IOException
-import java.util.UUID
-
-class EditCarViewModel(carId: String?, private val garage: GarageRepository) : ViewModel() {
-    val isNew = carId == null
-    var car by mutableStateOf(Car(id = carId ?: UUID.randomUUID().toString(), name = "", createdAt = System.currentTimeMillis()))
-    var newPhoto by mutableStateOf<Uri?>(null)
-    var finished by mutableStateOf(false)
-        private set
-    var deleted by mutableStateOf(false)
-        private set
-    var error by mutableStateOf<String?>(null)
-        private set
-    private var busy by mutableStateOf(!isNew)
-
-    val canSave get() = car.name.isNotBlank() && !busy
-    val savedPhoto: File? get() = garage.photoFile(car)
-
-    init {
-        if (carId != null) {
-            viewModelScope.launch {
-                garage.car(carId)?.let { car = it }
-                busy = false
-            }
-        }
-    }
-
-    fun save() {
-        busy = true
-        viewModelScope.launch {
-            try {
-                garage.saveCar(car.trimmed(), newPhoto)
-                finished = true
-            } catch (e: IOException) {
-                error = e.message ?: e.toString()
-                busy = false
-            }
-        }
-    }
-
-    fun delete() {
-        busy = true
-        viewModelScope.launch {
-            garage.deleteCar(car.id)
-            deleted = true
-        }
-    }
-
-    private fun Car.trimmed() = copy(
-        name = name.trim(),
-        make = make.trim(),
-        model = model.trim(),
-        engine = engine.trim(),
-        mileage = mileage.trim(),
-        chassisNumber = chassisNumber.trim(),
-        description = description.trim(),
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: () -> Unit) {
     LaunchedEffect(viewModel.finished) { if (viewModel.finished) onDone() }
     LaunchedEffect(viewModel.deleted) { if (viewModel.deleted) onDeleted() }
-
-    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let { viewModel.newPhoto = it } }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val car = viewModel.car
 
@@ -132,51 +80,58 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val photo: Any? = viewModel.newPhoto ?: viewModel.savedPhoto
+            // A readable width on the inner screen of a foldable.
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .clickable { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                Modifier.widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CarPhoto(photo, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-                Text(
-                    stringResource(if (photo == null) R.string.edit_photo_add else R.string.edit_photo_change),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(12.dp),
-                )
-            }
-            viewModel.error?.let {
-                Text(stringResource(R.string.edit_failed, it), color = MaterialTheme.colorScheme.error)
-            }
-
-            Field(R.string.edit_name, car.name, hint = R.string.edit_name_hint) { viewModel.car = car.copy(name = it) }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Field(R.string.edit_make, car.make, Modifier.weight(1f)) { viewModel.car = car.copy(make = it) }
-                Field(R.string.edit_model, car.model, Modifier.weight(1f)) { viewModel.car = car.copy(model = it) }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Field(R.string.edit_year, car.year?.toString().orEmpty(), Modifier.weight(1f), keyboard = KeyboardType.Number) {
-                    viewModel.car = car.copy(year = it.filter(Char::isDigit).take(4).toIntOrNull())
+                viewModel.error?.let {
+                    Text(stringResource(R.string.edit_failed, it), color = MaterialTheme.colorScheme.error)
                 }
-                Field(R.string.edit_mileage, car.mileage, Modifier.weight(1f)) { viewModel.car = car.copy(mileage = it) }
-            }
-            Field(R.string.edit_engine, car.engine) { viewModel.car = car.copy(engine = it) }
-            Field(R.string.edit_chassis, car.chassisNumber, capitalization = KeyboardCapitalization.Characters) {
-                viewModel.car = car.copy(chassisNumber = it)
-            }
-            Field(R.string.edit_description, car.description, hint = R.string.edit_description_hint, minLines = 3) {
-                viewModel.car = car.copy(description = it)
-            }
-            if (!viewModel.isNew) {
-                TextButton(onClick = { confirmDelete = true }, Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
+                PhotoPicker(viewModel)
+
+                Field(stringResource(R.string.edit_name), car.name, hint = R.string.edit_name_hint) { viewModel.edit(car.copy(name = it)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Field(stringResource(R.string.edit_make), car.make, Modifier.weight(1f)) { viewModel.edit(car.copy(make = it)) }
+                    Field(stringResource(R.string.edit_model), car.model, Modifier.weight(1f)) { viewModel.edit(car.copy(model = it)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Field(
+                        stringResource(R.string.edit_year),
+                        car.year?.toString().orEmpty(),
+                        Modifier.weight(1f),
+                        keyboard = KeyboardType.Number,
+                    ) { viewModel.edit(car.copy(year = it.filter(Char::isDigit).take(4).toIntOrNull())) }
+                    Field(stringResource(R.string.edit_mileage), car.mileage, Modifier.weight(1f)) { viewModel.edit(car.copy(mileage = it)) }
+                }
+                Field(stringResource(R.string.edit_engine), car.engine, hint = R.string.edit_engine_hint) { viewModel.edit(car.copy(engine = it)) }
+                Field(
+                    stringResource(R.string.edit_chassis),
+                    car.chassisNumber,
+                    capitalization = KeyboardCapitalization.Characters,
+                ) { viewModel.edit(car.copy(chassisNumber = it)) }
+                Field(
+                    stringResource(R.string.edit_description),
+                    car.description,
+                    hint = R.string.edit_description_hint,
+                    minLines = 3,
+                ) { viewModel.edit(car.copy(description = it)) }
+
+                Text(
+                    stringResource(R.string.specs_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Text(stringResource(R.string.specs_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SpecGroup.entries.forEach { SpecSection(it, viewModel) }
+
+                if (!viewModel.isNew) {
+                    TextButton(onClick = { confirmDelete = true }, Modifier.align(Alignment.CenterHorizontally)) {
+                        Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }
@@ -193,8 +148,92 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
 }
 
 @Composable
+private fun PhotoPicker(viewModel: EditCarViewModel) {
+    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let { viewModel.usePhoto(NewPhoto.Own(it)) } }
+    val chosen = viewModel.newPhoto
+    val photo: Any? = when (chosen) {
+        is NewPhoto.Own -> chosen.source
+        is NewPhoto.Found -> chosen.photo.jpeg
+        null -> viewModel.savedPhoto
+    }
+    val credit = when (chosen) {
+        is NewPhoto.Own -> null
+        is NewPhoto.Found -> chosen.photo.credit
+        null -> viewModel.car.photoCredit
+    }
+    val small = MaterialTheme.typography.bodySmall
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+
+    CarPhoto(photo, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium))
+    credit?.let { Text(stringResource(R.string.photo_credit, it), style = small, color = muted) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton({ pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, Modifier.weight(1f)) {
+            Text(stringResource(R.string.photo_own))
+        }
+        OutlinedButton(
+            { viewModel.findPhotos() },
+            Modifier.weight(1f),
+            enabled = viewModel.car.make.isNotBlank() && viewModel.car.model.isNotBlank() && !viewModel.searching,
+        ) { Text(stringResource(R.string.photo_find)) }
+    }
+    if (viewModel.searching) LinearProgressIndicator(Modifier.fillMaxWidth())
+    viewModel.searchMessage?.let {
+        val text = when (it) {
+            EditCarViewModel.SearchMessage.NOTHING -> R.string.photo_none
+            EditCarViewModel.SearchMessage.BUSY -> R.string.photo_busy
+            EditCarViewModel.SearchMessage.OFFLINE -> R.string.photo_offline
+        }
+        Text(stringResource(text), style = small)
+    }
+    if (viewModel.foundPhotos.isNotEmpty()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+            viewModel.foundPhotos.forEachIndexed { index, found ->
+                val selected = (chosen as? NewPhoto.Found)?.photo === found
+                val shape = MaterialTheme.shapes.small
+                CarPhoto(
+                    found.jpeg,
+                    Modifier
+                        .size(width = 112.dp, height = 76.dp)
+                        .clip(shape)
+                        .then(if (selected) Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.primary), shape) else Modifier)
+                        .clickable(onClickLabel = stringResource(R.string.photo_choose, index + 1)) { viewModel.usePhoto(NewPhoto.Found(found)) },
+                )
+            }
+        }
+    }
+    Text(stringResource(R.string.photo_note), style = small, color = muted)
+}
+
+@Composable
+private fun SpecSection(group: SpecGroup, viewModel: EditCarViewModel) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val fields = SpecField.entries.filter { it.group == group }
+    val filled = fields.count { !viewModel.specs[it].isNullOrBlank() }
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerLowest),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp),
+            Arrangement.spacedBy(12.dp),
+            Alignment.CenterVertically,
+        ) {
+            Text(stringResource(group.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.specs_filled, filled, fields.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+        }
+        if (open) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
+                fields.forEach { field ->
+                    Field(stringResource(field.label), viewModel.specs[field].orEmpty(), hint = field.example) { viewModel.specs[field] = it }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun Field(
-    label: Int,
+    label: String,
     value: String,
     modifier: Modifier = Modifier,
     hint: Int? = null,
@@ -207,7 +246,7 @@ private fun Field(
         value = value,
         onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
-        label = { Text(stringResource(label)) },
+        label = { Text(label) },
         placeholder = hint?.let { { Text(stringResource(it)) } },
         singleLine = minLines == 1,
         minLines = minLines,

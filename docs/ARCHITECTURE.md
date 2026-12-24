@@ -4,9 +4,9 @@ One Gradle module, `app`, in three packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
-| `data` | Room database, files on disk, `GarageRepository` |
-| `ai` | Hardware probe, accelerator choice, model files, LLM engine, per-car prompt |
-| `ui` | Compose screens: `garage`, `car`, `engine` |
+| `data` | Room database, files on disk, document reading and search, car photos, store plan |
+| `ai` | Hardware probe, accelerator choice, model catalog and downloads, LLM engine, per-car prompt |
+| `ui` | Compose screens: `garage`, `car`, `card`, `settings` |
 
 `AppContainer` in `CarAngelsApp.kt` creates the shared objects. There is no dependency injection framework.
 
@@ -15,14 +15,14 @@ One Gradle module, `app`, in three packages under `com.carangels.app`:
 ```
 files/garage/<carId>/photo-...        the stamp's photo
 files/garage/<carId>/documents/...    PDFs, pictures, videos
-files/models/*.litertlm               shared by all cars
-garage.db                             cars, documents, messages
+garage.db                             cars, specs, documents, pages, messages
+<external files>/models/*.litertlm    shared by all cars
 ```
 
-- Documents and messages have a foreign key to their car, and deleting a car deletes them.
-- Every query for documents or messages takes a car id.
-- The LLM gets a new conversation whenever the car changes, built only from that car's data. The chassis number is never included.
-- `CarIsolationTest` checks the separation on a device.
+- Specs, documents, pages and messages have a foreign key to their car, and deleting a car deletes them.
+- Every query for documents, pages or messages takes a car id.
+- The LLM gets a new conversation for every question, built only from that car's data. Chassis, engine and gearbox numbers are never included.
+- `CarIsolationTest` and `DocumentReaderTest` check the separation on a device.
 
 Models are shared because each one can weigh gigabytes. Only one is in memory at a time.
 
@@ -53,9 +53,32 @@ The runtime is [LiteRT-LM](https://developers.google.com/edge/litert-lm/android)
 
 The Qualcomm runtime has its own licence. Review it before publishing the app.
 
-## Next: reading the documents
+## From a manual to an illustrated answer
 
-1. Extract text from each PDF, with OCR for scanned manuals, and store it by car and page.
-2. Build a search index per car using an on-device embedding model.
-3. Give the assistant the best-matching passages with each question, and show the page they came from.
-4. Send pictures to a model that accepts images, through LiteRT-LM's `visionBackend`.
+1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed.
+2. **Store:** each page is a row in `pages`, with a full-text index.
+3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common English and French workshop synonyms.
+4. **Prompt:** `CarPrompt` adds the best three pages as numbered excerpts, and asks the model to cite them.
+5. **Show:** the pages used, plus up to two pages that mostly hold drawings, appear under the answer. `PagePictures` draws them from the original document, so the model never invents a schematic.
+
+The model reads text only. It does not look at the drawings.
+
+## Model downloads
+
+Android's `DownloadManager` does the work, so a download continues when the app is closed and resumes after a network fault. The file is named `.partial` until its SHA-256 matches the one in `ModelCatalog`. Do not use the file's length as a sign that it is complete: `DownloadManager` reserves the full size at the start.
+
+To add a model, add an entry to `ModelCatalog` with a fixed revision, its size and its SHA-256.
+
+## Car photos
+
+`CarPhotoFinder` asks Wikimedia Commons for photos. Its search is often overloaded, so the app then falls back to the Commons categories named after the car. The author and licence are stored with the photo and shown on the card.
+
+## Store
+
+`Store` holds the document plans. `BuildConfig.PREMIUM_TEST_USER` unlocks everything in debug builds. To sell the plans, create the products in Google Play Console, add the Play Billing library, and set the plan from the purchases Google Play returns.
+
+## Possible next steps
+
+- Search by meaning with an on-device embedding model, for questions worded differently from the manual.
+- Send page pictures to a model that accepts images, through LiteRT-LM's `visionBackend`.
+- Extract key frames and speech from videos.
