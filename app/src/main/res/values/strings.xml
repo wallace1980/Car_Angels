@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Angels</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+
+    <string name="garage_title">Your garage</string>
+    <string name="garage_empty_title">Start your collection</string>
+    <string name="garage_empty_body">Each car gets its own stamp, its own documents and its own maintenance assistant.</string>
+    <string name="garage_add">Add a car</string>
+    <string name="garage_engine">AI engine</string>
+    <plurals name="garage_documents">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documents</item>
+    </plurals>
+
+    <string name="edit_title_new">New stamp</string>
+    <string name="edit_title_existing">Edit stamp</string>
+    <string name="edit_photo_add">Choose a photo</string>
+    <string name="edit_photo_change">Change photo</string>
+    <string name="edit_name">Name</string>
+    <string name="edit_name_hint">What you call this car</string>
+    <string name="edit_make">Make</string>
+    <string name="edit_model">Model</string>
+    <string name="edit_year">Year</string>
+    <string name="edit_engine">Engine</string>
+    <string name="edit_mileage">Mileage</string>
+    <string name="edit_chassis">Chassis number / VIN</string>
+    <string name="edit_description">Description</string>
+    <string name="edit_description_hint">History, condition, modifications</string>
+    <string name="edit_failed">The car could not be saved: %s</string>
+    <string name="edit_delete">Delete this car</string>
+    <string name="edit_delete_title">Delete %s?</string>
+    <string name="edit_delete_body">Its photo, documents and conversation are removed from this phone. This cannot be undone.</string>
+
+    <string name="car_edit">Edit stamp</string>
+    <string name="car_tab_documents">Documents</string>
+    <string name="car_tab_assistant">Assistant</string>
+
+    <string name="documents_empty_title">No documents yet</string>
+    <string name="documents_empty_body">Add workshop manuals, wiring diagrams, photos or short videos. They are copied to this phone and stay with this car only.</string>
+    <string name="documents_add">Add documents</string>
+    <string name="documents_importing">Copying documents</string>
+    <string name="documents_import_failed">Not added: %s</string>
+    <string name="documents_no_viewer">No app on this phone can open this file.</string>
+    <string name="documents_delete_title">Delete %s?</string>
+    <string name="documents_delete_body">The copy stored in Car Angels is removed. Your original file is not touched.</string>
+    <string name="documents_delete_action">Delete document</string>
+    <string name="kind_pdf">PDF</string>
+    <string name="kind_image">Photo</string>
+    <string name="kind_video">Video</string>
+
+    <string name="assistant_no_model_title">No AI model loaded</string>
+    <string name="assistant_no_model_body">The assistant runs entirely on this phone. Load a model in the AI engine to start.</string>
+    <string name="assistant_open_engine">Open AI engine</string>
+    <string name="assistant_empty">Ask about maintaining or repairing %s.</string>
+    <string name="assistant_scope">The assistant knows this car\'s details and document titles. It cannot read inside the documents yet, and it can be wrong. Check every figure and procedure in the workshop manual.</string>
+    <string name="assistant_input">Ask a question</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_stop">Stop</string>
+    <string name="assistant_thinking">Working on it</string>
+    <string name="assistant_failed">No answer: %s</string>
+
+    <string name="engine_title">AI engine</string>
+    <string name="engine_phone">This phone</string>
+    <string name="engine_chip">Chip</string>
+    <string name="engine_memory">Memory</string>
+    <string name="engine_memory_value">%1$s free of %2$s</string>
+    <string name="engine_cpu">CPU</string>
+    <string name="engine_cpu_value">%1$d cores, %2$d used for AI</string>
+    <string name="engine_gpu">GPU</string>
+    <string name="engine_npu">NPU</string>
+    <string name="engine_available">Available</string>
+    <string name="engine_gpu_unavailable">Not available (no OpenCL)</string>
+    <string name="engine_npu_available">Available with models built for %s</string>
+    <string name="engine_npu_unavailable">Not supported on this chip</string>
+    <string name="engine_storage">Free storage</string>
+    <string name="engine_run_on">Run on</string>
+    <string name="engine_auto">Auto</string>
+    <string name="engine_skipped">Auto skips the %s because the app closed while loading a model on it. Choose it above and load again to retry.</string>
+    <string name="engine_models">Models</string>
+    <string name="engine_models_empty">Import a .litertlm model file. Suitable models are published by the LiteRT Community on Hugging Face.</string>
+    <string name="engine_import">Import a model</string>
+    <string name="engine_importing">Copying model: %d%%</string>
+    <string name="engine_import_failed">Model not imported: %s</string>
+    <string name="engine_load">Load</string>
+    <string name="engine_unload">Unload</string>
+    <string name="engine_loading">Loading on %s</string>
+    <string name="engine_ready">Running on %s</string>
+    <string name="engine_failed">Could not load: %s</string>
+    <string name="engine_delete_title">Delete %s?</string>
+    <string name="engine_delete_body">You will need to import the file again to use it.</string>
+</resources>

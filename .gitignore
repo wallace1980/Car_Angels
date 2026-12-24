@@ -1,0 +1,24 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing material and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# LLM weights and personal car documents never belong in git
+*.litertlm
+*.task
+*.tflite
+/models/

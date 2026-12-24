@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Classic coupe under a halo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M42,34 a12,3.6 0 1,0 24,0 a12,3.6 0 1,0 -24,0"
+        android:strokeWidth="2.6"
+        android:strokeColor="#D9B45B" />
+    <path
+        android:fillColor="#F4EEDF"
+        android:fillType="evenOdd"
+        android:pathData="M26,66 C26,59 31,57 39,56 C43,49 49,45 57,45 C66,45 71,50 75,56 C80,57 83,60 83,66 L79,66 A7,7 0 0,0 65,66 L45,66 A7,7 0 0,0 31,66 Z M45,56 L55,56 L55,49 C51,49 47.500,52 45,56 Z M58,49 L58,56 L70,56 C67,51.500 63,49 58,49 Z" />
+    <path
+        android:fillColor="#D9B45B"
+        android:pathData="M33,66 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M67,66 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+</vector>

@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    "**/.gradle": true,
+    "**/.kotlin": true,
+    "**/build": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/.gradle/**": true
+  },
+  "[kotlin]": {
+    "editor.tabSize": 4,
+    "editor.rulers": [
+      120
+    ]
+  }
+}
