@@ -47,7 +47,7 @@ class LiteRtLlmEngine(
                 EngineState.Ready(model.name, used)
             } catch (e: Exception) {
                 Log.w(TAG, "Could not load ${model.name}", e)
-                EngineState.Failed(model.name, e.message ?: e.toString())
+                EngineState.Failed(model.name, e)
             }
         }
     }

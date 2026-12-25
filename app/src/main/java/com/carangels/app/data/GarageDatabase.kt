@@ -23,9 +23,11 @@ import java.time.LocalDate
         Car::class, CarSpec::class, CarDocument::class, DocumentPage::class, PageIndex::class,
         Conversation::class, ChatMessage::class, MessagePage::class, MessageLink::class, WebSite::class,
         ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
+        SiteFile::class, Note::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 4,
+    // Room writes these itself because they only add tables or columns. 2 to 3 changes data, so it is written by hand.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(Dates::class)
 abstract class GarageDatabase : RoomDatabase() {
@@ -169,7 +171,38 @@ abstract class GarageDao {
     abstract suspend fun deleteWebSite(site: WebSite)
 
     @Query("UPDATE websites SET scannedAt = :at, documentsFound = :found WHERE id = :siteId")
-    abstract suspend fun setScanned(siteId: String, at: Long, found: Int)
+    protected abstract suspend fun setScanned(siteId: String, at: Long, found: Int)
+
+    @Query("SELECT site_files.* FROM site_files JOIN websites ON websites.id = site_files.siteId WHERE websites.carId = :carId ORDER BY position")
+    abstract fun observeSiteFiles(carId: String): Flow<List<SiteFile>>
+
+    @Query("DELETE FROM site_files WHERE siteId = :siteId")
+    protected abstract suspend fun deleteSiteFiles(siteId: String)
+
+    @Insert
+    protected abstract suspend fun insertSiteFiles(files: List<SiteFile>)
+
+    /** Replaces the list of an earlier scan. */
+    @Transaction
+    open suspend fun saveScan(siteId: String, files: List<SiteFile>, at: Long) {
+        deleteSiteFiles(siteId)
+        insertSiteFiles(files)
+        setScanned(siteId, at, files.size)
+    }
+
+    // Generated notes
+
+    @Query("SELECT * FROM notes WHERE carId = :carId ORDER BY createdAt DESC")
+    abstract fun observeNotes(carId: String): Flow<List<Note>>
+
+    @Insert
+    abstract suspend fun addNote(note: Note)
+
+    @Query("UPDATE notes SET title = :title WHERE id = :noteId")
+    abstract suspend fun renameNote(noteId: String, title: String)
+
+    @Delete
+    abstract suspend fun deleteNote(note: Note)
 
     // Conversations
 

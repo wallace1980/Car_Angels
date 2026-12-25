@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -38,6 +39,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -75,6 +78,7 @@ import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.MessageLink
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ShownPage
+import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
 import com.carangels.app.ui.PageViewer
@@ -82,10 +86,10 @@ import com.carangels.app.ui.openLink
 import com.carangels.app.ui.rememberPage
 
 @Composable
-fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit, onOpenStore: () -> Unit) {
+fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit, onOpenStore: () -> Unit, onOpenNotes: () -> Unit) {
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     when (val state = engine) {
-        is EngineState.Ready -> Conversation(viewModel, carName, onOpenStore)
+        is EngineState.Ready -> Conversation(viewModel, carName, onOpenStore, onOpenNotes)
 
         is EngineState.Loading -> Column(
             Modifier.fillMaxSize(),
@@ -98,7 +102,7 @@ fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> U
 
         EngineState.Idle, is EngineState.Failed -> EmptyState(
             title = stringResource(R.string.assistant_no_model_title),
-            body = if (state is EngineState.Failed) stringResource(R.string.engine_failed, state.reason)
+            body = if (state is EngineState.Failed) stringResource(R.string.engine_failed, explain(state.reason))
             else stringResource(R.string.assistant_no_model_body),
             action = stringResource(R.string.assistant_open_engine),
             onAction = onOpenModels,
@@ -107,7 +111,7 @@ fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> U
 }
 
 @Composable
-private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: () -> Unit) {
+private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: () -> Unit, onOpenNotes: () -> Unit) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val draft = viewModel.draft
     val pages by viewModel.shownPages.collectAsStateWithLifecycle()
@@ -153,10 +157,15 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
         ) {
             viewModel.chatError?.let {
-                item { Text(stringResource(R.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }
+                item { Text(stringResource(R.string.assistant_failed, explain(it)), color = MaterialTheme.colorScheme.error) }
             }
             if (viewModel.webFailed) {
-                item { Text(stringResource(R.string.web_failed), color = MaterialTheme.colorScheme.error) }
+                item {
+                    Column {
+                        Text(stringResource(R.string.web_failed), color = MaterialTheme.colorScheme.error)
+                        messages.lastOrNull { it.role == ChatRole.OWNER }?.let { GoogleButton(viewModel, it.text) }
+                    }
+                }
             }
             if (draft != null) {
                 item {
@@ -168,7 +177,10 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bubble(message.text, message.role == ChatRole.OWNER)
                     pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
-                    linksByMessage[message.id]?.let { WebLinks(it) }
+                    linksByMessage[message.id]?.let { links ->
+                        WebLinks(links)
+                        messages.lastOrNull { it.role == ChatRole.OWNER && it.id < message.id }?.let { GoogleButton(viewModel, it.text) }
+                    }
                 }
             }
             item {
@@ -197,14 +209,20 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
             }
         }
-        FilterChip(
-            selected = useWeb,
-            onClick = { viewModel.setUseWeb(!useWeb) },
-            enabled = draft == null,
-            label = { Text(stringResource(if (useWeb) R.string.web_on else R.string.web_off)) },
-            leadingIcon = if (useWeb) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
-            modifier = Modifier.padding(start = 16.dp),
-        )
+        val writing = viewModel.noteState == CarViewModel.NoteState.Writing
+        viewModel.noteState?.let { NoteStatus(it, onStop = viewModel::stopNote, onOpenNotes) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = useWeb,
+                onClick = { viewModel.setUseWeb(!useWeb) },
+                enabled = draft == null,
+                label = { Text(stringResource(if (useWeb) R.string.web_on else R.string.web_off)) },
+                leadingIcon = if (useWeb) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
+            )
+            if (messages.any { it.role == ChatRole.ASSISTANT }) {
+                AssistChip(viewModel::writeNote, label = { Text(stringResource(R.string.note_make)) }, enabled = draft == null && !writing)
+            }
+        }
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -223,7 +241,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
             } else {
                 FilledIconButton(
                     onClick = { viewModel.ask(question.trim()); question = "" },
-                    enabled = question.isNotBlank() && !full,
+                    enabled = question.isNotBlank() && !full && !writing,
                 ) { Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.assistant_send)) }
             }
         }
@@ -233,11 +251,44 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
     viewing?.let { shown ->
         PageViewer(
             pictures = viewModel.pictures,
-            document = shown.document,
+            viewed = shown.document.viewed(viewModel.file(shown.document)),
             startPage = shown.page,
             onOpenFile = { context.open(shown.document, viewModel.file(shown.document)) },
             onClose = { viewing = null },
         )
+    }
+}
+
+/** Opens the same search in the browser. The app cannot read Google's results itself. */
+@Composable
+private fun GoogleButton(viewModel: CarViewModel, question: String) {
+    val context = LocalContext.current
+    TextButton({ context.openLink(viewModel.googleAddress(question)) }, contentPadding = PaddingValues(0.dp)) {
+        Text(stringResource(R.string.web_google))
+    }
+}
+
+/** Progress and result of the PDF note, above the input field. */
+@Composable
+private fun NoteStatus(state: CarViewModel.NoteState, onStop: () -> Unit, onOpenNotes: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                when (state) {
+                    CarViewModel.NoteState.Writing -> stringResource(R.string.note_writing)
+                    is CarViewModel.NoteState.Saved -> stringResource(R.string.note_saved, state.note.title)
+                    is CarViewModel.NoteState.Failed -> stringResource(R.string.note_failed, explain(state.reason))
+                },
+                Modifier.weight(1f),
+                color = if (state is CarViewModel.NoteState.Failed) MaterialTheme.colorScheme.error else Color.Unspecified,
+            )
+            when (state) {
+                CarViewModel.NoteState.Writing -> TextButton(onStop) { Text(stringResource(R.string.assistant_stop)) }
+                is CarViewModel.NoteState.Saved -> TextButton(onOpenNotes) { Text(stringResource(R.string.note_open)) }
+                is CarViewModel.NoteState.Failed -> Unit
+            }
+        }
+        if (state == CarViewModel.NoteState.Writing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 8.dp))
     }
 }
 

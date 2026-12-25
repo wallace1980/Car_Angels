@@ -79,7 +79,7 @@
     <string name="close">Close</string>
     <string name="edit_engine">Engine</string>
     <string name="edit_engine_hint">e.g. 4.2 litre straight six</string>
-    <string name="edit_delete_body">Its photo, details, documents, conversations and service history are removed from this phone. This cannot be undone.</string>
+    <string name="edit_delete_body">Its photo, details, documents, conversations, notes and service history are removed from this phone. This cannot be undone.</string>
     <string name="documents_empty_body">Add workshop manuals, wiring diagrams, photos or short videos. They are copied to this phone, stay with this car only, and are read so the assistant can use them.</string>
     <string name="documents_waiting">Waiting to be read</string>
     <string name="documents_reading">Reading page %1$d of %2$d. Keep the app open</string>
@@ -102,6 +102,10 @@
     <string name="settings_models">Models</string>
     <string name="settings_store">Store</string>
     <string name="settings_phone">This phone</string>
+    <string name="settings_language">Language</string>
+    <string name="language_title">Language of the app</string>
+    <string name="language_body">The menus, the answers of the assistant and the generated notes use this language. Your documents stay as they are: the assistant reads them in any of these languages.</string>
+    <string name="language_later">You can change it later under Settings, Language.</string>
     <string name="models_installed">On this phone</string>
     <string name="models_none">No model yet. Download a free one below.</string>
     <string name="models_uses_storage">Takes %s of storage</string>
@@ -152,7 +156,7 @@
     <string name="store_soon">Not on sale yet</string>
     <string name="engine_run_on_body">Auto tries the fastest part of the phone first. A change applies the next time you load a model.</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Your documents, photos and conversations stay on this phone. The app goes online only for these things: to download models from Hugging Face; to search Wikimedia Commons for photos, using the make, model and year; to scan a website when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to DuckDuckGo or Wikipedia and opens the pages found. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
+    <string name="privacy_body">Your documents, photos, conversations and notes stay on this phone. The app goes online only for these things: to download models from Hugging Face; to search Wikimedia Commons for photos, using the make, model and year; to scan a website and import files from it when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to the search engine DuckDuckGo and opens the pages found. A Google search only opens in your browser when you tap it. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
     <string name="photo_own">Use my photo</string>
     <string name="photo_find">Find photos</string>
     <string name="photo_choose">Use photo %d</string>
@@ -242,6 +246,7 @@
     <string name="edit_country">Home country</string>
     <string name="edit_country_hint">Where the car is registered. Sets kilometres or miles, and the official inspection.</string>
     <string name="car_tab_service">Service</string>
+    <string name="car_tab_notes">Generated notes</string>
 
     <string name="conversation_title">Conversations</string>
     <string name="conversation_new">New conversation</string>
@@ -252,52 +257,102 @@
     <string name="conversation_delete_title">Delete this conversation?</string>
     <string name="conversation_delete_body">“%s” and its answers are removed. Your documents stay.</string>
     <string name="web_off">Search the web</string>
-    <string name="web_on">Searching the web is on</string>
+    <string name="web_on">Web search on</string>
     <string name="web_searching">Searching the web</string>
     <string name="web_failed">The web could not be searched. This answer uses only your documents.</string>
+    <string name="web_google">Search this on Google</string>
+
+    <string name="note_make">Make a PDF note</string>
+    <string name="note_writing">Writing the note</string>
+    <string name="note_saved">Note saved: %s</string>
+    <string name="note_open">See notes</string>
+    <string name="note_failed">No note was made: %s</string>
+    <string name="note_summary">Summary</string>
+    <string name="note_parts">Parts, tools and values</string>
+    <string name="note_steps">Steps</string>
+    <string name="note_safety">Safety</string>
+    <string name="note_figures">Check these figures</string>
+    <string name="note_figures_body">They are not written this way in the conversation: %s. Look them up in the manual before you use them.</string>
+    <string name="note_sources">Sources</string>
+    <string name="note_incomplete">The conversation was long. This note may leave out its first part or the end of long answers.</string>
+    <string name="note_shortened">This note was shortened to fit two pages. The conversation has the full answer.</string>
+    <string name="note_warning">Written by an AI assistant in Car Angels. It can be wrong. Check every figure and procedure in the manual.</string>
+    <string name="notes_empty_title">No notes yet</string>
+    <string name="notes_empty_body">Ask the assistant about a repair, then tap “Make a PDF note”. The solution is summed up on one or two pages and kept here.</string>
+    <string name="notes_open_assistant">Ask the assistant</string>
+    <string name="notes_delete_body">The PDF is removed from this phone. The conversation stays.</string>
+    <string name="notes_share">Share %s</string>
+    <string name="notes_more">More for %s</string>
+    <string name="notes_open_elsewhere">Open in another app</string>
+    <plurals name="notes_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
 
     <string name="website_add">Add website</string>
-    <string name="website_add_body">Add a site with manuals or technical articles for this car. The assistant can then collect its PDFs.</string>
+    <string name="website_add_body">Add a site with manuals or technical articles for this car. The assistant can then list its PDFs, videos and pictures.</string>
     <string name="website_address">Web address</string>
     <string name="website_wrong">This is not a web address. Example: www.example.com/manuals</string>
     <string name="website_kind">Website, not scanned yet</string>
     <plurals name="website_scanned">
-        <item quantity="one">Website, last scan added %d PDF</item>
-        <item quantity="other">Website, last scan added %d PDFs</item>
+        <item quantity="one">Website, last scan found %d file</item>
+        <item quantity="other">Website, last scan found %d files</item>
     </plurals>
-    <string name="website_scan">Collect technical PDFs</string>
+    <string name="website_scan">Look for technical files</string>
+    <string name="website_scan_again">Scan again</string>
+    <plurals name="website_choose">
+        <item quantity="one">Choose from %d file</item>
+        <item quantity="other">Choose from %d files</item>
+    </plurals>
     <string name="website_scan_title">Scan %s?</string>
     <plurals name="website_scan_body">
-        <item quantity="one">The assistant looks through up to 80 pages and adds the technical PDFs it finds to this car. This uses your last website scan, unless nothing is added. Keep the app open. Only collect documents you are allowed to copy.</item>
-        <item quantity="other">The assistant looks through up to 80 pages and adds the technical PDFs it finds to this car. This uses 1 of your %d website scans, unless nothing is added. Keep the app open. Only collect documents you are allowed to copy.</item>
+        <item quantity="one">The assistant looks through up to 80 pages and lists the best technical PDFs, videos and pictures, 20 at most. You then choose what to import. This uses your last website scan, unless nothing is found. Keep the app open. Only import files you are allowed to copy.</item>
+        <item quantity="other">The assistant looks through up to 80 pages and lists the best technical PDFs, videos and pictures, 20 at most. You then choose what to import. This uses 1 of your %d website scans, unless nothing is found. Keep the app open. Only import files you are allowed to copy.</item>
     </plurals>
     <string name="website_scan_start">Scan</string>
-    <string name="website_stop">Stop the scan</string>
+    <string name="website_stop">Stop</string>
     <string name="website_no_scans">You have no website scans left.</string>
     <string name="website_more_scans">Get more scans</string>
     <string name="website_delete">Delete website %s</string>
-    <string name="website_delete_body">The link is removed. PDFs already collected from it stay in your documents.</string>
-    <string name="scan_reading">Pages read: %1$d. PDFs found: %2$d</string>
-    <string name="scan_choosing">Choosing the technical documents</string>
-    <string name="scan_downloading">Downloading PDF %1$d of %2$d</string>
-    <string name="scan_nothing">No new technical PDF was found. Your scan was not used.</string>
-    <plurals name="scan_done">
-        <item quantity="one">%d PDF added to your documents.</item>
-        <item quantity="other">%d PDFs added to your documents.</item>
+    <string name="website_delete_body">The link and its list of files are removed. Files already imported from it stay in your documents.</string>
+    <string name="scan_reading">Pages read: %1$d. Files seen: %2$d</string>
+    <string name="scan_choosing">Choosing the technical files</string>
+    <string name="scan_nothing">No new technical file was found. Your scan was not used.</string>
+    <string name="scan_found">The scan is finished. Choose what to import.</string>
+    <string name="scan_best">The scan is finished. These are the best %1$d of %2$d technical files.</string>
+    <plurals name="scan_embedded">
+        <item quantity="one">%d video plays from YouTube or Vimeo and cannot be imported. Watch it on the website.</item>
+        <item quantity="other">%d videos play from YouTube or Vimeo and cannot be imported. Watch them on the website.</item>
     </plurals>
-    <plurals name="scan_left_out">
-        <item quantity="one">%d other PDF was left out: not technical, or not available.</item>
-        <item quantity="other">%d other PDFs were left out: not technical, or not available.</item>
+    <string name="scan_importing">Importing file %1$d of %2$d</string>
+    <plurals name="scan_imported">
+        <item quantity="one">%d file added to your documents.</item>
+        <item quantity="other">%d files added to your documents.</item>
     </plurals>
-    <string name="scan_full">Your garage is full, so some PDFs were not added.</string>
+    <plurals name="scan_import_failed">
+        <item quantity="one">%d file could not be imported.</item>
+        <item quantity="other">%d files could not be imported.</item>
+    </plurals>
+    <string name="scan_full">Your garage is full, so some files were not added.</string>
     <string name="scan_failed">The scan stopped: %s</string>
-    <string name="scan_refused">This website does not allow programs to read it. Open it in your browser and save the PDFs yourself. Your scan was not used.</string>
+    <string name="scan_refused">This website does not allow programs to read it. Open it in your browser and save the files yourself. Your scan was not used.</string>
+
+    <string name="files_title">Files on %s</string>
+    <string name="files_body">Tick the files to import, or import them all. They are added to this car\'s documents.</string>
+    <string name="files_view">View</string>
+    <string name="files_imported">Imported</string>
+    <string name="files_import_some">Import ticked (%d)</string>
+    <string name="files_import_all">Import all</string>
+    <plurals name="files_room">
+        <item quantity="one">Your garage has room for %d more document.</item>
+        <item quantity="other">Your garage has room for %d more documents.</item>
+    </plurals>
 
     <string name="store_conversations">Stored conversations</string>
     <string name="store_conversations_body">How many conversations with the assistant are kept, over all cars together.</string>
     <string name="store_conversations_plan">%d conversations</string>
     <string name="store_scans">Website scans</string>
-    <string name="store_scans_body">One scan collects the technical PDFs of one website. Your first scan is free.</string>
+    <string name="store_scans_body">One scan lists the technical files of one website, 20 at most. Your first scan is free.</string>
     <plurals name="store_scans_left">
         <item quantity="one">%d scan left</item>
         <item quantity="other">%d scans left</item>
@@ -440,4 +495,21 @@
     <string name="fault_dangerous">Dangerous</string>
     <string name="fault_none">No faults noted</string>
     <string name="fault_tick">Tick a fault when it is fixed. The assistant knows about the open ones.</string>
+
+    <!-- Reasons for a failure. They follow a colon, as in "Not added: the file cannot be read". -->
+    <string name="problem_connection">no internet connection, or the website does not answer</string>
+    <string name="problem_unreadable">the file cannot be read</string>
+    <string name="problem_kind">%s is not a PDF, picture or video</string>
+    <string name="problem_too_large">the file is too large</string>
+    <string name="problem_wrong_file">there is another kind of file at this address</string>
+    <string name="problem_no_page">there is nothing at this address</string>
+    <string name="problem_site_busy">%1$s does not answer right now (error %2$d)</string>
+    <string name="problem_storage">there is too little free storage</string>
+    <string name="problem_note">the assistant found nothing to sum up. Try again</string>
+    <string name="problem_not_model">%1$s is not a %2$s file</string>
+    <string name="problem_model_memory">this model is too large for the phone\'s memory</string>
+    <string name="problem_model_chip">this model only runs on the %1$s NPU, and this phone has %2$s</string>
+    <string name="problem_model_npu">the NPU needs a model built for %s</string>
+    <string name="problem_model_accelerator">this model cannot run on the %s</string>
+    <string name="problem_model_crashed">it closed the app last time. Under Settings, This phone, choose the %s and load again to retry</string>
 </resources>

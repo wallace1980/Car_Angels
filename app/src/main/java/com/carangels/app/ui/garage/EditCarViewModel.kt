@@ -31,6 +31,7 @@ class EditCarViewModel(
     carId: String?,
     private val garage: GarageRepository,
     private val finder: CarPhotoFinder,
+    private val phoneCountry: String?,
 ) : ViewModel() {
     val isNew = carId == null
     var car by mutableStateOf(newCar(carId ?: UUID.randomUUID().toString()))
@@ -55,7 +56,7 @@ class EditCarViewModel(
         private set
     var deleted by mutableStateOf(false)
         private set
-    var error by mutableStateOf<String?>(null)
+    var error by mutableStateOf<Throwable?>(null)
         private set
     private var busy by mutableStateOf(!isNew)
 
@@ -146,7 +147,7 @@ class EditCarViewModel(
                 garage.saveCar(car.trimmed(), filled, newPhoto)
                 finished = true
             } catch (e: IOException) {
-                error = e.message ?: e.toString()
+                error = e
                 busy = false
             }
         }
@@ -160,7 +161,7 @@ class EditCarViewModel(
         }
     }
 
-    private fun newCar(id: String) = HomeCountry.ofPhone().let { country ->
+    private fun newCar(id: String) = phoneCountry.let { country ->
         Car(id = id, name = "", country = country, unit = HomeCountry.unitFor(country), createdAt = System.currentTimeMillis())
     }
 

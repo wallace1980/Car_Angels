@@ -15,10 +15,12 @@ import com.carangels.app.data.Car
 import com.carangels.app.data.CarDocument
 import com.carangels.app.data.ChatRole
 import com.carangels.app.data.DocumentLimitException
-import com.carangels.app.data.SpecField
+import com.carangels.app.data.Note
+import com.carangels.app.data.SiteFile
 import com.carangels.app.data.WebPage
 import com.carangels.app.data.WebSite
 import com.carangels.app.web.WebFetcher
+import com.carangels.app.web.WebResearch
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -40,12 +42,13 @@ import kotlinx.coroutines.launch
 class CarViewModel(
     private val carId: String,
     container: AppContainer,
-    private val specLabel: (SpecField) -> String,
 ) : ViewModel() {
     private val garage = container.garage
     private val llm = container.llm
     private val web = container.web
     private val service = container.service
+    private val language = container.language
+    private val noteWriter = container.notes
 
     private val sharing = SharingStarted.WhileSubscribed(5_000)
     val car = garage.observeCar(carId).stateIn(viewModelScope, sharing, null)
@@ -57,6 +60,15 @@ class CarViewModel(
     val scans = container.siteScanner.states
     val scansLeft = container.store.siteScans
     private val scanner = container.siteScanner
+
+    /** The files found by the last scan of each website, by website id. */
+    val siteFiles = garage.observeSiteFiles(carId).map { files -> files.groupBy { it.siteId } }.stateIn(viewModelScope, sharing, emptyMap())
+
+    /** How many more documents fit in the garage. */
+    val documentRoom = combine(garage.observeDocumentCount(), container.store.documents.active) { count, plan -> (plan.limit - count).coerceAtLeast(0) }
+        .stateIn(viewModelScope, sharing, 0)
+
+    val notes = garage.observeNotes(carId).stateIn(viewModelScope, sharing, null)
 
     val conversations = garage.observeConversations(carId).stateIn(viewModelScope, sharing, emptyList())
     val conversationLimit = container.store.conversations.active
@@ -88,7 +100,7 @@ class CarViewModel(
 
     var importing by mutableStateOf(false)
         private set
-    var importErrors by mutableStateOf(emptyList<String>())
+    var importErrors by mutableStateOf(emptyList<Throwable>())
         private set
     var limitReached by mutableStateOf(false)
         private set
@@ -100,8 +112,19 @@ class CarViewModel(
         private set
     var webFailed by mutableStateOf(false)
         private set
-    var chatError by mutableStateOf<String?>(null)
+    var chatError by mutableStateOf<Throwable?>(null)
         private set
+
+    /** What the button that makes a note is doing, or null when it was not used yet. */
+    sealed interface NoteState {
+        data object Writing : NoteState
+        data class Saved(val note: Note) : NoteState
+        data class Failed(val reason: Throwable) : NoteState
+    }
+
+    var noteState by mutableStateOf<NoteState?>(null)
+        private set
+    private var writingNote: Job? = null
     private var answering: Job? = null
 
     init {
@@ -118,7 +141,7 @@ class CarViewModel(
         viewModelScope.launch {
             importing = true
             limitReached = false
-            val errors = mutableListOf<String>()
+            val errors = mutableListOf<Throwable>()
             for (source in sources) {
                 try {
                     garage.addDocument(carId, source)
@@ -128,7 +151,7 @@ class CarViewModel(
                     limitReached = true
                     break
                 } catch (e: Exception) { // Other apps supply these files and can fail in any way.
-                    errors += e.message ?: e.toString()
+                    errors += e
                 }
             }
             importErrors = errors
@@ -160,18 +183,64 @@ class CarViewModel(
 
     fun cancelScan(site: WebSite) = scanner.cancel(site)
 
+    fun import(site: WebSite, files: List<SiteFile>) = scanner.import(site, files)
+
+    fun file(note: Note): File = garage.noteFile(note)
+
+    /** Writes a PDF summary of the open conversation. */
+    fun writeNote() {
+        val current = conversation.value ?: return
+        if (draft != null || noteState == NoteState.Writing) return
+        noteState = NoteState.Writing
+        writingNote = viewModelScope.launch {
+            noteState = try {
+                NoteState.Saved(noteWriter.write(carId, current))
+            } catch (e: CancellationException) {
+                noteState = null
+                throw e
+            } catch (e: Exception) { // The model and Android's PDF writer can fail in many ways.
+                Log.w("CarViewModel", "No note", e)
+                NoteState.Failed(e)
+            }
+        }
+    }
+
+    fun stopNote() {
+        writingNote?.cancel()
+    }
+
+    fun renameNote(note: Note, title: String) {
+        viewModelScope.launch { garage.renameNote(note, title) }
+    }
+
+    fun deleteNote(note: Note) {
+        if ((noteState as? NoteState.Saved)?.note?.id == note.id) noteState = null
+        viewModelScope.launch { garage.deleteNote(note) }
+    }
+
+    /** What a web search receives: the make, model and year of the car, and the question. */
+    private fun webQuery(car: Car?, question: String) = "${car?.identity.orEmpty()} $question".trim()
+
+    fun googleAddress(question: String): String = WebResearch.googleAddress(webQuery(car.value, question))
+
     fun startNewConversation() {
         stop()
         newUsesWeb = false
-        chatError = null
+        clearMessages()
         choice.value = NEW
     }
 
     fun openConversation(id: Long) {
         if (conversation.value?.id == id) return
         stop()
-        chatError = null
+        clearMessages()
         choice.value = id
+    }
+
+    private fun clearMessages() {
+        chatError = null
+        webFailed = false
+        if (noteState != NoteState.Writing) noteState = null
     }
 
     fun deleteConversation(id: Long) {
@@ -185,10 +254,9 @@ class CarViewModel(
     }
 
     fun ask(question: String) {
-        if (draft != null) return
+        if (draft != null || noteState == NoteState.Writing) return
         draft = ""
-        chatError = null
-        webFailed = false
+        clearMessages()
         answering = viewModelScope.launch {
             try {
                 val current = conversation.value
@@ -198,12 +266,14 @@ class CarViewModel(
                 val car = checkNotNull(garage.car(carId))
                 // Web pages need room in the model's memory, so fewer old messages and document pages fit.
                 val history = CarPrompt.history(garage.observeMessages(id).first(), pairs = if (useWeb) 1 else 2)
+                val words = language.resources()
                 val instructions = CarPrompt.instructions(
                     car,
                     garage.observeSpecs(carId).first(),
                     garage.observeDocuments(carId).first(),
                     service.observeInspections(carId).first().firstOrNull()?.faults.orEmpty().filterNot { it.fixed }.map { it.description },
-                ) { specLabel(it.field) }
+                    language.current,
+                ) { words.getString(it.field.label) }
                 val pages = if (useWeb) garage.findPages(carId, question, forText = 2, extraPictures = 1) else garage.findPages(carId, question)
                 garage.addMessage(id, ChatRole.OWNER, question)
                 val found = if (useWeb) searchWeb(car, question) else null
@@ -214,7 +284,7 @@ class CarViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                chatError = e.message ?: e.toString()
+                chatError = e
             } finally {
                 draft = null
                 searchingWeb = false
@@ -226,7 +296,7 @@ class CarViewModel(
     private suspend fun searchWeb(car: Car, question: String): List<WebPage> {
         searchingWeb = true
         return try {
-            web.read(query = "${car.identity} $question".trim(), topic = question)
+            web.read(query = webQuery(car, question), topic = question)
         } catch (e: IOException) {
             Log.w("CarViewModel", "Web research failed", e)
             webFailed = true

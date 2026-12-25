@@ -43,6 +43,7 @@ import com.carangels.app.ai.DownloadState
 import com.carangels.app.ai.EngineState
 import com.carangels.app.ai.ModelCatalog
 import com.carangels.app.ai.ModelOrder
+import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
 import java.io.File
 
@@ -105,7 +106,7 @@ fun ModelsTab(viewModel: SettingsViewModel) {
             }
         }
         viewModel.importError?.let {
-            Text(stringResource(R.string.models_import_failed, it), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.models_import_failed, explain(it)), color = MaterialTheme.colorScheme.error)
         }
     }
 
@@ -139,7 +140,7 @@ private fun InstalledModel(
     val status = when (engine) {
         is EngineState.Ready -> if (engine.model == model.name) stringResource(R.string.engine_ready, engine.accelerator.name) else null
         is EngineState.Loading -> if (engine.model == model.name) stringResource(R.string.engine_loading, engine.accelerator.name) else null
-        is EngineState.Failed -> if (engine.model == model.name) stringResource(R.string.engine_failed, engine.reason) else null
+        is EngineState.Failed -> if (engine.model == model.name) stringResource(R.string.engine_failed, explain(engine.reason)) else null
         EngineState.Idle -> null
     }
     val loaded = engine is EngineState.Ready && engine.model == model.name
@@ -209,7 +210,7 @@ private fun FreeModel(
             }
             is DownloadState.Failed, null -> {
                 if (download is DownloadState.Failed) {
-                    Text(stringResource(R.string.models_download_failed, download.reason), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.models_download_failed, explain(download.reason)), color = MaterialTheme.colorScheme.error)
                 }
                 if (fits) {
                     Button(onDownload) { Text(stringResource(R.string.models_download, size(model.bytes))) }

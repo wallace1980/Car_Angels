@@ -29,6 +29,8 @@ class GarageRepository(
     fun observeDocuments(carId: String): Flow<List<CarDocument>> = dao.observeDocuments(carId)
     fun observeDocumentCount(): Flow<Int> = dao.observeDocumentCount()
     fun observeWebSites(carId: String): Flow<List<WebSite>> = dao.observeWebSites(carId)
+    fun observeSiteFiles(carId: String): Flow<List<SiteFile>> = dao.observeSiteFiles(carId)
+    fun observeNotes(carId: String): Flow<List<Note>> = dao.observeNotes(carId)
     fun observeConversations(carId: String): Flow<List<Conversation>> = dao.observeConversations(carId)
     fun observeConversationCount(): Flow<Int> = dao.observeConversationCount()
     fun observeMessages(conversationId: Long): Flow<List<ChatMessage>> = dao.observeMessages(conversationId)
@@ -39,6 +41,7 @@ class GarageRepository(
 
     fun photoFile(car: Car): File? = files.photo(car)
     fun documentFile(document: CarDocument): File = files.document(document)
+    fun noteFile(note: Note): File = files.note(note)
 
     /** Saves the car with exactly these [specs]. When [newPhoto] is given it replaces the current photo. */
     suspend fun saveCar(car: Car, specs: List<CarSpec>, newPhoto: NewPhoto?) = withContext(Dispatchers.IO) {
@@ -60,9 +63,12 @@ class GarageRepository(
     /** @throws DocumentLimitException when the garage is full */
     suspend fun addDocument(carId: String, source: Uri) = add { files.importDocument(carId, source) }
 
-    /** Adds a PDF that [download] writes to the file it is given. */
-    suspend fun addPdf(carId: String, title: String, sourceUrl: String, download: (File) -> Unit) =
-        add { files.addPdf(carId, title, sourceUrl, download) }
+    /**
+     * Adds a file from a website, which [download] writes to the place it is given.
+     *
+     * @throws DocumentLimitException when the garage is full
+     */
+    suspend fun addFromWeb(carId: String, file: SiteFile, download: (File) -> Unit) = add { files.addFromWeb(carId, file, download) }
 
     suspend fun hasDocumentFrom(carId: String, url: String): Boolean = dao.hasDocumentFrom(carId, url)
 
@@ -109,7 +115,29 @@ class GarageRepository(
 
     suspend fun deleteWebSite(site: WebSite) = dao.deleteWebSite(site)
 
-    suspend fun setScanned(site: WebSite, found: Int) = dao.setScanned(site.id, System.currentTimeMillis(), found)
+    /** Keeps the result of a scan, so it is still there after the app was closed. */
+    suspend fun saveScan(site: WebSite, found: List<SiteFile>) = dao.saveScan(site.id, found, System.currentTimeMillis())
+
+    /** Stores a note and the PDF that [write] creates. [write] returns the number of pages. */
+    suspend fun addNote(carId: String, title: String, write: (File) -> Int): Note = withContext(Dispatchers.IO) {
+        val id = UUID.randomUUID().toString()
+        var note = Note(id, carId, title, "$id.pdf", pageCount = 0, createdAt = System.currentTimeMillis())
+        files.writeNote(note) { note = note.copy(pageCount = write(it)) }
+        try {
+            dao.addNote(note)
+        } catch (e: Exception) { // For example when the car was deleted in the meantime.
+            files.note(note).delete()
+            throw e
+        }
+        note
+    }
+
+    suspend fun renameNote(note: Note, title: String) = dao.renameNote(note.id, title)
+
+    suspend fun deleteNote(note: Note) = withContext(Dispatchers.IO) {
+        dao.deleteNote(note)
+        files.note(note).delete()
+    }
 
     /** @throws ConversationLimitException when no more can be stored */
     suspend fun startConversation(carId: String, title: String, useWeb: Boolean): Long =

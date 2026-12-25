@@ -1,11 +1,12 @@
 # Architecture
 
-One Gradle module, `app`, in five packages under `com.carangels.app`:
+One Gradle module, `app`, in six packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
 | `data` | Room database, files on disk, document reading and search, car photos, store plan |
 | `web` | Page reader, web search, website scanner |
+| `notes` | Writing a note from a conversation, and printing it as a PDF |
 | `service` | Due dates, inspection rules, finding services in text |
 | `ai` | Hardware probe, accelerator choice, model catalog and downloads, LLM engine, per-car prompt |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings` |
@@ -17,16 +18,26 @@ One Gradle module, `app`, in five packages under `com.carangels.app`:
 ```
 files/garage/<carId>/photo-...        the stamp's photo
 files/garage/<carId>/documents/...    PDFs, pictures, videos
-garage.db                             cars, specs, documents, pages, conversations, services, inspections
+files/garage/<carId>/notes/...        generated notes, as PDFs
+garage.db                             cars, specs, documents, pages, conversations, services, inspections,
+                                      websites and the files found there, notes
 <external files>/models/*.litertlm    shared by all cars
 ```
 
 - Everything that belongs to a car has a foreign key to it, directly or through its conversation, service or inspection. Deleting the car deletes it all.
-- Every query for documents, pages, conversations or services takes a car id.
+- Every query for documents, pages, conversations, services or notes takes a car id.
 - The LLM starts afresh for every question, built only from that car's data. Chassis, engine and gearbox numbers are never included.
 - `CarIsolationTest` and `DocumentReaderTest` check the separation on a device.
 
 Models are shared because each one can weigh gigabytes. Only one is in memory at a time.
+
+## Languages
+
+`AppLanguage` in `LanguageSetting.kt` lists the languages, and its comment says how to add one. Android 13 and newer store the choice and restart the screen. On Android 12 the app stores it, and `MainActivity` applies it in `attachBaseContext`. That second path has not been run yet.
+
+- A failure the owner sees is a `UserException` with a text id, not a text. It therefore appears in the current language, even if that changes later.
+- Prompts are in English, which small models follow best. They name the language to write in.
+- Work outside a screen, such as a note, takes its texts from `LanguageSetting.resources()`.
 
 ## Using the phone's hardware
 
@@ -59,13 +70,13 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 
 1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed.
 2. **Store:** each page is a row in `pages`, with a full-text index.
-3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common English and French workshop synonyms.
+3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common workshop synonyms in the five languages, so a question in one language finds a manual in another.
 4. **Prompt:** `CarPrompt` adds the best three pages as numbered excerpts, and asks the model to cite them.
 5. **Show:** the pages used, plus up to two pages that mostly hold drawings, appear under the answer. `PagePictures` draws them from the original document, so the model never invents a schematic.
 
 The model reads text only. It does not look at the drawings.
 
-With web search on, `WebResearch` adds excerpts from up to three web pages after the document pages, with the next numbers. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree.
+With web search on, `WebResearch` adds excerpts from up to three web pages after the document pages, with the next numbers. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree. `SearchEngine` lists the engines in the order they are tried. Before adding one, check that its `robots.txt` allows programs.
 
 ## Distances
 
@@ -73,7 +84,12 @@ Every distance is stored in kilometres and shown in the car's unit. A whole numb
 
 ## Scanning a website
 
-`SiteScanner` stays on the site the owner entered, follows `robots.txt`, waits 400 ms between requests, and stops after 80 pages. `PdfChoice` sorts the PDFs by the words in their titles. When a title says too little, the loaded model decides. One scan runs at a time, and it stops if Android closes the app. The scan is charged when its first PDF is saved.
+`SiteScanner` stays on the site the owner entered, follows `robots.txt`, waits 400 ms between requests, and stops after 80 pages. It has two steps:
+
+1. **Find:** `PageFiles` collects the PDFs, videos and pictures of each page. `FileChoice` sorts them by the words in their titles. When a title says too little, the loaded model decides. Files that do not exist or are too large are dropped, and up to 20 are listed. The scan is charged when this list has at least one file.
+2. **Import:** the files the owner ticked are downloaded into the car's documents, within the document limit.
+
+One scan runs at a time, and it stops if Android closes the app. The list is in the `site_files` table, so it survives a restart.
 
 ## Service
 
@@ -81,9 +97,15 @@ Every distance is stored in kilometres and shown in the car's unit. A whole numb
 - `ServicePlan` works out what is due from the last time a job was done. Distance and time both count, and the one closest to its end decides.
 - `InspectionRules` is a table in code. When a law changes, update the rule, its note in `strings.xml`, and `CHECKED`. A date from the owner's certificate always wins over the rule.
 
+## Generated notes
+
+1. `NoteWriter` gives the model the conversation, shortened to fit, and the names of the car's services. It asks for a title and fixed sections.
+2. `NoteText` reads the reply. It also lists the figures that are not in the conversation, because small models invent values. The note prints them as figures to check.
+3. `NotePdf` prints it with Android's own PDF classes. It tries smaller letters first and then cuts the longest section, so the result never exceeds two pages. Pictures are added only where a readable size fits.
+
 ## Changing the database
 
-Room writes each version to `app/schemas`. Add a migration for every new version, copy its SQL from the new schema file, and test it like `Migration2To3Test`.
+Room writes each version to `app/schemas`. A version that only adds tables or columns needs one `AutoMigration` line. Write any other migration by hand and copy its SQL from the new schema file. Test both kinds like `Migration2To3Test`.
 
 ## Model downloads
 

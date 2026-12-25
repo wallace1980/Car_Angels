@@ -34,6 +34,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -44,10 +46,11 @@ import com.carangels.app.R
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarWithCount
 import com.carangels.app.data.GarageRepository
+import com.carangels.app.data.HomeCountry
 import com.carangels.app.ui.EmptyState
+import java.io.File
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import java.io.File
 
 class GarageViewModel(private val garage: GarageRepository) : ViewModel() {
     /** Null until the database has answered, so the empty state does not flash at launch. */
@@ -124,6 +127,18 @@ private fun CarStamp(entry: CarWithCount, photo: File?, onClick: () -> Unit) {
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.15f)) {
             CarPhoto(photo, Modifier.fillMaxSize())
+            car.country?.let { country ->
+                val name = HomeCountry.name(country)
+                Text(
+                    HomeCountry.flag(country),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .clearAndSetSemantics { contentDescription = name },
+                )
+            }
             // The year sits where a stamp shows its face value.
             car.year?.let {
                 Text(

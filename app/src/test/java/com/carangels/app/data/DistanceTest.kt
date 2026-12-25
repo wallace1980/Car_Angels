@@ -31,4 +31,9 @@ class DistanceTest {
         assertNull(Mileage.parse("about 52000"))
         assertNull(Mileage.parse("52000 km since the rebuild"))
     }
+
+    @Test fun `the flag comes from the country code`() {
+        assertEquals("\uD83C\uDDEB\uD83C\uDDF7", HomeCountry.flag("FR"))
+        assertEquals("\uD83C\uDDEC\uD83C\uDDE7", HomeCountry.flag("GB"))
+    }
 }

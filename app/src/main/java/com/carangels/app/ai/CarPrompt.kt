@@ -1,5 +1,6 @@
 package com.carangels.app.ai
 
+import com.carangels.app.AppLanguage
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarDocument
 import com.carangels.app.data.CarSpec
@@ -19,6 +20,7 @@ object CarPrompt {
 
     /**
      * @param faults faults from the last official inspection that are not fixed yet
+     * @param language what the app shows, and so what the assistant writes
      * @param specLabel the spec's name in the user's language
      */
     fun instructions(
@@ -26,6 +28,7 @@ object CarPrompt {
         specs: List<CarSpec>,
         documents: List<CarDocument>,
         faults: List<String> = emptyList(),
+        language: AppLanguage = AppLanguage.ENGLISH,
         specLabel: (CarSpec) -> String,
     ): String = buildString {
         appendLine("You are a workshop assistant helping an owner maintain and repair one collector car themselves.")
@@ -34,7 +37,7 @@ object CarPrompt {
         appendLine("Take every torque, clearance, fluid, capacity and part number from the excerpts or the car details below. If they do not give it, say that it is not there. Never guess one.")
         appendLine("Give short practical steps in order, with the tools needed and the safety precautions.")
         appendLine("Tell the owner to use a professional when work on brakes, steering, fuel, airbags or lifting is beyond home equipment.")
-        appendLine("Answer in the language of the question.")
+        appendLine("Always write in ${language.englishName}, also when the excerpts or the question are in another language.")
         appendLine()
         appendLine("The car:")
         line("Name", car.name)

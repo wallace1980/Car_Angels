@@ -63,6 +63,7 @@ import com.carangels.app.data.OdometerReading
 import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ServiceRecord
 import com.carangels.app.data.ServiceWithRecords
+import com.carangels.app.explain
 import com.carangels.app.service.Due
 import com.carangels.app.service.DueState
 import com.carangels.app.service.InspectionRules
@@ -118,6 +119,7 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     val unit = state.car.unit
     var updating by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<OdometerReading?>(null) }
+    val inspection = stringResource(R.string.inspection_generic)
 
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
         Tile(R.string.edit_mileage, state.car.odometerKm?.let { unit.format(it) } ?: "–", stringResource(R.string.odometer_update)) { updating = true }
@@ -155,7 +157,7 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
             OdometerChart(
                 state.readings, unit,
                 dueAt = next?.let { it.service.item.title to checkNotNull(state.car.odometerKm) + checkNotNull(it.kmLeft) },
-                events = { day -> events(state, day).joinToString().ifEmpty { null } },
+                events = { day -> events(state, day, inspection).joinToString().ifEmpty { null } },
             )
         }
         state.kmPerYear?.let {
@@ -177,7 +179,7 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                             Text(unit.format(it.km), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    Text(events(state, day).joinToString("\n").ifEmpty { stringResource(R.string.overview_reading) }, Modifier.weight(0.6f))
+                    Text(events(state, day, inspection).joinToString("\n").ifEmpty { stringResource(R.string.overview_reading) }, Modifier.weight(0.6f))
                     if (reading != null) {
                         IconButton({ deleting = reading }) { Icon(Icons.Default.Delete, stringResource(R.string.reading_delete, day.shown())) }
                     }
@@ -195,9 +197,10 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     if (updating) OdometerForm(unit, state.car.odometerKm, viewModel::addReading, onDismiss = { updating = false })
 }
 
-private fun events(state: ServiceViewModel.State, day: LocalDate): List<String> =
+/** @param inspection what an official inspection is called in general */
+private fun events(state: ServiceViewModel.State, day: LocalDate, inspection: String): List<String> =
     state.plan.filter { due -> due.service.records.any { it.doneOn == day } }.map { it.service.item.title } +
-        state.inspections.filter { it.inspection.inspectedOn == day }.map { state.rule?.name ?: "Inspection" }
+        state.inspections.filter { it.inspection.inspectedOn == day }.map { state.rule?.name ?: inspection }
 
 @Composable
 private fun InspectionTile(state: ServiceViewModel.State, onClick: () -> Unit) {
@@ -329,7 +332,7 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                 FoundForm(search.services, unit, viewModel::keep, viewModel::closeSearchIfShown)
             }
         is ServiceViewModel.Search.Failed ->
-            Message(R.string.find_failed_title, stringResource(R.string.find_failed_body, search.reason), viewModel::closeSearch)
+            Message(R.string.find_failed_title, stringResource(R.string.find_failed_body, explain(search.reason)), viewModel::closeSearch)
         else -> Unit
     }
     if (adding) ServiceForm(null, unit, viewModel::save, onDismiss = { adding = false })
@@ -351,7 +354,7 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
         val document = service.document ?: return@let
         PageViewer(
             pictures = viewModel.pictures,
-            document = document,
+            viewed = document.viewed(viewModel.file(document)),
             startPage = service.item.page ?: 1,
             onOpenFile = { context.open(document, viewModel.file(document)) },
             onClose = { viewing = null },

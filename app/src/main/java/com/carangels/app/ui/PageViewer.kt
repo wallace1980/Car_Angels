@@ -51,6 +51,7 @@ import com.carangels.app.R
 import com.carangels.app.data.CarDocument
 import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.PagePictures
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -64,13 +65,19 @@ fun rememberPage(pictures: PagePictures, document: CarDocument, page: Int, width
     return bitmap
 }
 
-/** A document page over the whole screen. Pinch to zoom into a diagram, drag to move. */
+/** Anything [PageViewer] can show: a document of a car, or a generated note. */
+data class ViewedFile(val title: String, val file: File, val kind: DocumentKind, val pageCount: Int)
+
+/** A page over the whole screen. Pinch to zoom into a diagram, drag to move. */
 @Composable
-fun PageViewer(pictures: PagePictures, document: CarDocument, startPage: Int, onOpenFile: () -> Unit, onClose: () -> Unit) {
+fun PageViewer(pictures: PagePictures, viewed: ViewedFile, startPage: Int, onOpenFile: () -> Unit, onClose: () -> Unit) {
     var page by remember { mutableIntStateOf(startPage) }
     var zoom by remember(page) { mutableFloatStateOf(1f) }
     var offset by remember(page) { mutableStateOf(Offset.Zero) }
-    val bitmap = rememberPage(pictures, document, page, width = 2000)
+    val bitmap by produceState<Bitmap?>(null, viewed.file, page) {
+        value = null
+        value = withContext(Dispatchers.IO) { pictures.load(viewed.file, viewed.kind, page, width = 2000) }
+    }
 
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // A dialog has its own window, which starts with white status icons whatever the theme.
@@ -85,7 +92,7 @@ fun PageViewer(pictures: PagePictures, document: CarDocument, startPage: Int, on
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        document.title,
+                        viewed.title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -111,9 +118,9 @@ fun PageViewer(pictures: PagePictures, document: CarDocument, startPage: Int, on
                         },
                     Alignment.Center,
                 ) {
-                    if (bitmap != null) {
+                    bitmap?.let {
                         Image(
-                            bitmap.asImageBitmap(),
+                            it.asImageBitmap(),
                             contentDescription = stringResource(R.string.page_number, page),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize().graphicsLayer {
@@ -126,12 +133,12 @@ fun PageViewer(pictures: PagePictures, document: CarDocument, startPage: Int, on
                     }
                 }
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    if (document.kind == DocumentKind.PDF) {
+                    if (viewed.kind == DocumentKind.PDF) {
                         TextButton({ page-- }, enabled = page > 1) { Text(stringResource(R.string.page_previous)) }
-                        Text(stringResource(R.string.page_of, page, document.pageCount))
-                        TextButton({ page++ }, enabled = page < document.pageCount) { Text(stringResource(R.string.page_next)) }
+                        Text(stringResource(R.string.page_of, page, viewed.pageCount))
+                        TextButton({ page++ }, enabled = page < viewed.pageCount) { Text(stringResource(R.string.page_next)) }
                     } else {
-                        Text(document.title, Modifier.weight(1f).padding(16.dp), Color.Unspecified, maxLines = 1)
+                        Text(viewed.title, Modifier.weight(1f).padding(16.dp), Color.Unspecified, maxLines = 1)
                         TextButton(onOpenFile) { Text(stringResource(R.string.page_open)) }
                     }
                 }

@@ -63,6 +63,7 @@ import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.NewPhoto
 import com.carangels.app.data.SpecField
 import com.carangels.app.data.SpecGroup
+import com.carangels.app.explain
 import com.carangels.app.ui.BackButton
 import com.carangels.app.ui.ConfirmDelete
 
@@ -100,7 +101,7 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 viewModel.error?.let {
-                    Text(stringResource(R.string.edit_failed, it), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.edit_failed, explain(it)), color = MaterialTheme.colorScheme.error)
                 }
                 PhotoPicker(viewModel)
 
@@ -244,13 +245,14 @@ private fun CountryField(country: String?, onChoose: (String?) -> Unit) {
             },
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
             label = { Text(stringResource(R.string.edit_country)) },
+            leadingIcon = country?.let { { Text(HomeCountry.flag(it), style = MaterialTheme.typography.titleLarge) } },
             supportingText = { Text(stringResource(R.string.edit_country_hint)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
             singleLine = true,
         )
         ExposedDropdownMenu(open && matches.isNotEmpty(), { open = false }) {
             matches.take(if (typed.isBlank() || matches.size == names.size) names.size else 8).forEach { (code, name) ->
-                DropdownMenuItem({ Text(name) }, { onChoose(code); typed = name; open = false })
+                DropdownMenuItem({ Text("${HomeCountry.flag(code)}  $name") }, { onChoose(code); typed = name; open = false })
             }
         }
     }

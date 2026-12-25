@@ -13,6 +13,7 @@ class PageSearchTest {
         page(2, "Engine oil. Drain the engine oil while warm. Fit a new oil filter. Capacity 8.5 litres."),
         page(3, "Front brakes. Withdraw the pads from the caliper. Check the disc for wear."),
         page(4, "Fig. 12 Front brake caliper and pads, exploded view", picture = true),
+        page(6, "The old radiator."),
         page(5, "Régler le carburateur. Vérifier le joint de la pompe à essence."),
     )
 
@@ -26,6 +27,22 @@ class PageSearchTest {
     @Test fun `a French question finds an English page and the reverse`() {
         assertEquals(2, find("Comment faire la vidange de l'huile moteur ?").first())
         assertEquals(listOf(5), find("carburettor gasket"))
+    }
+
+    @Test fun `questions in Spanish, Italian and German find the same pages`() {
+        for (question in listOf("¿Cómo cambio el aceite del motor?", "Cambio dell'olio motore", "Wie mache ich den Ölwechsel?", "Öl ablassen")) {
+            assertEquals(question, 2, find(question).first())
+        }
+        for (question in listOf("pastillas de freno delanteras", "pastiglie dei freni", "Bremsbeläge wechseln")) {
+            assertTrue(question, 3 in find(question))
+        }
+        // A German compound word is found by its longest known part.
+        assertEquals(listOf(5), find("Vergaserdichtung"))
+    }
+
+    @Test fun `short words only match whole words`() {
+        assertTrue("Öl is not the start of 'old'", "ol" in PageSearch.forQuestion("Öl").matchQuery.split(" OR "))
+        assertTrue("Rad is not a radiator", find("Rad").isEmpty())
     }
 
     @Test fun `accents and word endings do not matter`() = assertEquals(listOf(5), find("reglage carburateurs"))

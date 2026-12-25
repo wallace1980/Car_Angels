@@ -10,7 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -29,6 +29,7 @@ import com.carangels.app.ui.BackButton
 enum class SettingsTab(@StringRes val label: Int) {
     MODELS(R.string.settings_models),
     STORE(R.string.settings_store),
+    LANGUAGE(R.string.settings_language),
     PHONE(R.string.settings_phone),
 }
 
@@ -42,7 +43,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, startTab: SettingsTab, onBack: 
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            PrimaryTabRow(tab.ordinal) {
+            PrimaryScrollableTabRow(tab.ordinal, edgePadding = 0.dp) {
                 SettingsTab.entries.forEach {
                     Tab(tab == it, { tab = it }, text = { Text(stringResource(it.label)) })
                 }
@@ -50,6 +51,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, startTab: SettingsTab, onBack: 
             when (tab) {
                 SettingsTab.MODELS -> ModelsTab(viewModel)
                 SettingsTab.STORE -> StoreTab(viewModel)
+                SettingsTab.LANGUAGE -> LanguageTab(viewModel.language)
                 SettingsTab.PHONE -> PhoneTab(viewModel)
             }
         }

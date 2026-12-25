@@ -1,28 +1,35 @@
 package com.carangels.app.web
 
 import com.carangels.app.data.Car
+import com.carangels.app.data.DocumentKind
 import java.text.Normalizer
 
-/** @param page the title of the web page that links to the PDF */
-data class PdfLink(val url: String, val title: String, val page: String)
-
-/** Decides which PDFs of a website are technical documents for one car. */
-class PdfChoice(car: Car) {
+/** Decides which files of a website are technical material for one car. */
+class FileChoice(car: Car) {
     private val names = words("${car.make} ${car.model}").filter { it.length > 1 }
     private val year = car.year?.toString()
 
-    /** The page title only counts for the car's name: a page called "Manuals" can link to anything. */
-    fun isWanted(pdf: PdfLink): Boolean = score(ownText(pdf)) > 0
+    /**
+     * True for a file that is surely technical. Its own title and file name decide. The title of the page also counts
+     * for videos and linked pictures, which often have a meaningless name. It does not count for a PDF, because a page
+     * called "Manuals" can link to anything.
+     */
+    fun isWanted(file: FoundFile): Boolean {
+        val own = score(ownText(file))
+        return own > 0 || (own == 0 && file.linked && file.kind != DocumentKind.PDF && score(file.page) > 0)
+    }
 
-    fun isUnwanted(pdf: PdfLink): Boolean = score(ownText(pdf)) < 0
+    fun isUnwanted(file: FoundFile): Boolean = score(ownText(file)) < 0
 
-    /** Documents that name this car come first, in case the garage fills up. */
-    fun closeness(pdf: PdfLink): Int {
-        val text = words("${ownText(pdf)} ${pdf.page}")
+    /** Files that name this car come first, then the most technical ones. */
+    val bestFirst: Comparator<FoundFile> = compareByDescending(::closeness).thenByDescending { score(ownText(it)) }
+
+    fun closeness(file: FoundFile): Int {
+        val text = words("${ownText(file)} ${file.page}")
         return names.count { it in text } * 2 + if (year != null && year in text) 1 else 0
     }
 
-    private fun ownText(pdf: PdfLink) = "${pdf.title} ${pdf.url.substringAfterLast('/')}"
+    private fun ownText(file: FoundFile) = "${file.title} ${file.url.substringAfterLast('/')}"
 
     companion object {
         private val TECHNICAL = (
@@ -31,12 +38,15 @@ class PdfChoice(car: Car) {
                 "tuning overhaul rebuild restoration lubrication ignition suspension steering cooling fuel bulletin adjustment " +
                 "manuel atelier reparation entretien notice revue technique schema electrique moteur boite freins pieces reglage " +
                 "vidange couples graissage werkstatthandbuch reparatur wartung betriebsanleitung handbuch schaltplan motor getriebe " +
-                "bremsen teile officina manutenzione riparazione impianto motore freni taller mantenimiento reparacion"
+                "bremsen teile vergaser zundung elektrik fahrwerk kupplung anleitung technik technische daten " +
+                "officina manutenzione riparazione impianto motore freni cambio frizione carburatore schema elettrico ricambi tecnica " +
+                "taller mantenimiento reparacion frenos embrague carburador esquema electrico despiece piezas recambios tecnico"
             ).split(" ").toSet()
         private val OTHER = (
             "brochure newsletter magazine membership member minutes agenda invoice privacy terms cookies menu calendar event events " +
                 "insurance advertising press flyer sponsor registration booking entry gdpr adhesion statuts tarif " +
-                "conditions satzung datenschutz programme program results"
+                "conditions satzung datenschutz programme program results logo icon banner button header avatar portrait " +
+                "socio socios soci iscrizione boletin rivista mitglied mitglieder"
             ).split(" ").toSet()
 
         /** Above zero for technical words, below for other paperwork. */
@@ -51,10 +61,10 @@ class PdfChoice(car: Car) {
 
         const val INSTRUCTIONS = "You sort files for a car owner. You answer only with numbers separated by commas, or NONE."
 
-        fun question(car: Car, batch: List<PdfLink>): String = buildString {
+        fun question(car: Car, batch: List<FoundFile>): String = buildString {
             appendLine("Which of these PDF files are probably technical, repair, maintenance or parts documents for a ${car.identity.ifEmpty { "car" }}?")
             appendLine("Leave out club paperwork, adverts and documents about other subjects.")
-            batch.forEachIndexed { index, pdf -> appendLine("${index + 1}. ${pdf.title.take(80)} (on the page: ${pdf.page.take(60)})") }
+            batch.forEachIndexed { index, file -> appendLine("${index + 1}. ${file.title.take(80)} (on the page: ${file.page.take(60)})") }
         }
 
         /** Zero-based positions from an answer such as "1, 3". */

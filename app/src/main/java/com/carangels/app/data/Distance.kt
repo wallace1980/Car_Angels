@@ -51,5 +51,11 @@ object HomeCountry {
     /** Country codes sorted by name. */
     fun all(locale: Locale = Locale.getDefault()): List<String> = Locale.getISOCountries().sortedBy { name(it, locale) }
 
+    /** The flag as an emoji: the two letters of the code, each as its "regional indicator" symbol. */
+    fun flag(country: String): String = country.uppercase(Locale.ROOT).map { REGIONAL_A + (it - 'A') }.joinToString("") { String(Character.toChars(it)) }
+
+    private const val REGIONAL_A = 0x1F1E6
+
+    /** The country in the phone's settings. */
     fun ofPhone(): String? = Locale.getDefault().country.takeIf { it in Locale.getISOCountries() }
 }

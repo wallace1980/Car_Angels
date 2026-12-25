@@ -12,19 +12,18 @@ import java.io.IOException
 
 /** Turns any document page into a picture. Call from a background thread. */
 class PagePictures(private val files: GarageFiles) {
+    fun load(document: CarDocument, page: Int, width: Int): Bitmap? = load(files.document(document), document.kind, page, width)
+
     /** The page at the given width, or null when the file cannot be shown. */
-    fun load(document: CarDocument, page: Int, width: Int): Bitmap? {
-        val file = files.document(document)
-        return try {
-            when (document.kind) {
-                DocumentKind.PDF -> pdfPage(file, page, width)
-                DocumentKind.IMAGE -> photo(file, width)
-                DocumentKind.VIDEO -> videoFrame(file, width)
-            }
-        } catch (e: Exception) { // Damaged files make these Android classes fail in many different ways.
-            Log.w("PagePictures", "Could not show page $page of a ${document.kind}", e)
-            null
+    fun load(file: File, kind: DocumentKind, page: Int, width: Int): Bitmap? = try {
+        when (kind) {
+            DocumentKind.PDF -> pdfPage(file, page, width)
+            DocumentKind.IMAGE -> photo(file, width)
+            DocumentKind.VIDEO -> videoFrame(file, width)
         }
+    } catch (e: Exception) { // Damaged files make these Android classes fail in many different ways.
+        Log.w("PagePictures", "Could not show page $page of a $kind", e)
+        null
     }
 
     fun pageCount(document: CarDocument): Int = try {

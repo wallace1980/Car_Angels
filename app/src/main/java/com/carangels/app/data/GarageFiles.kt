@@ -4,8 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
+import com.carangels.app.R
+import com.carangels.app.UserException
 import java.io.File
-import java.io.IOException
 import java.util.UUID
 
 /**
@@ -13,6 +14,7 @@ import java.util.UUID
  *
  *     files/garage/<carId>/<photo>
  *     files/garage/<carId>/documents/<file>
+ *     files/garage/<carId>/notes/<file>
  */
 class GarageFiles(private val context: Context) {
     private val root = File(context.filesDir, "garage")
@@ -22,6 +24,8 @@ class GarageFiles(private val context: Context) {
     fun photo(car: Car): File? = car.photo?.let { File(carFolder(car.id), it) }
 
     fun document(document: CarDocument): File = File(carFolder(document.carId), "documents/${document.fileName}")
+
+    fun note(note: Note): File = File(carFolder(note.carId), "notes/${note.fileName}")
 
     /** Copies a photo in under a new name, so image caches never show the previous one. */
     fun importPhoto(carId: String, source: Uri): String {
@@ -47,7 +51,7 @@ class GarageFiles(private val context: Context) {
             mimeType == "application/pdf" -> DocumentKind.PDF
             mimeType.startsWith("image/") -> DocumentKind.IMAGE
             mimeType.startsWith("video/") -> DocumentKind.VIDEO
-            else -> throw IOException("$title is not a PDF, picture or video")
+            else -> throw UserException("Not a PDF, picture or video", R.string.problem_kind, title)
         }
         val id = UUID.randomUUID().toString()
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)
@@ -66,20 +70,35 @@ class GarageFiles(private val context: Context) {
         return document.copy(sizeBytes = target.length())
     }
 
-    fun addPdf(carId: String, title: String, sourceUrl: String, write: (File) -> Unit): CarDocument {
+    /** Adds a file from a website. [write] fills the file it is given. */
+    fun addFromWeb(carId: String, file: SiteFile, write: (File) -> Unit): CarDocument {
         val id = UUID.randomUUID().toString()
+        val extension = file.url.substringBefore('?').substringBefore('#').substringAfterLast('/')
+            .substringAfterLast('.', "").lowercase().ifEmpty { "pdf" }
         val document = CarDocument(
             id = id,
             carId = carId,
-            title = title,
-            kind = DocumentKind.PDF,
-            mimeType = "application/pdf",
-            fileName = "$id.pdf",
+            title = file.title,
+            kind = file.kind,
+            mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: when (file.kind) {
+                DocumentKind.PDF -> "application/pdf"
+                DocumentKind.IMAGE -> "image/*"
+                DocumentKind.VIDEO -> "video/*"
+            },
+            fileName = "$id.$extension",
             sizeBytes = 0,
             addedAt = System.currentTimeMillis(),
-            sourceUrl = sourceUrl,
+            sourceUrl = file.url,
         )
         val target = document(document)
+        writeOrDelete(target, write)
+        return document.copy(sizeBytes = target.length())
+    }
+
+    /** Creates the file of a note, or leaves nothing behind when [write] fails. */
+    fun writeNote(note: Note, write: (File) -> Unit) = writeOrDelete(note(note), write)
+
+    private fun writeOrDelete(target: File, write: (File) -> Unit) {
         target.parentFile?.mkdirs()
         try {
             write(target)
@@ -87,7 +106,6 @@ class GarageFiles(private val context: Context) {
             target.delete()
             throw e
         }
-        return document.copy(sizeBytes = target.length())
     }
 
     fun deleteCar(carId: String) {
@@ -100,14 +118,10 @@ class GarageFiles(private val context: Context) {
             ?: source.lastPathSegment
             ?: "Document"
 
-    private fun copy(source: Uri, target: File) {
-        target.parentFile?.mkdirs()
-        try {
-            val input = context.contentResolver.openInputStream(source) ?: throw IOException("The file cannot be read")
-            input.use { from -> target.outputStream().use { to -> from.copyTo(to) } }
-        } catch (e: Exception) {
-            target.delete()
-            throw e
-        }
+    private fun copy(source: Uri, target: File) = writeOrDelete(target) {
+        val input = context.contentResolver.openInputStream(source) ?: throw unreadable()
+        input.use { from -> it.outputStream().use { to -> from.copyTo(to) } }
     }
+
+    private fun unreadable() = UserException("The file cannot be read", R.string.problem_unreadable)
 }

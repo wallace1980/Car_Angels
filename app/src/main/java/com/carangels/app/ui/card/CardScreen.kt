@@ -1,8 +1,6 @@
 package com.carangels.app.ui.card
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
@@ -50,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -63,6 +60,7 @@ import com.carangels.app.data.SpecField
 import com.carangels.app.data.SpecGroup
 import com.carangels.app.ui.BackButton
 import com.carangels.app.ui.garage.CarPhoto
+import com.carangels.app.ui.shareFile
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -137,7 +135,7 @@ fun CardScreen(viewModel: CardViewModel, onBack: () -> Unit, onEdit: () -> Unit)
                         scope.launch {
                             val sides = listOf(front, back).map { it.toImageBitmap().asAndroidBitmap() }
                             val picture = withContext(Dispatchers.IO) { saveCard(context, sides) }
-                            context.share(picture, text)
+                            context.shareFile(picture, "car-card.png", "image/png", text)
                         }
                     },
                     Modifier.fillMaxWidth(),
@@ -266,15 +264,4 @@ private fun saveCard(context: Context, sides: List<Bitmap>): File {
     return File(folder, "car-card.png").also { file ->
         file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-}
-
-private fun Context.share(picture: File, text: String) {
-    val uri = FileProvider.getUriForFile(this, "$packageName.files", picture)
-    val send = Intent(Intent.ACTION_SEND)
-        .setType("image/png")
-        .putExtra(Intent.EXTRA_STREAM, uri)
-        .putExtra(Intent.EXTRA_TEXT, text)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    send.clipData = ClipData.newRawUri(null, uri) // Lets the share sheet show a preview.
-    startActivity(Intent.createChooser(send, null))
 }

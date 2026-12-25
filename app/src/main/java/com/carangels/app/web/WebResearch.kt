@@ -10,11 +10,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import org.jsoup.nodes.Document
 import java.io.IOException
 import java.net.URI
-import java.util.Locale
+import java.net.URLDecoder
 
 data class WebHit(val title: String, val url: String)
 
@@ -49,40 +48,53 @@ class WebResearch(private val fetcher: WebFetcher) {
             }
         }
 
+    /** The first engine that answers with results. */
     private fun search(query: String): List<WebHit> {
-        try {
-            val address = Uri.parse("https://html.duckduckgo.com/html/").buildUpon().appendQueryParameter("q", query).build()
-            val hits = duckDuckGoHits(fetcher.get(address.toString()).html())
-            if (hits.isNotEmpty()) return hits
-        } catch (e: WebBusyException) {
-            Log.w(TAG, "The search engine is busy, using Wikipedia: ${e.message}")
+        var busy: WebBusyException? = null
+        for (engine in SearchEngine.entries) {
+            try {
+                val hits = engine.hits(fetcher.get(engine.address + Uri.encode(query)).html())
+                if (hits.isNotEmpty()) return hits
+            } catch (e: WebBusyException) {
+                Log.w(TAG, "$engine is busy: ${e.message}")
+                busy = e
+            }
         }
-        return wikipedia(query)
-    }
-
-    private fun wikipedia(query: String): List<WebHit> {
-        val language = Locale.getDefault().language
-        val address = Uri.parse("https://$language.wikipedia.org/w/api.php").buildUpon()
-            .appendQueryParameter("action", "query").appendQueryParameter("format", "json")
-            .appendQueryParameter("list", "search").appendQueryParameter("srlimit", "5").appendQueryParameter("srprop", "")
-            .appendQueryParameter("srsearch", query).build()
-        val found = JSONObject(String(fetcher.get(address.toString()).body)).optJSONObject("query")?.optJSONArray("search")
-            ?: return emptyList()
-        return (0 until found.length()).map { found.getJSONObject(it).getString("title") }
-            .map { WebHit(it, "https://$language.wikipedia.org/wiki/${Uri.encode(it.replace(' ', '_'))}") }
+        busy?.let { throw it }
+        return emptyList()
     }
 
     companion object {
         private const val TAG = "WebResearch"
         private const val MIN_TEXT = 120
 
-        /** Results without advertisements, one per website, PDFs left out. */
-        fun duckDuckGoHits(page: Document): List<WebHit> =
-            page.select(".result:not(.result--ad) a.result__a").mapNotNull { link ->
-                val target = Regex("[?&]uddg=([^&]+)").find(link.attr("href"))?.groupValues?.get(1)
-                    ?.let { java.net.URLDecoder.decode(it, "UTF-8") } ?: link.attr("href")
-                if (!target.startsWith("http") || target.endsWith(".pdf", ignoreCase = true)) null
-                else WebHit(link.text(), target)
-            }.distinctBy { runCatching { URI(it.url).host }.getOrNull() ?: it.url }
+        /**
+         * A Google search for the owner's browser. The app cannot read Google itself: its rules do not allow programs,
+         * and its search service for programs takes no new customers.
+         */
+        fun googleAddress(query: String): String = "https://www.google.com/search?q=${Uri.encode(query)}"
     }
+}
+
+/**
+ * Free search engines that need no account and whose robots.txt allows programs, checked in December 2026. Tried from
+ * the top. The two DuckDuckGo pages run separately, so one often answers while the other is busy.
+ *
+ * @param links the result links on the page, without advertisements
+ */
+enum class SearchEngine(val address: String, private val links: String) {
+    DUCKDUCKGO("https://html.duckduckgo.com/html/?q=", ".result:not(.result--ad) a.result__a"),
+    DUCKDUCKGO_LITE("https://lite.duckduckgo.com/lite/?q=", "tr:not(.result-sponsored) a.result-link"),
+    ;
+
+    /** Results in order, one per website. PDFs are left out because they take too long to read for one answer. */
+    fun hits(page: Document): List<WebHit> =
+        page.select(links).mapNotNull { link ->
+            // Results go through a DuckDuckGo address that contains the real one.
+            val target = Regex("[?&]uddg=([^&]+)").find(link.attr("href"))?.groupValues?.get(1)
+                ?.let { URLDecoder.decode(it, "UTF-8") } ?: link.attr("href")
+            val host = runCatching { URI(target).host }.getOrNull()?.removePrefix("www.") ?: return@mapNotNull null
+            val leftOut = host.endsWith("wikipedia.org") || host.endsWith("duckduckgo.com") || target.endsWith(".pdf", ignoreCase = true)
+            if (leftOut) null else host to WebHit(link.text(), target)
+        }.distinctBy { it.first }.map { it.second }
 }

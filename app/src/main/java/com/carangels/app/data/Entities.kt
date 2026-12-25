@@ -91,12 +91,51 @@ data class WebSite(
     val carId: String,
     val url: String,
     val addedAt: Long,
-    /** When the last complete scan ended, and how many PDFs it added. */
+    /** When the last complete scan ended, and how many files it listed. */
     val scannedAt: Long? = null,
     val documentsFound: Int = 0,
 ) {
     val name get() = url.substringAfter("://").removePrefix("www.").removeSuffix("/")
 }
+
+/**
+ * A file that a website scan found. The owner chooses which ones to import. An imported file is a [CarDocument] whose
+ * `sourceUrl` is this [url].
+ */
+@Entity(
+    tableName = "site_files",
+    primaryKeys = ["siteId", "url"],
+    foreignKeys = [ForeignKey(WebSite::class, ["id"], ["siteId"], onDelete = ForeignKey.CASCADE)],
+)
+data class SiteFile(
+    val siteId: String,
+    val url: String,
+    /** Best first, starting at 0. */
+    val position: Int,
+    val title: String,
+    val kind: DocumentKind,
+    /** The title of the web page that links to it. */
+    val page: String,
+    /** Null when the website does not say. */
+    val sizeBytes: Long?,
+)
+
+/** A PDF summary of a conversation, written on the owner's request. */
+@Entity(
+    tableName = "notes",
+    foreignKeys = [ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("carId")],
+)
+data class Note(
+    @PrimaryKey val id: String,
+    val carId: String,
+    /** The maintenance, inspection or service it is about. */
+    val title: String,
+    /** File name inside this car's notes folder. */
+    val fileName: String,
+    val pageCount: Int,
+    val createdAt: Long,
+)
 
 /** The text found on one page of a document. Photos and videos count as a single page. */
 @Entity(

@@ -36,9 +36,10 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
     /** Percent copied, or null when no import is running. */
     var importProgress by mutableStateOf<Int?>(null)
         private set
-    var importError by mutableStateOf<String?>(null)
+    var importError by mutableStateOf<Throwable?>(null)
         private set
 
+    val language = container.language
     val store = container.store
     val documentCount = container.garage.observeDocumentCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -68,7 +69,7 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // Other apps supply this file and can fail in any way.
-                importError = e.message ?: e.toString()
+                importError = e
             } finally {
                 importProgress = null
                 refreshPhone()

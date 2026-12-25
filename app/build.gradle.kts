@@ -15,8 +15,8 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -24,6 +24,16 @@ android {
         compose = true
         buildConfig = true
     }
+
+    androidResources {
+        // The languages of AppLanguage. Texts of libraries in other languages are left out of the app.
+        localeFilters += listOf("en", "fr", "es", "it", "de")
+        // Lists them in the phone's settings too (Android 13 and later). See res/resources.properties.
+        generateLocaleConfig = true
+    }
+
+    // Google Play must deliver every language, because the owner can choose one the phone does not use.
+    bundle { language { enableSplit = false } }
 
     // One APK for phones (with the large Qualcomm NPU libraries) and a light one for the emulator.
     splits {

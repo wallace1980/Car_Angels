@@ -13,6 +13,7 @@ import com.carangels.app.data.GarageFiles
 import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.Store
+import com.carangels.app.notes.NoteWriter
 import com.carangels.app.service.ServiceFinder
 import com.carangels.app.web.SiteScanner
 import com.carangels.app.web.WebFetcher
@@ -37,6 +38,7 @@ class AppContainer(app: Application) {
     private val dao = database.dao()
     private val files = GarageFiles(app)
 
+    val language = LanguageSetting(app)
     val store = Store(app)
     val garage = GarageRepository(dao, files, documentLimit = { store.documents.active.value.limit }, conversationLimit = { store.conversations.active.value.limit })
     val service = database.service()
@@ -50,7 +52,8 @@ class AppContainer(app: Application) {
     private val fetcher = WebFetcher()
     val web = WebResearch(fetcher)
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
-    val serviceFinder = ServiceFinder(garage, web, llm)
+    val serviceFinder = ServiceFinder(garage, web, llm) { language.current }
+    val notes = NoteWriter(garage, service, pictures, llm, language)
 
     init {
         DocumentReader(app, dao, files, pictures).start(scope)

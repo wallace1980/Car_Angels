@@ -111,8 +111,8 @@ class CarPhotoFinder {
                 if (info.optString("mime") != "image/jpeg") return@mapNotNull null
                 val meta = info.optJSONObject("extmetadata")
                 fun meta(key: String) = meta?.optJSONObject(key)?.optString("value").orEmpty()
-                val author = Html.fromHtml(meta("Artist"), Html.FROM_HTML_MODE_COMPACT).toString().trim().ifEmpty { "Unknown author" }
-                Picture(page.getString("title"), info.getString("thumburl"), "$author, ${meta("LicenseShortName")}, Wikimedia Commons")
+                val author = Html.fromHtml(meta("Artist"), Html.FROM_HTML_MODE_COMPACT).toString().trim()
+                Picture(page.getString("title"), info.getString("thumburl"), listOf(author, meta("LicenseShortName"), "Wikimedia Commons").filter { it.isNotBlank() }.joinToString())
             }
     }
 

@@ -1,5 +1,14 @@
 package com.carangels.app.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import java.io.File
+import androidx.core.content.FileProvider
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.OutlinedTextField
+import android.content.ClipData
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -80,6 +89,51 @@ fun ConfirmDelete(title: String, body: String, onConfirm: () -> Unit, onDismiss:
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/** Asks for a new name of a document or note. */
+@Composable
+fun RenameDialog(current: String, hint: String?, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var title by rememberSaveable { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.documents_rename)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                hint?.let { Text(it) }
+                OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton({ onDismiss(); onConfirm(title.trim()) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Opens a file of the garage in another app. */
+fun Context.openFile(file: File, title: String, mimeType: String) {
+    val view = Intent(Intent.ACTION_VIEW).setDataAndType(uriFor(file, title), mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    try {
+        startActivity(view)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.documents_no_viewer, Toast.LENGTH_LONG).show()
+    }
+}
+
+fun Context.shareFile(file: File, title: String, mimeType: String, text: String? = null) {
+    val uri = uriFor(file, title)
+    val send = Intent(Intent.ACTION_SEND)
+        .setType(mimeType)
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    text?.let { send.putExtra(Intent.EXTRA_TEXT, it) }
+    send.clipData = ClipData.newRawUri(null, uri) // Lets the share sheet show a preview.
+    startActivity(Intent.createChooser(send, null))
+}
+
+/** @param title the file name other apps see. Characters that a file name cannot have are replaced. */
+private fun Context.uriFor(file: File, title: String): Uri =
+    FileProvider.getUriForFile(this, "$packageName.files", file, title.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]+"""), "-"))
 
 fun Context.openLink(url: String) {
     try {

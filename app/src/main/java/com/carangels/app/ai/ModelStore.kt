@@ -7,6 +7,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.edit
 import com.carangels.app.R
+import com.carangels.app.UserException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,14 +20,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
 import java.security.MessageDigest
 
 sealed interface DownloadState {
     /** @param waiting true when Android paused it, usually until Wi-Fi is back */
     data class Running(val percent: Int, val waiting: Boolean) : DownloadState
     data object Checking : DownloadState
-    data class Failed(val reason: String) : DownloadState
+    data class Failed(val reason: Throwable) : DownloadState
 }
 
 /**
@@ -61,7 +61,7 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         val target = partial(model.fileName)
         target.delete()
         if (folder.usableSpace < model.bytes + SPARE_STORAGE) {
-            _downloads.update { it + (model.fileName to DownloadState.Failed(context.getString(R.string.models_no_storage))) }
+            _downloads.update { it + (model.fileName to DownloadState.Failed(noStorage())) }
             return
         }
         val id = manager.enqueue(
@@ -101,12 +101,12 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         if (id < 0) return
         val cursor = manager.query(DownloadManager.Query().setFilterById(id))
         cursor.use {
-            if (!it.moveToFirst()) return fail(fileName, context.getString(R.string.models_cancelled))
+            if (!it.moveToFirst()) return fail(fileName, UserException("Cancelled", R.string.models_cancelled))
             fun value(column: String) = it.getLong(it.getColumnIndexOrThrow(column))
             when (value(DownloadManager.COLUMN_STATUS).toInt()) {
                 DownloadManager.STATUS_SUCCESSFUL -> finish(fileName)
                 DownloadManager.STATUS_FAILED ->
-                    fail(fileName, context.getString(R.string.models_failed_code, value(DownloadManager.COLUMN_REASON)))
+                    value(DownloadManager.COLUMN_REASON).let { fail(fileName, UserException("Error $it", R.string.models_failed_code, it)) }
                 else -> {
                     val size = ModelCatalog.byFile(fileName)?.bytes ?: return
                     val percent = (value(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR).coerceAtLeast(0) * 100 / size).toInt()
@@ -121,9 +121,9 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         _downloads.update { it + (fileName to DownloadState.Checking) }
         val file = partial(fileName)
         if (sha256(file) != ModelCatalog.byFile(fileName)?.sha256) {
-            return fail(fileName, context.getString(R.string.models_damaged))
+            return fail(fileName, UserException("Damaged", R.string.models_damaged))
         }
-        if (!file.renameTo(File(folder, fileName))) return fail(fileName, context.getString(R.string.models_not_saved))
+        if (!file.renameTo(File(folder, fileName))) return fail(fileName, UserException("Not saved", R.string.models_not_saved))
         val id = prefs.getLong(fileName, -1)
         prefs.edit(commit = true) { remove(fileName) }
         manager.remove(id) // Forgets the record. The file has a new name by now, so it stays.
@@ -131,8 +131,8 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         refresh()
     }
 
-    private fun fail(fileName: String, reason: String) {
-        Log.w(TAG, "$fileName: $reason")
+    private fun fail(fileName: String, reason: UserException) {
+        Log.w(TAG, "$fileName: ${reason.message}")
         val id = prefs.getLong(fileName, -1)
         prefs.edit(commit = true) { remove(fileName) }
         manager.remove(id)
@@ -147,14 +147,14 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
             it.moveToFirst()
             it.getString(it.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) to
                 it.getLong(it.getColumnIndexOrThrow(OpenableColumns.SIZE))
-        } ?: throw IOException("the file cannot be read")
-        if (!name.endsWith(EXTENSION)) throw IOException("$name is not a $EXTENSION file")
-        if (size + SPARE_STORAGE > folder.usableSpace) throw IOException(context.getString(R.string.models_no_storage))
+        } ?: throw UserException("Unreadable", R.string.problem_unreadable)
+        if (!name.endsWith(EXTENSION)) throw UserException("Not a model", R.string.problem_not_model, name, EXTENSION)
+        if (size + SPARE_STORAGE > folder.usableSpace) throw noStorage()
 
         // Copied under a temporary name so an interrupted import never looks like a usable model.
         val partial = File(folder, "import.partial")
         try {
-            val input = resolver.openInputStream(source) ?: throw IOException("the file cannot be read")
+            val input = resolver.openInputStream(source) ?: throw UserException("Unreadable", R.string.problem_unreadable)
             input.use { from ->
                 partial.outputStream().use { to ->
                     val buffer = ByteArray(1 shl 20)
@@ -169,7 +169,7 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             }
-            if (!partial.renameTo(File(folder, File(name).name))) throw IOException("the file cannot be saved")
+            if (!partial.renameTo(File(folder, File(name).name))) throw UserException("Not saved", R.string.models_not_saved)
         } finally {
             partial.delete()
         }
@@ -180,6 +180,8 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         model.delete()
         refresh()
     }
+
+    private fun noStorage() = UserException("Too little storage", R.string.models_no_storage)
 
     private fun partial(fileName: String) = File(folder, "$fileName.partial")
 

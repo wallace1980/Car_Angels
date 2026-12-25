@@ -10,7 +10,7 @@ sealed interface EngineState {
     data object Idle : EngineState
     data class Loading(val model: String, val accelerator: Accelerator) : EngineState
     data class Ready(val model: String, val accelerator: Accelerator) : EngineState
-    data class Failed(val model: String, val reason: String) : EngineState
+    data class Failed(val model: String, val reason: Throwable) : EngineState
 }
 
 /** One question about one car. [question] already includes the document excerpts to use. */

@@ -1,6 +1,10 @@
 package com.carangels.app.ai
 
-class ModelNotUsableException(message: String) : Exception(message)
+import androidx.annotation.StringRes
+import com.carangels.app.R
+import com.carangels.app.UserException
+
+class ModelNotUsableException(log: String, @StringRes text: Int, vararg details: Any) : UserException(log, text, *details)
 
 /** Decides which accelerators to try for a model, best first. */
 object InferencePlanner {
@@ -25,7 +29,7 @@ object InferencePlanner {
     ): List<Accelerator> {
         // Weights stay in memory while the model runs, next to Android and its working buffers.
         if (modelBytes > minOf((device.totalMemory * 0.6).toLong(), MAX_MODEL_MEMORY)) {
-            throw ModelNotUsableException("this model is too large for the phone's memory")
+            throw ModelNotUsableException("Too large for the memory", R.string.problem_model_memory)
         }
 
         val target = targetChip(modelName)
@@ -35,18 +39,16 @@ object InferencePlanner {
                 add(Accelerator.CPU)
             }
             target == device.chip.uppercase() && device.hasNpu -> listOf(Accelerator.NPU)
-            else -> throw ModelNotUsableException("this model only runs on the $target NPU, and this phone has ${device.chip}")
+            else -> throw ModelNotUsableException("Built for $target", R.string.problem_model_chip, target, device.chip)
         }
 
         if (choice != null) {
             if (choice in possible) return listOf(choice)
-            throw ModelNotUsableException(
-                if (choice == Accelerator.NPU) "the NPU needs a model built for ${device.chip}"
-                else "this model cannot run on the $choice",
-            )
+            throw if (choice == Accelerator.NPU) ModelNotUsableException("Not built for the NPU", R.string.problem_model_npu, device.chip)
+            else ModelNotUsableException("Cannot run on $choice", R.string.problem_model_accelerator, choice.name)
         }
         return (possible - skipped).ifEmpty {
-            throw ModelNotUsableException("it closed the app last time. Choose the ${possible.first()} above to retry")
+            throw ModelNotUsableException("Crashed last time", R.string.problem_model_crashed, possible.first().name)
         }
     }
 }

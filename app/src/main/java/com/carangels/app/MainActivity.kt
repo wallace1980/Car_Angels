@@ -1,11 +1,11 @@
 package com.carangels.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -22,12 +22,15 @@ import com.carangels.app.ui.garage.EditCarScreen
 import com.carangels.app.ui.garage.EditCarViewModel
 import com.carangels.app.ui.garage.GarageScreen
 import com.carangels.app.ui.garage.GarageViewModel
+import com.carangels.app.ui.settings.LanguageQuestion
 import com.carangels.app.ui.settings.SettingsScreen
 import com.carangels.app.ui.settings.SettingsTab
 import com.carangels.app.ui.settings.SettingsViewModel
 import com.carangels.app.ui.theme.CarAngelsTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LanguageSetting.wrap(base))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -39,6 +42,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun CarAngelsNavigation(container: AppContainer) {
     val nav = rememberNavController()
+    LanguageQuestion(container.language)
     NavHost(nav, startDestination = "garage") {
         composable("garage") {
             GarageScreen(
@@ -50,9 +54,8 @@ private fun CarAngelsNavigation(container: AppContainer) {
         }
         composable("car/{carId}") { entry ->
             val carId = checkNotNull(entry.arguments?.getString("carId"))
-            val resources = LocalResources.current
             CarScreen(
-                viewModel = viewModelOf { CarViewModel(carId, container) { resources.getString(it.label) } },
+                viewModel = viewModelOf { CarViewModel(carId, container) },
                 serviceViewModel = viewModelOf { ServiceViewModel(carId, container) },
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate("edit?carId=$carId") },
@@ -72,7 +75,7 @@ private fun CarAngelsNavigation(container: AppContainer) {
         composable("edit?carId={carId}") { entry ->
             val carId = entry.arguments?.getString("carId")
             EditCarScreen(
-                viewModel = viewModelOf { EditCarViewModel(carId, container.garage, container.photoFinder) },
+                viewModel = viewModelOf { EditCarViewModel(carId, container.garage, container.photoFinder, container.language.phoneCountry) },
                 onDone = { nav.popBackStack() },
                 onDeleted = { nav.popBackStack("garage", inclusive = false) },
             )

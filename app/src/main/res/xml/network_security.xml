@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Many websites about old cars have no https. Only public pages and PDFs are read this way. -->
+    <!-- Many websites about old cars have no https. Only public pages and files are read this way. -->
     <base-config cleartextTrafficPermitted="true" />
     <!-- Everything the app itself depends on always uses https. -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">huggingface.co</domain>
         <domain includeSubdomains="true">wikimedia.org</domain>
-        <domain includeSubdomains="true">wikipedia.org</domain>
         <domain includeSubdomains="true">duckduckgo.com</domain>
     </domain-config>
 </network-security-config>

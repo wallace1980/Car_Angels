@@ -1,10 +1,7 @@
 package com.carangels.app.ui.car
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.annotation.StringRes
@@ -14,9 +11,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,7 +31,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.carangels.app.R
@@ -62,8 +56,12 @@ import com.carangels.app.data.CarDocument
 import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ReadState
+import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
+import com.carangels.app.ui.RenameDialog
+import com.carangels.app.ui.ViewedFile
+import com.carangels.app.ui.openFile
 import com.carangels.app.ui.rememberPage
 import java.io.File
 
@@ -86,7 +84,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
         }
         viewModel.importErrors.forEach {
             Text(
-                stringResource(R.string.documents_import_failed, it),
+                stringResource(R.string.documents_import_failed, explain(it)),
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -111,7 +109,8 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp)) {
+                    // The names are long in some languages, so the second button can move to its own line.
+                    FlowRow(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp)) {
                         AddButton(R.string.documents_add, enabled = !viewModel.importing) { picker.launch(DOCUMENT_TYPES) }
                         AddButton(R.string.website_add) { addingSite = true }
                     }
@@ -127,7 +126,13 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
 
     if (addingSite) AddWebSiteDialog(viewModel::addWebSite, onDismiss = { addingSite = false })
     renaming?.let { document ->
-        RenameDialog(document, onConfirm = { viewModel.renameDocument(document, it) }, onDismiss = { renaming = null })
+        RenameDialog(
+            document.title,
+            // Photos and videos are found by their title, so a good one matters.
+            hint = if (document.kind == DocumentKind.PDF) null else stringResource(R.string.documents_rename_body),
+            onConfirm = { viewModel.renameDocument(document, it) },
+            onDismiss = { renaming = null },
+        )
     }
     deleting?.let { document ->
         ConfirmDelete(
@@ -140,12 +145,20 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
 }
 
 @Composable
-private fun RowScope.AddButton(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.weight(1f), enabled, contentPadding = PaddingValues(horizontal = 12.dp)) {
+private fun AddButton(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 12.dp)) {
         Icon(Icons.Default.Add, contentDescription = null)
         Text(stringResource(text), Modifier.padding(start = 4.dp), maxLines = 1)
     }
 }
+
+@get:StringRes
+val DocumentKind.label: Int
+    get() = when (this) {
+        DocumentKind.PDF -> R.string.kind_pdf
+        DocumentKind.IMAGE -> R.string.kind_image
+        DocumentKind.VIDEO -> R.string.kind_video
+    }
 
 @Composable
 private fun DocumentRow(
@@ -156,13 +169,7 @@ private fun DocumentRow(
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val kind = stringResource(
-        when (document.kind) {
-            DocumentKind.PDF -> R.string.kind_pdf
-            DocumentKind.IMAGE -> R.string.kind_image
-            DocumentKind.VIDEO -> R.string.kind_video
-        },
-    )
+    val kind = stringResource(document.kind.label)
     ListItem(
         modifier = Modifier.clickable(onClick = onOpen),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -211,34 +218,6 @@ private fun readStatus(document: CarDocument): String = when (document.readState
     ReadState.FAILED -> stringResource(R.string.documents_unreadable)
 }
 
-/** Photos and videos are found by their title, so a good one matters. */
-@Composable
-private fun RenameDialog(document: CarDocument, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var title by remember { mutableStateOf(document.title) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.documents_rename)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (document.kind != DocumentKind.PDF) Text(stringResource(R.string.documents_rename_body))
-                OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            TextButton({ onDismiss(); onConfirm(title.trim()) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
+fun CarDocument.viewed(file: File) = ViewedFile(title, file, kind, pageCount)
 
-fun Context.open(document: CarDocument, file: File) {
-    val uri = FileProvider.getUriForFile(this, "$packageName.files", file, document.title)
-    val view = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(uri, document.mimeType)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    try {
-        startActivity(view)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.documents_no_viewer, Toast.LENGTH_LONG).show()
-    }
-}
+fun Context.open(document: CarDocument, file: File) = openFile(file, document.title, document.mimeType)

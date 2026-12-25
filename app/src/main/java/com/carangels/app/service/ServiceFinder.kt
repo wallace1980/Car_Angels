@@ -1,5 +1,6 @@
 package com.carangels.app.service
 
+import com.carangels.app.AppLanguage
 import com.carangels.app.ai.LlmEngine
 import com.carangels.app.ai.answer
 import com.carangels.app.data.Car
@@ -10,7 +11,7 @@ import com.carangels.app.web.WebResearch
 import java.net.URI
 
 /** Lets the assistant look for regular services in the car's documents or on the web. */
-class ServiceFinder(private val garage: GarageRepository, private val web: WebResearch, private val llm: LlmEngine) {
+class ServiceFinder(private val garage: GarageRepository, private val web: WebResearch, private val llm: LlmEngine, private val language: () -> AppLanguage) {
     /** @param progress called with the number of the page being read and how many there are */
     suspend fun inDocuments(car: Car, progress: (Int, Int) -> Unit): List<FoundService> {
         val pages = garage.findPages(car.id, "service interval miles", forText = 5, extraPictures = 0, excerpt = PAGE_TEXT)
@@ -35,7 +36,7 @@ class ServiceFinder(private val garage: GarageRepository, private val web: WebRe
     }
 
     private suspend fun read(text: String): List<ServiceText.Task> =
-        ServiceText.parse(llm.answer(ServiceText.INSTRUCTIONS, ServiceText.question(text)), text)
+        ServiceText.parse(llm.answer(ServiceText.INSTRUCTIONS, ServiceText.question(text, language())), text)
 
     /** The first page that gives a job wins: pages are sorted by how well they match. */
     private fun withoutRepeats(found: List<FoundService>) = found.distinctBy { it.task.title.lowercase() }
@@ -66,13 +67,15 @@ object ServiceText {
     const val INSTRUCTIONS =
         "You copy maintenance intervals out of car manuals. You never add an interval that is not in the text."
 
-    fun question(text: String): String = """
+    /** @param language in which the names of the jobs are written */
+    fun question(text: String, language: AppLanguage): String = """
         |Text of one page:
         |$text
         |
         |List the regular maintenance jobs on this page that have an interval. Write one line for each job, like this:
         |job | number | unit
-        |The unit is one of: km, miles, months, years.
+        |Write each job in ${language.englishName}.
+        |The unit is always one of these words: km, miles, months, years.
         |If a job has both a distance and a time, write two lines for it. For example, "every 5,000 miles or 4 months, change the oil" becomes:
         |Change the oil | 5000 | miles
         |Change the oil | 4 | months
@@ -130,7 +133,7 @@ object ServiceText {
     private fun numbersIn(text: String): Set<Int> =
         NUMBER.findAll(text).mapNotNull { it.value.filter(Char::isDigit).takeIf { digits -> digits.length <= 7 }?.toInt() }.toSet() +
             // "Every year" and "yearly" print no number.
-            (if (Regex("""yearly|annual|every year|once a year|every month|tous les ans|chaque année|jährlich""", RegexOption.IGNORE_CASE).containsMatchIn(text)) setOf(1) else emptySet())
+            (if (Regex("""yearly|annual|every year|once a year|every month|tous les ans|chaque année|jährlich|jedes jahr|alle jahre|cada año|anual|ogni anno|annuale""", RegexOption.IGNORE_CASE).containsMatchIn(text)) setOf(1) else emptySet())
 
     private const val MIN_KM = 200
     private const val MAX_KM = 400_000

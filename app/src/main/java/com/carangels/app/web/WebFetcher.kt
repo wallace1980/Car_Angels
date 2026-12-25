@@ -1,5 +1,8 @@
 package com.carangels.app.web
 
+import com.carangels.app.R
+import com.carangels.app.UserException
+import com.carangels.app.data.DocumentKind
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.ByteArrayOutputStream
@@ -13,7 +16,7 @@ import java.net.URL
 import java.util.Locale
 
 /** The server refuses or cannot answer right now, although the phone is online. */
-class WebBusyException(message: String) : IOException(message)
+class WebBusyException(host: String, code: Int) : UserException("$host answered $code", R.string.problem_site_busy, host, code)
 
 class Fetched(val url: String, val contentType: String, val body: ByteArray) {
     val isHtml get() = contentType.startsWith("text/html") || contentType.startsWith("application/xhtml")
@@ -33,21 +36,54 @@ class WebFetcher {
         Fetched(connection.url.toString(), connection.contentType.orEmpty().lowercase(), out.toByteArray())
     }
 
-    /** Saves a PDF. @throws IOException when the address holds something else, or more than [maxBytes] */
-    fun downloadPdf(url: String, target: File, maxBytes: Long) = open(url) { connection, input ->
-        if (connection.contentLengthLong > maxBytes) throw IOException("The file is too large")
-        target.outputStream().use { if (!copy(input, it, maxBytes)) throw IOException("The file is too large") }
+    /** @throws IOException when the address holds something else, or more than [maxBytes] */
+    fun download(url: String, kind: DocumentKind, target: File, maxBytes: Long) = open(url) { connection, input ->
+        if (connection.contentLengthLong > maxBytes) throw tooLarge()
+        if (!matches(kind, connection.contentType)) throw wrongKind(url)
+        target.outputStream().use { if (!copy(input, it, maxBytes)) throw tooLarge() }
+        if (kind != DocumentKind.PDF) return@open
         val start = target.inputStream().use { file -> ByteArray(1024).let { String(it, 0, file.read(it).coerceAtLeast(0), Charsets.ISO_8859_1) } }
-        if ("%PDF" !in start) throw IOException("This is not a PDF")
+        if ("%PDF" !in start) throw wrongKind(url)
     }
 
-    private fun <T> open(address: String, read: (HttpURLConnection, InputStream) -> T): T {
+    /**
+     * Asks for the size of a file without downloading it.
+     *
+     * @return null when the website does not tell. The file can still be there.
+     * @throws UserException when there is no such file at the address
+     */
+    fun sizeOf(url: String, kind: DocumentKind): Long? = try {
+        open(url, method = "HEAD") { connection, _ ->
+            if (!matches(kind, connection.contentType)) throw wrongKind(url)
+            connection.contentLengthLong.takeIf { it > 0 }
+        }
+    } catch (_: WebBusyException) { // Some servers only refuse this kind of request.
+        null
+    }
+
+    /** Websites that lost a file often answer with an ordinary page. A missing or general type can still be right. */
+    private fun matches(kind: DocumentKind, contentType: String?): Boolean {
+        val type = contentType.orEmpty().lowercase()
+        return when {
+            type.isEmpty() || type.startsWith("application/octet-stream") || type.startsWith("binary/") -> true
+            kind == DocumentKind.PDF -> "pdf" in type
+            kind == DocumentKind.IMAGE -> type.startsWith("image/")
+            else -> type.startsWith("video/") || type.startsWith("application/mp4")
+        }
+    }
+
+    private fun tooLarge() = UserException("The file is too large", R.string.problem_too_large)
+
+    private fun wrongKind(url: String) = UserException("Another kind of file than expected: $url", R.string.problem_wrong_file)
+
+    private fun <T> open(address: String, method: String = "GET", read: (HttpURLConnection, InputStream) -> T): T {
         var url = URL(address)
         // Followed by hand, because Java never follows a redirect between http and https.
         repeat(MAX_REDIRECTS) {
             if (url.protocol != "http" && url.protocol != "https") throw IOException("Not a web address")
             val connection = url.openConnection() as HttpURLConnection
             try {
+                connection.requestMethod = method
                 connection.instanceFollowRedirects = false
                 connection.connectTimeout = 10_000
                 connection.readTimeout = 20_000
@@ -55,12 +91,11 @@ class WebFetcher {
                 connection.setRequestProperty("Accept-Language", "${Locale.getDefault().language},en;q=0.7")
                 val code = connection.responseCode
                 if (code in 300..399) {
-                    url = URL(url, connection.getHeaderField("Location") ?: throw IOException("The page moved"))
+                    url = URL(url, connection.getHeaderField("Location") ?: throw missing(url))
                     return@repeat
                 }
-                if (code == 202 || code == 403 || code == 429 || code >= 500) throw WebBusyException("${url.host} answered $code")
-                if (code == 404) throw IOException("There is no page at this address")
-                if (code != 200) throw IOException("${url.host} answered $code")
+                if (code == 202 || code == 403 || code == 405 || code == 429 || code >= 500) throw WebBusyException(url.host, code)
+                if (code != 200) throw missing(url)
                 return connection.inputStream.use { read(connection, it) }
             } finally {
                 connection.disconnect()
@@ -68,6 +103,8 @@ class WebFetcher {
         }
         throw IOException("Too many redirects")
     }
+
+    private fun missing(url: URL) = UserException("Nothing at $url", R.string.problem_no_page)
 
     /** Returns false when it stopped at [limit]. */
     private fun copy(input: InputStream, out: OutputStream, limit: Long): Boolean {

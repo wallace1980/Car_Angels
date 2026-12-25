@@ -46,6 +46,7 @@ class CarIsolationTest {
             val conversation = garage.startConversation(id, "chat about $id", useWeb = false)
             garage.addMessage(conversation, ChatRole.OWNER, "question about $id")
             garage.addWebSite(id, "https://example.org")
+            garage.addNote(id, "note of $id") { it.writeText("%PDF note"); 1 }
         }
         val documentA = garage.observeDocuments("test-a").first().single()
         val documentB = garage.observeDocuments("test-b").first().single()
@@ -57,6 +58,8 @@ class CarIsolationTest {
         assertTrue(garage.observeConversations("test-a").first().isEmpty())
         assertTrue(garage.observeWebSites("test-a").first().isEmpty())
         assertFalse(garage.documentFile(documentA).exists())
+        assertTrue(garage.observeNotes("test-a").first().isEmpty())
+        assertEquals("%PDF note", garage.noteFile(garage.observeNotes("test-b").first().single()).readText())
         assertEquals(listOf(documentB), garage.observeDocuments("test-b").first())
         assertTrue(garage.observeSpecs("test-a").first().isEmpty())
         assertEquals("power of test-b", garage.observeSpecs("test-b").first().single().value)

@@ -4,13 +4,15 @@ An Android app for owners of rare and collector cars who maintain and repair the
 
 ## What works today
 
-- **Garage dashboard:** one stamp per car, with a real photo of the model or the owner's own picture.
-- **Separate space per car:** documents, conversations and service history belong to one car and are deleted with it.
+- **Garage dashboard:** one stamp per car, with a real photo of the model or the owner's own picture, and the flag of the car's home country.
+- **Five languages:** English, French, Spanish, Italian and German, for the menus, the assistant's answers and the notes.
+- **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads PDF text, and uses text recognition on scanned pages and pictures.
 - **Assistant:** answers from the pages of the car's own documents, cites them, and shows the pages with their drawings under the answer. Tap a page to zoom.
 - **Conversations:** each question can start a new conversation or continue a stored one.
-- **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority.
-- **Websites:** add the address of a site with manuals, and the assistant collects its technical PDFs.
+- **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. A button repeats the search on Google in the browser.
+- **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
+- **Generated notes:** turns a conversation into a PDF of one or two pages, named after the job it is about.
 - **Service:** the services the car needs, found by the assistant in the documents or on the web and checked by the owner. It shows what is due, the distance driven, and the history.
 - **Official inspection:** the rule in the car's home country, the next date, and the faults found at each inspection.
 - **Kilometres or miles:** set by the car's home country, and can be changed.
@@ -24,27 +26,90 @@ An Android app for owners of rare and collector cars who maintain and repair the
 | Stored conversations | 5 | 10 or 20 |
 | Website scans | 1 | 1 or 5 more |
 
+## How the main features work
+
+### Language
+
+The app asks for the language at the first start. Change it later in **Settings > Language**. On Android 13 and newer it is also in the phone's own settings for the app.
+
+The owner's documents are not translated. The assistant reads them as they are and answers in the chosen language, so a French owner can use an English workshop manual.
+
+To add a language, for example Dutch:
+
+```text
+LanguageSetting.kt               # 1. Add DUTCH("nl", "Nederlands", "Dutch") to AppLanguage
+res/values-nl/strings.xml        # 2. Copy res/values/strings.xml here and translate it.
+                                 #    Keep %1$s and %d: the app puts names and numbers there
+app/build.gradle.kts             # 3. Add "nl" to localeFilters, or the build leaves the texts out
+PageSearch.kt                    # 4. Add the workshop words, so a Dutch question finds an English page
+```
+
+### Web search
+
+The app uses only search engines that are free, need no account and allow programs:
+
+```text
+DuckDuckGo                       # Asked first
+DuckDuckGo Lite                  # Asked when the first one is busy or finds nothing
+Google                           # Only opens in the browser, when the owner taps "Search this on Google"
+```
+
+Google cannot be read by the app itself. Its [search service for programs](https://developers.google.com/custom-search/v1/overview?hl=en) is closed to new customers and ends on 1 January 2027, and the [robots.txt of google.com](https://www.google.com/robots.txt) does not allow programs on its result pages. The assistant therefore does not see what Google finds.
+
+### Website scan
+
+1. In **Documents**, tap **Add website** and enter its address.
+2. Tap the scan button. The app reads up to 80 pages of that site.
+3. Tick files in the list, or import all of them. Imported files count towards the document limit.
+
+```text
+Up to 20 files                   # The most technical first, and those that name this car
+At least 5 places for media      # When the site has enough videos and pictures, PDFs do not fill the list
+200 MB per file                  # Larger files are not listed
+YouTube and Vimeo                # Cannot be imported. The app says that the site has such videos
+```
+
+The list is kept with the website, so more files can be imported later. Scanning again uses another scan.
+
+### Generated notes
+
+In a conversation with at least one answer, tap **Make a PDF note**. The assistant writes the note, and the app puts it in the car's **Generated notes** tab, where it can be opened, shared, renamed or deleted.
+
+```text
+Title                            # The maintenance, inspection or service, such as "Front brake pad replacement"
+Car, date, odometer              # Filled in by the app, not by the assistant
+Summary, parts, steps, safety    # Written by the assistant from the conversation
+Figures to check                 # Values in the note that the conversation does not contain
+Sources and pictures             # The pages the conversation cited
+```
+
+A note never has more than two pages. If the text is too long, the letters get smaller first. Then the end of the longest section is left out, and the note says so.
+
 ## Limits to know about
 
 - **Payments are not connected.** The store screen works, but nothing can be bought until products exist in Google Play Console. Debug builds treat the user as premium. Release builds have only what is included.
 - **Videos are found by title only.** The assistant does not watch them.
-- **Search matches words**, with common English and French workshop synonyms. A question worded very differently from the manual can miss the right page.
+- **Search matches words**, with common workshop synonyms in the five languages. A question worded very differently from the manual can miss the right page.
 - **Found services need checking.** The app only accepts an interval that is printed on the page, but a web page can be about another version of the car. Web results are therefore not ticked in advance.
 - **Inspection rules cover 12 countries** and were noted in December 2026. Some rest on secondary sources, and the screen links to each one. For other countries, and for US states, the owner enters the date on the certificate.
-- **A website scan needs the app to stay open.** It reads up to 80 pages of the site and follows its `robots.txt`. A scan that adds nothing is not counted.
-- **Answers can be wrong.** Always check torque values and safety steps on the page shown.
+- **A website scan needs the app to stay open.** It reads up to 80 pages of the site and follows its `robots.txt`. A scan that finds nothing is not counted.
+- **Answers and notes can be wrong.** Always check torque values and safety steps on the page shown.
+- **A note can mix languages** when the app's language was changed after the conversation. Small models leave some words untranslated.
+- **The translations have not been reviewed by native speakers.**
+- **Android 12 is not tested.** It uses separate code for the language choice, because Android only handles this itself from version 13.
 
 ## What leaves the phone
 
-Documents, photos and conversations stay on the phone. The app goes online for these things only:
+Documents, photos, conversations and notes stay on the phone. The app goes online for these things only:
 
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
 - Downloading models from Hugging Face.
-- Web search, when the owner turns it on in a conversation. DuckDuckGo, or Wikipedia if it does not answer, receives the make, model, year and the question. The app then opens the pages found.
+- Web search, when the owner turns it on in a conversation. DuckDuckGo receives the make, model, year and the question. The app then opens the pages found.
+- Opening the same search on Google, when the owner taps the button. The browser then sends it to Google.
 - Looking for services on the web, when the owner asks. The search contains the make, model and year.
-- Scanning a website the owner added, when they ask.
+- Scanning a website the owner added and importing the chosen files, when they ask.
 
-Old car sites often have no https, so the app may read public pages without it. Hugging Face, Wikimedia, Wikipedia and DuckDuckGo always use https.
+Old car sites often have no https, so the app may read public pages without it. Hugging Face, Wikimedia and DuckDuckGo always use https.
 
 Google's text recognition library, ML Kit, can also send usage statistics to Google. It processes the pictures on the phone.
 
@@ -57,8 +122,14 @@ In Antigravity or VS Code, open this folder and press **Ctrl+Shift+B**, then cho
 The same from a terminal:
 
 ```powershell
+# Build the app, start the virtual phone if needed, install and open it
 powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Target Virtual
+
+# The same on a phone connected by USB
 powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Target Usb
+
+# Show the app in French without changing the phone's language (Android 13 and newer)
+adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ```
 
 | Script | Purpose |

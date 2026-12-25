@@ -45,7 +45,7 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
     sealed interface Search {
         data class Running(val page: Int, val pages: Int) : Search
         data class Found(val services: List<FoundService>) : Search
-        data class Failed(val reason: String) : Search
+        data class Failed(val reason: Throwable) : Search
     }
 
     private val dao = container.service
@@ -90,7 +90,7 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
                 throw e
             } catch (e: Exception) {
                 Log.w("ServiceViewModel", "Search failed", e)
-                Search.Failed(e.message ?: e.toString())
+                Search.Failed(e)
             }
         }
     }

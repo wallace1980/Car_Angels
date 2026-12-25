@@ -115,7 +115,8 @@ val FaultLevel.label: Int
         FaultLevel.DANGEROUS -> R.string.fault_dangerous
     }
 
-private val DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+/** Asked for every time, because the language of the app can change. */
+private val DATE get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy")
 
 fun LocalDate.shown(): String = format(DATE)

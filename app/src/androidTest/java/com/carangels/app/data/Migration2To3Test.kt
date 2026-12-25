@@ -73,6 +73,30 @@ class Migration2To3Test {
         }
     }
 
+    /** From version 0.3. Room writes this migration, and only adds tables. */
+    @Test fun version3GetsNotesAndFoundFiles() = runBlocking {
+        helper.createDatabase(NAME, 3).use { db ->
+            db.execSQL("INSERT INTO cars (id, name, make, model, engine, unit, historic, chassisNumber, description, createdAt) VALUES ('a', 'A', '', '', '', 'KM', 0, '', '', 1)")
+            db.execSQL("INSERT INTO websites (id, carId, url, addedAt, scannedAt, documentsFound) VALUES ('s', 'a', 'https://a.org', 1, 2, 3)")
+        }
+        helper.runMigrationsAndValidate(NAME, 4, true).close()
+
+        val database = Room.databaseBuilder(instrumentation.targetContext, GarageDatabase::class.java, NAME).build()
+        try {
+            val dao = database.dao()
+            val site = dao.observeWebSites("a").first().single()
+            assertEquals(3, site.documentsFound)
+            val file = SiteFile("s", "https://a.org/m.pdf", 0, "Manual", DocumentKind.PDF, "Page", null)
+            dao.saveScan("s", listOf(file), at = 9)
+            dao.saveScan("s", listOf(file), at = 10) // A second scan replaces the list.
+            assertEquals(listOf(file), dao.observeSiteFiles("a").first())
+            dao.deleteWebSite(site)
+            assertEquals(0, dao.observeSiteFiles("a").first().size)
+        } finally {
+            database.close()
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }
