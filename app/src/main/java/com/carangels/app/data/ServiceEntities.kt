@@ -1,0 +1,87 @@
+package com.carangels.app.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import java.time.LocalDate
+
+/** A regular job, due after a distance, a time, or whichever comes first. */
+@Entity(
+    tableName = "service_items",
+    foreignKeys = [
+        ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(CarDocument::class, ["id"], ["documentId"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("carId"), Index("documentId")],
+)
+data class ServiceItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val carId: String,
+    val title: String,
+    val everyKm: Int? = null,
+    val everyMonths: Int? = null,
+    /** Where the interval comes from: a page of a document, a web page, or neither when the owner typed it. */
+    val documentId: String? = null,
+    val page: Int? = null,
+    val url: String? = null,
+)
+
+/** One time a job was done. */
+@Entity(
+    tableName = "service_records",
+    foreignKeys = [ForeignKey(ServiceItem::class, ["id"], ["itemId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("itemId")],
+)
+data class ServiceRecord(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val itemId: Long,
+    val doneOn: LocalDate,
+    val odometerKm: Int? = null,
+    val note: String = "",
+)
+
+@Entity(
+    tableName = "odometer",
+    primaryKeys = ["carId", "readOn"],
+    foreignKeys = [ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE)],
+)
+data class OdometerReading(
+    val carId: String,
+    val readOn: LocalDate,
+    val km: Int,
+)
+
+enum class InspectionResult { PASSED, FAILED }
+
+/** One official inspection, such as the French "contrôle technique" or the British MOT. */
+@Entity(
+    tableName = "inspections",
+    foreignKeys = [ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("carId")],
+)
+data class Inspection(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val carId: String,
+    val inspectedOn: LocalDate,
+    val odometerKm: Int? = null,
+    val result: InspectionResult,
+    /** The date printed on the certificate. */
+    val validUntil: LocalDate? = null,
+)
+
+/** Mildest first. The three levels used by inspections in the European Union and the United Kingdom. */
+enum class FaultLevel { MINOR, MAJOR, DANGEROUS }
+
+@Entity(
+    tableName = "inspection_faults",
+    foreignKeys = [ForeignKey(Inspection::class, ["id"], ["inspectionId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("inspectionId")],
+)
+data class InspectionFault(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val inspectionId: Long,
+    val description: String,
+    val level: FaultLevel,
+    val fixed: Boolean = false,
+)

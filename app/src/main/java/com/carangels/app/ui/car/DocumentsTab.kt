@@ -7,13 +7,16 @@ import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +74,8 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
     val documents = viewModel.documents.collectAsStateWithLifecycle().value ?: return
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(OpenMultipleDocuments(), viewModel::addDocuments)
+    val webSites by viewModel.webSites.collectAsStateWithLifecycle()
+    var addingSite by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<CarDocument?>(null) }
     var renaming by remember { mutableStateOf<CarDocument?>(null) }
 
@@ -91,27 +97,26 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
                 TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
             }
         }
-        if (documents.isEmpty()) {
+        if (documents.isEmpty() && webSites.isEmpty()) {
             if (!viewModel.importing) {
                 EmptyState(
                     title = stringResource(R.string.documents_empty_title),
                     body = stringResource(R.string.documents_empty_body),
                     action = stringResource(R.string.documents_add),
                     onAction = { picker.launch(DOCUMENT_TYPES) },
+                    secondAction = stringResource(R.string.website_add),
+                    onSecondAction = { addingSite = true },
                 )
             }
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
-                    OutlinedButton(
-                        onClick = { picker.launch(DOCUMENT_TYPES) },
-                        enabled = !viewModel.importing,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Text(stringResource(R.string.documents_add), Modifier.padding(start = 8.dp))
+                    Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp)) {
+                        AddButton(R.string.documents_add, enabled = !viewModel.importing) { picker.launch(DOCUMENT_TYPES) }
+                        AddButton(R.string.website_add) { addingSite = true }
                     }
                 }
+                items(webSites, key = { it.id }) { WebSiteRow(it, viewModel, onOpenStore) }
                 items(documents, key = { it.id }) { document ->
                     val file = viewModel.file(document)
                     DocumentRow(document, file, viewModel.pictures, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document })
@@ -120,6 +125,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
         }
     }
 
+    if (addingSite) AddWebSiteDialog(viewModel::addWebSite, onDismiss = { addingSite = false })
     renaming?.let { document ->
         RenameDialog(document, onConfirm = { viewModel.renameDocument(document, it) }, onDismiss = { renaming = null })
     }
@@ -130,6 +136,14 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
             onConfirm = { viewModel.deleteDocument(document) },
             onDismiss = { deleting = null },
         )
+    }
+}
+
+@Composable
+private fun RowScope.AddButton(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick, Modifier.weight(1f), enabled, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        Icon(Icons.Default.Add, contentDescription = null)
+        Text(stringResource(text), Modifier.padding(start = 4.dp), maxLines = 1)
     }
 }
 

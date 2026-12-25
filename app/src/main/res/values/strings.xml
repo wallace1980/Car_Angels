@@ -22,7 +22,7 @@
     <string name="edit_make">Make</string>
     <string name="edit_model">Model</string>
     <string name="edit_year">Year</string>
-    <string name="edit_mileage">Mileage</string>
+    <string name="edit_mileage">Odometer</string>
     <string name="edit_chassis">Chassis number / VIN</string>
     <string name="edit_description">Description</string>
     <string name="edit_description_hint">History, condition, modifications</string>
@@ -79,7 +79,7 @@
     <string name="close">Close</string>
     <string name="edit_engine">Engine</string>
     <string name="edit_engine_hint">e.g. 4.2 litre straight six</string>
-    <string name="edit_delete_body">Its photo, details, documents and conversation are removed from this phone. This cannot be undone.</string>
+    <string name="edit_delete_body">Its photo, details, documents, conversations and service history are removed from this phone. This cannot be undone.</string>
     <string name="documents_empty_body">Add workshop manuals, wiring diagrams, photos or short videos. They are copied to this phone, stay with this car only, and are read so the assistant can use them.</string>
     <string name="documents_waiting">Waiting to be read</string>
     <string name="documents_reading">Reading page %1$d of %2$d. Keep the app open</string>
@@ -152,7 +152,7 @@
     <string name="store_soon">Not on sale yet</string>
     <string name="engine_run_on_body">Auto tries the fastest part of the phone first. A change applies the next time you load a model.</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Your documents, photos and conversations stay on this phone. The app goes online only to download models from Hugging Face and to search Wikimedia Commons for photos, using the make, model and year. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
+    <string name="privacy_body">Your documents, photos and conversations stay on this phone. The app goes online only for these things: to download models from Hugging Face; to search Wikimedia Commons for photos, using the make, model and year; to scan a website when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to DuckDuckGo or Wikipedia and opens the pages found. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
     <string name="photo_own">Use my photo</string>
     <string name="photo_find">Find photos</string>
     <string name="photo_choose">Use photo %d</string>
@@ -237,4 +237,207 @@
     <string name="spec_paint_code_hint">Code and colour name</string>
     <string name="spec_trim_code">Trim code</string>
     <string name="spec_trim_code_hint">Code, material and colour</string>
+    <string name="ok">OK</string>
+    <string name="link_no_browser">No app on this phone can open this link.</string>
+    <string name="edit_country">Home country</string>
+    <string name="edit_country_hint">Where the car is registered. Sets kilometres or miles, and the official inspection.</string>
+    <string name="car_tab_service">Service</string>
+
+    <string name="conversation_title">Conversations</string>
+    <string name="conversation_new">New conversation</string>
+    <string name="conversation_choose">Choose a conversation</string>
+    <string name="conversation_used">%1$d of %2$d stored, over all your cars</string>
+    <string name="conversation_limit">You have %1$d of %2$d stored conversations. Delete one to start another, or choose a larger plan.</string>
+    <string name="conversation_delete">Delete conversation: %s</string>
+    <string name="conversation_delete_title">Delete this conversation?</string>
+    <string name="conversation_delete_body">“%s” and its answers are removed. Your documents stay.</string>
+    <string name="web_off">Search the web</string>
+    <string name="web_on">Searching the web is on</string>
+    <string name="web_searching">Searching the web</string>
+    <string name="web_failed">The web could not be searched. This answer uses only your documents.</string>
+
+    <string name="website_add">Add website</string>
+    <string name="website_add_body">Add a site with manuals or technical articles for this car. The assistant can then collect its PDFs.</string>
+    <string name="website_address">Web address</string>
+    <string name="website_wrong">This is not a web address. Example: www.example.com/manuals</string>
+    <string name="website_kind">Website, not scanned yet</string>
+    <plurals name="website_scanned">
+        <item quantity="one">Website, last scan added %d PDF</item>
+        <item quantity="other">Website, last scan added %d PDFs</item>
+    </plurals>
+    <string name="website_scan">Collect technical PDFs</string>
+    <string name="website_scan_title">Scan %s?</string>
+    <plurals name="website_scan_body">
+        <item quantity="one">The assistant looks through up to 80 pages and adds the technical PDFs it finds to this car. This uses your last website scan, unless nothing is added. Keep the app open. Only collect documents you are allowed to copy.</item>
+        <item quantity="other">The assistant looks through up to 80 pages and adds the technical PDFs it finds to this car. This uses 1 of your %d website scans, unless nothing is added. Keep the app open. Only collect documents you are allowed to copy.</item>
+    </plurals>
+    <string name="website_scan_start">Scan</string>
+    <string name="website_stop">Stop the scan</string>
+    <string name="website_no_scans">You have no website scans left.</string>
+    <string name="website_more_scans">Get more scans</string>
+    <string name="website_delete">Delete website %s</string>
+    <string name="website_delete_body">The link is removed. PDFs already collected from it stay in your documents.</string>
+    <string name="scan_reading">Pages read: %1$d. PDFs found: %2$d</string>
+    <string name="scan_choosing">Choosing the technical documents</string>
+    <string name="scan_downloading">Downloading PDF %1$d of %2$d</string>
+    <string name="scan_nothing">No new technical PDF was found. Your scan was not used.</string>
+    <plurals name="scan_done">
+        <item quantity="one">%d PDF added to your documents.</item>
+        <item quantity="other">%d PDFs added to your documents.</item>
+    </plurals>
+    <plurals name="scan_left_out">
+        <item quantity="one">%d other PDF was left out: not technical, or not available.</item>
+        <item quantity="other">%d other PDFs were left out: not technical, or not available.</item>
+    </plurals>
+    <string name="scan_full">Your garage is full, so some PDFs were not added.</string>
+    <string name="scan_failed">The scan stopped: %s</string>
+    <string name="scan_refused">This website does not allow programs to read it. Open it in your browser and save the PDFs yourself. Your scan was not used.</string>
+
+    <string name="store_conversations">Stored conversations</string>
+    <string name="store_conversations_body">How many conversations with the assistant are kept, over all cars together.</string>
+    <string name="store_conversations_plan">%d conversations</string>
+    <string name="store_scans">Website scans</string>
+    <string name="store_scans_body">One scan collects the technical PDFs of one website. Your first scan is free.</string>
+    <plurals name="store_scans_left">
+        <item quantity="one">%d scan left</item>
+        <item quantity="other">%d scans left</item>
+    </plurals>
+    <plurals name="store_scans_pack">
+        <item quantity="one">%d more scan</item>
+        <item quantity="other">%d more scans</item>
+    </plurals>
+    <string name="store_add">Add</string>
+
+    <string name="service_tab_overview">Overview</string>
+    <string name="service_tab_services">Services</string>
+    <string name="service_tab_inspection">Inspection</string>
+    <string name="overview_overdue">Overdue services</string>
+    <string name="overview_see_services">See services</string>
+    <string name="overview_next">Due next</string>
+    <string name="overview_no_services">No services yet. The assistant can find them in your manuals, or you can add your own.</string>
+    <string name="overview_none_logged">Note when each service was last done, and this shows what comes next.</string>
+    <string name="overview_odometer">Distance driven</string>
+    <string name="overview_odometer_empty">Update the odometer from time to time. From the second reading, this shows how the car is used.</string>
+    <string name="overview_per_year">About %s a year</string>
+    <string name="overview_history">History</string>
+    <string name="overview_reading">Odometer reading</string>
+    <string name="reading_delete">Delete the reading of %s</string>
+    <string name="reading_delete_title">Delete this odometer reading?</string>
+    <string name="reading_delete_body">%1$s on %2$s. Services and inspections of that day stay.</string>
+    <string name="chart_odometer_description">Odometer from %1$s to %2$s</string>
+    <string name="chart_next">Next service: %s</string>
+    <string name="chart_next_name">Dashed line: %s</string>
+    <string name="odometer_update">Update odometer</string>
+    <string name="odometer_then">Odometer at that time</string>
+    <string name="date_choose">Choose</string>
+    <string name="date_read">Read on</string>
+    <string name="date_done">Done on</string>
+    <string name="date_inspected">Inspected on</string>
+    <string name="date_valid">Valid until</string>
+
+    <string name="due_overdue">Overdue</string>
+    <string name="due_soon">Due soon</string>
+    <string name="due_ok">On time</string>
+    <string name="due_never">Not followed yet</string>
+    <string name="due_never_body">Note when it was last done to start following it.</string>
+    <string name="due_in">Due in %s</string>
+    <string name="due_over">%s too far</string>
+    <string name="due_by">Due by %s</string>
+    <string name="due_was">Was due on %s</string>
+    <string name="due_expected">Expected around %s</string>
+
+    <string name="find_title">Service schedule</string>
+    <string name="find_body">The assistant looks for regular services and their intervals. You check each one before it is added.</string>
+    <string name="find_documents">In documents</string>
+    <string name="find_web">On the web</string>
+    <string name="find_no_model">Load an AI model to use this.</string>
+    <string name="find_looking">Looking for the right pages</string>
+    <string name="find_reading">Reading page %1$d of %2$d</string>
+    <string name="find_nothing_title">No new services found</string>
+    <string name="find_nothing_body">No page gave a clear interval that is not in your list yet. You can add a service yourself.</string>
+    <string name="find_failed_title">The search stopped</string>
+    <string name="find_failed_body">Reason: %s</string>
+    <string name="found_title">Services found</string>
+    <string name="found_body">Check them against the source, and tick those that are right for your car.</string>
+    <string name="found_keep">Add ticked</string>
+
+    <string name="service_add">Add a service</string>
+    <string name="service_edit">Edit service</string>
+    <string name="service_edit_named">Edit %s</string>
+    <string name="service_title">Service</string>
+    <string name="service_every">Repeat after a distance, a time, or whichever comes first:</string>
+    <string name="service_distance">Distance</string>
+    <string name="service_time">Time</string>
+    <string name="service_months">months</string>
+    <string name="service_note">Note, parts used (optional)</string>
+    <string name="service_done">Mark as done</string>
+    <string name="service_done_title">Done: %s</string>
+    <string name="service_last">Last done on %s</string>
+    <string name="service_remove">Remove</string>
+    <string name="service_remove_title">Remove the last time?</string>
+    <string name="service_remove_body">The entry of %s is removed, for example because it was a mistake. The odometer reading stays.</string>
+    <string name="service_interval">Every %s</string>
+    <string name="service_interval_both">Every %1$s or %2$s</string>
+    <string name="service_source_page">Source: page %d</string>
+    <string name="service_source_web">Source: website</string>
+    <string name="service_delete_body">Its history is removed too. This cannot be undone.</string>
+    <plurals name="years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+
+    <string name="inspection_generic">Official inspection</string>
+    <string name="inspection_due">Next by %s</string>
+    <string name="inspection_expired">Expired on %s</string>
+    <string name="inspection_retest">Failed, a retest is needed</string>
+    <string name="inspection_exempt">Probably exempt</string>
+    <string name="inspection_unknown">Add the last one to see the next date</string>
+    <plurals name="inspection_open_faults">
+        <item quantity="one">%d fault not fixed yet</item>
+        <item quantity="other">%d faults not fixed yet</item>
+    </plurals>
+    <string name="inspection_no_country">Choose the car\'s home country to see which inspection it must pass.</string>
+    <string name="inspection_set_country">Choose the country</string>
+    <string name="inspection_no_rule">The rules of this country are not in the app yet. Enter the date from your certificate, and it is followed the same way.</string>
+    <string name="inspection_rule_exempt">With these details the car is probably exempt. Check the source below.</string>
+    <plurals name="inspection_rule_years">
+        <item quantity="one">Required every year for this car.</item>
+        <item quantity="other">Required every %d years for this car.</item>
+    </plurals>
+    <string name="inspection_historic">Registered as a historic or collector car</string>
+    <string name="inspection_source">Check the rule (noted in %s)</string>
+    <string name="inspection_add">Add an inspection</string>
+    <string name="inspection_passed">Passed</string>
+    <string name="inspection_failed">Failed</string>
+    <string name="inspection_chart">Faults at each inspection</string>
+    <string name="inspection_delete">Delete inspection</string>
+    <string name="inspection_delete_title">Delete this inspection?</string>
+    <string name="inspection_delete_body">The inspection of %s and its faults are removed. This cannot be undone.</string>
+    <string name="inspection_note_fr">Collector registration (carte grise de collection): every 5 years, and none for cars first registered before 1960. Other cars: at 4 years, then every 2 years.</string>
+    <string name="inspection_note_gb">Not needed for cars built or first registered more than 40 years ago without substantial changes in the last 30 years. The car must still be roadworthy. Other cars: from 3 years, every year.</string>
+    <string name="inspection_note_de">New cars after 3 years, then every 2 years. The same interval applies with an H plate.</string>
+    <string name="inspection_note_it">New cars after 4 years, then every 2 years. Registered historic cars also every 2 years. This source is a motoring guide, not the law.</string>
+    <string name="inspection_note_es">Registered historic cars: every 2 years from 30, every 3 years from 40, every 4 years from 45, and none above 60 years. Other cars over 10 years old: every year. This source is an insurer\'s guide, not the law.</string>
+    <string name="inspection_note_be">With an O plate: every year from 25, every 2 years from 30, every 5 years from 50 years old. This is the Flemish rule. Check the dates for Brussels and Wallonia.</string>
+    <string name="inspection_note_nl">None from 50 years old, every 2 years from 30. Younger cars: every 1 or 2 years, depending on fuel and age.</string>
+    <string name="inspection_note_ch">Registered veteran cars: up to 6 years, as decided by your canton. Other cars: after 5 years, then 3, then every 2 years. The road traffic office sends the invitation.</string>
+    <string name="inspection_note_at">Registered historic cars: every 2 years. Other cars: after 3 years, then 2, then every year. A change to longer intervals was being discussed in 2026.</string>
+    <string name="inspection_note_ie">Every 2 years from 30 to 39 years old for private use, and none for cars first registered before 1980. Sources differ on cars from 1980 that have reached 40 years, so check with the RSA.</string>
+    <string name="inspection_note_lu">New cars after 4 years, then 2, then every year. Historic cars can have other dates: ask the inspection centre.</string>
+    <string name="inspection_note_us">There is no national inspection. Some states require one, and many exempt cars with antique plates. Enter the date your state gives you.</string>
+
+    <string name="fault_title">Faults found</string>
+    <string name="fault_describe">Fault</string>
+    <string name="fault_hint">e.g. front brake hoses cracked</string>
+    <string name="fault_add">Add fault</string>
+    <string name="fault_remove">Remove %s</string>
+    <string name="fault_minor">Minor</string>
+    <string name="fault_major">Major</string>
+    <string name="fault_dangerous">Dangerous</string>
+    <string name="fault_none">No faults noted</string>
+    <string name="fault_tick">Tick a fault when it is fixed. The assistant knows about the open ones.</string>
 </resources>

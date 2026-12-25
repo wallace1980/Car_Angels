@@ -7,28 +7,40 @@ import androidx.room.Database
 import androidx.room.Delete
 import androidx.room.Embedded
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 @Database(
     entities = [
         Car::class, CarSpec::class, CarDocument::class, DocumentPage::class, PageIndex::class,
-        ChatMessage::class, MessagePage::class,
+        Conversation::class, ChatMessage::class, MessagePage::class, MessageLink::class, WebSite::class,
+        ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
     ],
-    version = 2,
+    version = 3,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
+@TypeConverters(Dates::class)
 abstract class GarageDatabase : RoomDatabase() {
     abstract fun dao(): GarageDao
+    abstract fun service(): ServiceDao
 
     companion object {
         fun open(context: Context): GarageDatabase =
-            Room.databaseBuilder(context, GarageDatabase::class.java, "garage.db").build()
+            Room.databaseBuilder(context, GarageDatabase::class.java, "garage.db").addMigrations(Migration2To3).build()
     }
+}
+
+class Dates {
+    @TypeConverter fun toDate(day: Long?): LocalDate? = day?.let(LocalDate::ofEpochDay)
+    @TypeConverter fun toDay(date: LocalDate?): Long? = date?.toEpochDay()
 }
 
 /** A page picture together with the document it comes from. */
@@ -69,9 +81,15 @@ abstract class GarageDao {
     @Insert
     protected abstract suspend fun addSpecs(specs: List<CarSpec>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    protected abstract suspend fun insertReading(reading: OdometerReading)
+
+    /** Notes the odometer in the car's history when it changed. */
     @Transaction
-    open suspend fun saveCar(car: Car, specs: List<CarSpec>) {
+    open suspend fun saveCar(car: Car, specs: List<CarSpec>, today: LocalDate = LocalDate.now()) {
+        val before = car(car.id)?.odometerKm
         upsertCar(car)
+        if (car.odometerKm != null && car.odometerKm != before) insertReading(OdometerReading(car.id, today, car.odometerKm))
         deleteSpecs(car.id)
         addSpecs(specs)
     }
@@ -110,6 +128,9 @@ abstract class GarageDao {
     @Query("SELECT * FROM documents WHERE id = :documentId")
     abstract suspend fun document(documentId: String): CarDocument?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE carId = :carId AND sourceUrl = :url)")
+    abstract suspend fun hasDocumentFrom(carId: String, url: String): Boolean
+
     @Query("UPDATE documents SET pageCount = :pageCount, pagesRead = :pagesRead WHERE id = :documentId")
     abstract suspend fun setProgress(documentId: String, pageCount: Int, pagesRead: Int)
 
@@ -135,17 +156,65 @@ abstract class GarageDao {
     )
     abstract suspend fun findPages(carId: String, match: String): List<DocumentPage>
 
-    // Conversation
+    // Websites
 
-    @Query("SELECT * FROM messages WHERE carId = :carId ORDER BY id")
-    abstract fun observeMessages(carId: String): Flow<List<ChatMessage>>
+    @Query("SELECT * FROM websites WHERE carId = :carId ORDER BY addedAt DESC")
+    abstract fun observeWebSites(carId: String): Flow<List<WebSite>>
+
+    /** Does nothing when this car already has the address. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun addWebSite(site: WebSite)
+
+    @Delete
+    abstract suspend fun deleteWebSite(site: WebSite)
+
+    @Query("UPDATE websites SET scannedAt = :at, documentsFound = :found WHERE id = :siteId")
+    abstract suspend fun setScanned(siteId: String, at: Long, found: Int)
+
+    // Conversations
+
+    @Query("SELECT * FROM conversations WHERE carId = :carId ORDER BY updatedAt DESC")
+    abstract fun observeConversations(carId: String): Flow<List<Conversation>>
+
+    @Query("SELECT COUNT(*) FROM conversations")
+    abstract fun observeConversationCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM conversations")
+    protected abstract suspend fun conversationCount(): Int
+
+    @Insert
+    protected abstract suspend fun insertConversation(conversation: Conversation): Long
+
+    /** Returns the new id, or null when [limit] conversations are already stored. */
+    @Transaction
+    open suspend fun addConversation(conversation: Conversation, limit: Int): Long? =
+        if (conversationCount() >= limit) null else insertConversation(conversation)
+
+    @Query("DELETE FROM conversations WHERE id = :conversationId")
+    abstract suspend fun deleteConversation(conversationId: Long)
+
+    @Query("UPDATE conversations SET useWeb = :useWeb WHERE id = :conversationId")
+    abstract suspend fun setUseWeb(conversationId: Long, useWeb: Boolean)
+
+    @Query("UPDATE conversations SET updatedAt = :at WHERE id = :conversationId")
+    protected abstract suspend fun touchConversation(conversationId: Long, at: Long)
+
+    @Query("SELECT * FROM messages WHERE conversationId = :conversationId ORDER BY id")
+    abstract fun observeMessages(conversationId: Long): Flow<List<ChatMessage>>
 
     @Query(
         "SELECT message_pages.messageId, message_pages.position, message_pages.page, documents.* FROM message_pages " +
-            "JOIN documents ON documents.id = message_pages.documentId WHERE documents.carId = :carId " +
+            "JOIN documents ON documents.id = message_pages.documentId " +
+            "JOIN messages ON messages.id = message_pages.messageId WHERE messages.conversationId = :conversationId " +
             "ORDER BY message_pages.position",
     )
-    abstract fun observeShownPages(carId: String): Flow<List<ShownPage>>
+    abstract fun observeShownPages(conversationId: Long): Flow<List<ShownPage>>
+
+    @Query(
+        "SELECT message_links.* FROM message_links JOIN messages ON messages.id = message_links.messageId " +
+            "WHERE messages.conversationId = :conversationId ORDER BY message_links.position",
+    )
+    abstract fun observeLinks(conversationId: Long): Flow<List<MessageLink>>
 
     @Insert
     protected abstract suspend fun insertMessage(message: ChatMessage): Long
@@ -153,9 +222,14 @@ abstract class GarageDao {
     @Insert
     protected abstract suspend fun insertMessagePages(pages: List<MessagePage>)
 
+    @Insert
+    protected abstract suspend fun insertMessageLinks(links: List<MessageLink>)
+
     @Transaction
-    open suspend fun addMessage(message: ChatMessage, pages: List<FoundPage>) {
+    open suspend fun addMessage(message: ChatMessage, pages: List<FoundPage>, web: List<WebPage>) {
         val id = insertMessage(message)
         insertMessagePages(pages.mapIndexed { index, it -> MessagePage(id, index + 1, it.document.id, it.page.number) })
+        insertMessageLinks(web.mapIndexed { index, it -> MessageLink(id, pages.size + index + 1, it.title, it.url) })
+        touchConversation(message.conversationId, message.sentAt)
     }
 }

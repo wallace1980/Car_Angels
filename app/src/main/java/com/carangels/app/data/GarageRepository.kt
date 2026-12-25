@@ -5,8 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 class DocumentLimitException : Exception()
+
+class ConversationLimitException : Exception()
 
 /** The picture to put on a stamp. */
 sealed interface NewPhoto {
@@ -18,14 +21,19 @@ class GarageRepository(
     private val dao: GarageDao,
     private val files: GarageFiles,
     private val documentLimit: () -> Int,
+    private val conversationLimit: () -> Int,
 ) {
     fun observeCars(): Flow<List<CarWithCount>> = dao.observeCars()
     fun observeCar(carId: String): Flow<Car?> = dao.observeCar(carId)
     fun observeSpecs(carId: String): Flow<List<CarSpec>> = dao.observeSpecs(carId)
     fun observeDocuments(carId: String): Flow<List<CarDocument>> = dao.observeDocuments(carId)
     fun observeDocumentCount(): Flow<Int> = dao.observeDocumentCount()
-    fun observeMessages(carId: String): Flow<List<ChatMessage>> = dao.observeMessages(carId)
-    fun observeShownPages(carId: String): Flow<List<ShownPage>> = dao.observeShownPages(carId)
+    fun observeWebSites(carId: String): Flow<List<WebSite>> = dao.observeWebSites(carId)
+    fun observeConversations(carId: String): Flow<List<Conversation>> = dao.observeConversations(carId)
+    fun observeConversationCount(): Flow<Int> = dao.observeConversationCount()
+    fun observeMessages(conversationId: Long): Flow<List<ChatMessage>> = dao.observeMessages(conversationId)
+    fun observeShownPages(conversationId: Long): Flow<List<ShownPage>> = dao.observeShownPages(conversationId)
+    fun observeLinks(conversationId: Long): Flow<List<MessageLink>> = dao.observeLinks(conversationId)
 
     suspend fun car(carId: String): Car? = dao.car(carId)
 
@@ -50,8 +58,16 @@ class GarageRepository(
     }
 
     /** @throws DocumentLimitException when the garage is full */
-    suspend fun addDocument(carId: String, source: Uri) = withContext(Dispatchers.IO) {
-        val document = files.importDocument(carId, source)
+    suspend fun addDocument(carId: String, source: Uri) = add { files.importDocument(carId, source) }
+
+    /** Adds a PDF that [download] writes to the file it is given. */
+    suspend fun addPdf(carId: String, title: String, sourceUrl: String, download: (File) -> Unit) =
+        add { files.addPdf(carId, title, sourceUrl, download) }
+
+    suspend fun hasDocumentFrom(carId: String, url: String): Boolean = dao.hasDocumentFrom(carId, url)
+
+    private suspend fun add(create: () -> CarDocument) = withContext(Dispatchers.IO) {
+        val document = create()
         var added = false
         try {
             added = dao.addDocument(document, documentLimit())
@@ -76,17 +92,45 @@ class GarageRepository(
      * Pages of this car's documents that match the question: the best [forText] for the assistant to read, plus up to
      * [extraPictures] more that show a drawing or photo.
      */
-    suspend fun findPages(carId: String, question: String, forText: Int = 3, extraPictures: Int = 2): List<FoundPage> =
+    suspend fun findPages(carId: String, question: String, forText: Int = 3, extraPictures: Int = 2, excerpt: Int = 900): List<FoundPage> =
         withContext(Dispatchers.Default) {
             val search = PageSearch.forQuestion(question)
             if (search.isEmpty) return@withContext emptyList()
-            val ranked = search.rank(dao.findPages(carId, search.matchQuery))
+            // The same manual can be there twice, for example once added by hand and once from a website.
+            val ranked = search.rank(dao.findPages(carId, search.matchQuery)).distinctBy { it.text }
             val best = ranked.take(forText)
             (best + (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)).mapNotNull { page ->
-                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text)) }
+                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, excerpt)) }
             }
         }
 
-    suspend fun addMessage(carId: String, role: ChatRole, text: String, pages: List<FoundPage> = emptyList()) =
-        dao.addMessage(ChatMessage(carId = carId, role = role, text = text, sentAt = System.currentTimeMillis()), pages)
+    suspend fun addWebSite(carId: String, url: String) =
+        dao.addWebSite(WebSite(UUID.randomUUID().toString(), carId, url, System.currentTimeMillis()))
+
+    suspend fun deleteWebSite(site: WebSite) = dao.deleteWebSite(site)
+
+    suspend fun setScanned(site: WebSite, found: Int) = dao.setScanned(site.id, System.currentTimeMillis(), found)
+
+    /** @throws ConversationLimitException when no more can be stored */
+    suspend fun startConversation(carId: String, title: String, useWeb: Boolean): Long =
+        dao.addConversation(
+            Conversation(carId = carId, title = title, useWeb = useWeb, updatedAt = System.currentTimeMillis()),
+            conversationLimit(),
+        ) ?: throw ConversationLimitException()
+
+    suspend fun deleteConversation(conversationId: Long) = dao.deleteConversation(conversationId)
+
+    suspend fun setUseWeb(conversationId: Long, useWeb: Boolean) = dao.setUseWeb(conversationId, useWeb)
+
+    suspend fun addMessage(
+        conversationId: Long,
+        role: ChatRole,
+        text: String,
+        pages: List<FoundPage> = emptyList(),
+        web: List<WebPage> = emptyList(),
+    ) = dao.addMessage(
+        ChatMessage(conversationId = conversationId, role = role, text = text, sentAt = System.currentTimeMillis()),
+        pages,
+        web,
+    )
 }

@@ -28,7 +28,7 @@ class DocumentReaderTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val database = Room.inMemoryDatabaseBuilder(context, GarageDatabase::class.java).build()
     private val files = GarageFiles(context)
-    private val garage = GarageRepository(database.dao(), files, documentLimit = { 50 })
+    private val garage = GarageRepository(database.dao(), files, documentLimit = { 50 }, conversationLimit = { 5 })
     private val scope = CoroutineScope(Job())
     private val source = File(context.filesDir, "garage/reader-test.pdf")
 

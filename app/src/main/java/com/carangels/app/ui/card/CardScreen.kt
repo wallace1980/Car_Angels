@@ -58,17 +58,18 @@ import com.carangels.app.R
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarSpec
 import com.carangels.app.data.GarageRepository
+import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.SpecField
 import com.carangels.app.data.SpecGroup
 import com.carangels.app.ui.BackButton
 import com.carangels.app.ui.garage.CarPhoto
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 class CardViewModel(carId: String, private val garage: GarageRepository) : ViewModel() {
     data class State(val car: Car, val specs: Map<SpecField, String>)
@@ -156,7 +157,8 @@ private fun cardRows(car: Car, specs: Map<SpecField, String>, showNumbers: Boole
                 stringResource(R.string.edit_model) to car.model,
                 stringResource(R.string.edit_year) to car.year?.toString().orEmpty(),
                 stringResource(R.string.edit_chassis) to if (showNumbers) car.chassisNumber else "",
-                stringResource(R.string.edit_mileage) to car.mileage,
+                stringResource(R.string.edit_mileage) to car.odometerKm?.let { car.unit.formatBoth(it) }.orEmpty(),
+                stringResource(R.string.edit_country) to car.country?.let { HomeCountry.name(it) }.orEmpty(),
             )
             SpecGroup.ENGINE -> listOf(stringResource(R.string.edit_engine) to car.engine)
             else -> emptyList()

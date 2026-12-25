@@ -39,6 +39,7 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
 
     /** The part of [text] that mentions the question most. */
     fun excerpt(text: String, length: Int = 900): String {
+        if (concepts.isEmpty()) return text.trim().take(length)
         val clean = text.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n\\s*\\n+"), "\n").trim()
         if (clean.length <= length) return clean
         val step = length / 3
@@ -101,7 +102,11 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
             "tappet culbuteur poussoir", "head culasse", "gasket seal joint", "belt courroie", "chain chaine", "filter filtre",
             "bearing roulement palier", "piston", "crankshaft vilebrequin", "camshaft arbre came", "pad plaquette",
             "disc disque", "drum tambour", "caliper etrier", "hose durite flexible", "light lamp phare", "door porte",
+            "service maintenance entretien revision", "interval every periodic intervalle tous chaque", "mile kilomet km",
             "torque couple serrage", "clearance gap jeu", "pressure pression", "drain vidange", "window glass vitre glace",
         ).map { it.split(" ").toSet() }
     }
 }
+
+/** The useful part of a web page. */
+data class WebPage(val title: String, val url: String, val excerpt: String)

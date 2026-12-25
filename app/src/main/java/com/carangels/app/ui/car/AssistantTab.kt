@@ -1,5 +1,7 @@
 package com.carangels.app.ui.car
 
+import android.net.Uri
+import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,13 +26,23 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,18 +70,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carangels.app.R
 import com.carangels.app.ai.EngineState
 import com.carangels.app.data.ChatRole
+import com.carangels.app.data.Conversation
 import com.carangels.app.data.DocumentKind
+import com.carangels.app.data.MessageLink
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ShownPage
+import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
 import com.carangels.app.ui.PageViewer
+import com.carangels.app.ui.openLink
 import com.carangels.app.ui.rememberPage
 
 @Composable
-fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit) {
+fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit, onOpenStore: () -> Unit) {
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     when (val state = engine) {
-        is EngineState.Ready -> Conversation(viewModel, carName)
+        is EngineState.Ready -> Conversation(viewModel, carName, onOpenStore)
 
         is EngineState.Loading -> Column(
             Modifier.fillMaxSize(),
@@ -91,19 +107,43 @@ fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> U
 }
 
 @Composable
-private fun Conversation(viewModel: CarViewModel, carName: String) {
+private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: () -> Unit) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val draft = viewModel.draft
     val pages by viewModel.shownPages.collectAsStateWithLifecycle()
     val pagesByMessage = remember(pages) { pages.groupBy { it.messageId } }
+    val links by viewModel.links.collectAsStateWithLifecycle()
+    val linksByMessage = remember(links) { links.groupBy { it.messageId } }
+    val conversation by viewModel.conversation.collectAsStateWithLifecycle()
+    val count by viewModel.conversationCount.collectAsStateWithLifecycle()
+    val limit = viewModel.conversationLimit.collectAsStateWithLifecycle().value.limit
+    val full = conversation == null && count >= limit
+    val useWeb = conversation?.useWeb ?: viewModel.newUsesWeb
+    var choosing by rememberSaveable { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<ShownPage?>(null) }
     var question by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     val list = rememberLazyListState()
     // The list keeps its place when something is added, which would hide the new question, answer or pictures.
-    LaunchedEffect(messages.size, draft != null, pages.size) { list.scrollToItem(0) }
+    LaunchedEffect(conversation?.id, messages.size, draft != null, pages.size, links.size) { list.scrollToItem(0) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clickable { choosing = true }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    conversation?.title ?: stringResource(R.string.conversation_new),
+                    Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.conversation_choose))
+            }
+            IconButton(viewModel::startNewConversation, enabled = conversation != null) {
+                Icon(Icons.Default.Add, stringResource(R.string.conversation_new))
+            }
+        }
+        HorizontalDivider()
         // Newest first with a reversed layout keeps the latest text in view while it is being written.
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
@@ -115,13 +155,20 @@ private fun Conversation(viewModel: CarViewModel, carName: String) {
             viewModel.chatError?.let {
                 item { Text(stringResource(R.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }
             }
+            if (viewModel.webFailed) {
+                item { Text(stringResource(R.string.web_failed), color = MaterialTheme.colorScheme.error) }
+            }
             if (draft != null) {
-                item { Bubble(draft.ifBlank { stringResource(R.string.assistant_thinking) }, fromOwner = false) }
+                item {
+                    val waiting = if (viewModel.searchingWeb) R.string.web_searching else R.string.assistant_thinking
+                    Bubble(draft.ifBlank { stringResource(waiting) }, fromOwner = false)
+                }
             }
             items(messages.asReversed(), key = { it.id }) { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bubble(message.text, message.role == ChatRole.OWNER)
                     pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
+                    linksByMessage[message.id]?.let { WebLinks(it) }
                 }
             }
             item {
@@ -144,6 +191,20 @@ private fun Conversation(viewModel: CarViewModel, carName: String) {
                 }
             }
         }
+        if (full) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(stringResource(R.string.conversation_limit, count, limit), color = MaterialTheme.colorScheme.error)
+                TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
+            }
+        }
+        FilterChip(
+            selected = useWeb,
+            onClick = { viewModel.setUseWeb(!useWeb) },
+            enabled = draft == null,
+            label = { Text(stringResource(if (useWeb) R.string.web_on else R.string.web_off)) },
+            leadingIcon = if (useWeb) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
+            modifier = Modifier.padding(start = 16.dp),
+        )
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -162,12 +223,13 @@ private fun Conversation(viewModel: CarViewModel, carName: String) {
             } else {
                 FilledIconButton(
                     onClick = { viewModel.ask(question.trim()); question = "" },
-                    enabled = question.isNotBlank(),
+                    enabled = question.isNotBlank() && !full,
                 ) { Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.assistant_send)) }
             }
         }
     }
 
+    if (choosing) ConversationSheet(viewModel, conversation?.id, count, limit, onDismiss = { choosing = false })
     viewing?.let { shown ->
         PageViewer(
             pictures = viewModel.pictures,
@@ -176,6 +238,83 @@ private fun Conversation(viewModel: CarViewModel, carName: String) {
             onOpenFile = { context.open(shown.document, viewModel.file(shown.document)) },
             onClose = { viewing = null },
         )
+    }
+}
+
+/** All conversations about this car. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConversationSheet(viewModel: CarViewModel, current: Long?, count: Int, limit: Int, onDismiss: () -> Unit) {
+    val conversations by viewModel.conversations.collectAsStateWithLifecycle()
+    var deleting by remember { mutableStateOf<Conversation?>(null) }
+    ModalBottomSheet(onDismiss) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.conversation_title), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.conversation_used, count, limit),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            items(conversations, key = { it.id }) { conversation ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { viewModel.openConversation(conversation.id); onDismiss() }.padding(start = 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                        Text(
+                            conversation.title,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = if (conversation.id == current) FontWeight.Bold else null,
+                        )
+                        Text(
+                            DateUtils.getRelativeTimeSpanString(conversation.updatedAt).toString(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton({ deleting = conversation }) {
+                        Icon(Icons.Default.Delete, stringResource(R.string.conversation_delete, conversation.title))
+                    }
+                }
+            }
+        }
+    }
+    deleting?.let {
+        ConfirmDelete(
+            title = stringResource(R.string.conversation_delete_title),
+            body = stringResource(R.string.conversation_delete_body, it.title),
+            onConfirm = { viewModel.deleteConversation(it.id) },
+            onDismiss = { deleting = null },
+        )
+    }
+}
+
+/** The web pages an answer is based on, numbered as the answer cites them. */
+@Composable
+private fun WebLinks(links: List<MessageLink>) {
+    val context = LocalContext.current
+    Column(Modifier.widthIn(max = 480.dp)) {
+        links.forEach { link ->
+            Row(
+                Modifier.fillMaxWidth().clickable { context.openLink(link.url) }.padding(vertical = 8.dp),
+                Arrangement.spacedBy(8.dp),
+            ) {
+                Text("[${link.position}]", style = MaterialTheme.typography.labelLarge)
+                Column {
+                    Text(link.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        Uri.parse(link.url).host.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

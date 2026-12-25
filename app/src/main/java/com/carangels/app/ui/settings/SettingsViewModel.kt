@@ -10,7 +10,6 @@ import com.carangels.app.AppContainer
 import com.carangels.app.ai.Accelerator
 import com.carangels.app.ai.CatalogModel
 import com.carangels.app.ai.EngineState
-import com.carangels.app.data.DocumentPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -44,11 +43,12 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
     val documentCount = container.garage.observeDocumentCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
+    val conversationCount = container.garage.observeConversationCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     init {
         models.refresh()
     }
-
-    fun use(plan: DocumentPlan) = store.use(plan)
 
     fun download(model: CatalogModel, wifiOnly: Boolean) = models.download(model, wifiOnly)
 

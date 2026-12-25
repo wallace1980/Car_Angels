@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPromptTest {
-    private fun message(id: Long, role: ChatRole) = ChatMessage(id, "car", role, "m$id", id)
+    private fun message(id: Long, role: ChatRole) = ChatMessage(id, 1, role, "m$id", id)
     private fun instructions(car: Car, vararg specs: CarSpec) =
         CarPrompt.instructions(car, specs.toList(), emptyList()) { it.field.name }
 
@@ -24,7 +24,7 @@ class CarPromptTest {
         val text = instructions(car, CarSpec("1", SpecField.SPARK_PLUGS, "Bosch W5"))
         assertTrue("- Year: 1970" in text)
         assertTrue("- SPARK_PLUGS: Bosch W5" in text)
-        assertFalse("Mileage:" in text)
+        assertFalse("Odometer:" in text)
     }
 
     @Test fun `identification numbers are not given to the model`() {

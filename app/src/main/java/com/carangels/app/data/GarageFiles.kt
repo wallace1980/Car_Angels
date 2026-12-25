@@ -66,6 +66,30 @@ class GarageFiles(private val context: Context) {
         return document.copy(sizeBytes = target.length())
     }
 
+    fun addPdf(carId: String, title: String, sourceUrl: String, write: (File) -> Unit): CarDocument {
+        val id = UUID.randomUUID().toString()
+        val document = CarDocument(
+            id = id,
+            carId = carId,
+            title = title,
+            kind = DocumentKind.PDF,
+            mimeType = "application/pdf",
+            fileName = "$id.pdf",
+            sizeBytes = 0,
+            addedAt = System.currentTimeMillis(),
+            sourceUrl = sourceUrl,
+        )
+        val target = document(document)
+        target.parentFile?.mkdirs()
+        try {
+            write(target)
+        } catch (e: Exception) {
+            target.delete()
+            throw e
+        }
+        return document.copy(sizeBytes = target.length())
+    }
+
     fun deleteCar(carId: String) {
         carFolder(carId).deleteRecursively()
     }

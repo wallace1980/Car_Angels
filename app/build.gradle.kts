@@ -15,8 +15,8 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -62,6 +62,9 @@ android {
         }
     }
 
+    // Old database versions, for the upgrade tests.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -95,6 +98,9 @@ dependencies {
     implementation(libs.pdfbox)
     implementation(libs.mlkit.text)
 
+    // Reads web pages for web research and website scans.
+    implementation(libs.jsoup)
+
     // On-device LLM runtime (CPU and GPU), plus the Qualcomm NPU libraries (arm64 only).
     implementation(libs.litertlm)
     implementation(libs.litert.npu.qualcomm)
@@ -103,4 +109,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.room.testing)
+    // Tests run with the app's libraries, and Room's migration helper needs a newer one than the app brings.
+    implementation(platform(libs.kotlinx.serialization.bom))
 }

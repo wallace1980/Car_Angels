@@ -13,6 +13,10 @@ import com.carangels.app.data.GarageFiles
 import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.Store
+import com.carangels.app.service.ServiceFinder
+import com.carangels.app.web.SiteScanner
+import com.carangels.app.web.WebFetcher
+import com.carangels.app.web.WebResearch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -29,17 +33,24 @@ class CarAngelsApp : Application() {
 /** Everything that lives as long as the app. The LLM engine is shared; cars never are. */
 class AppContainer(app: Application) {
     private val scope = CoroutineScope(SupervisorJob())
-    private val dao = GarageDatabase.open(app).dao()
+    private val database = GarageDatabase.open(app)
+    private val dao = database.dao()
     private val files = GarageFiles(app)
 
     val store = Store(app)
-    val garage = GarageRepository(dao, files, documentLimit = { store.plan.value.limit })
+    val garage = GarageRepository(dao, files, documentLimit = { store.documents.active.value.limit }, conversationLimit = { store.conversations.active.value.limit })
+    val service = database.service()
     val pictures = PagePictures(files)
     val photoFinder = CarPhotoFinder()
     val models = ModelStore(app, scope)
     val aiSettings = AiSettings(app)
     val deviceProbe = DeviceProbe(app)
     val llm: LlmEngine = LiteRtLlmEngine(app, deviceProbe, aiSettings)
+
+    private val fetcher = WebFetcher()
+    val web = WebResearch(fetcher)
+    val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
+    val serviceFinder = ServiceFinder(garage, web, llm)
 
     init {
         DocumentReader(app, dao, files, pictures).start(scope)

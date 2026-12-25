@@ -1,10 +1,12 @@
 # Architecture
 
-One Gradle module, `app`, in three packages under `com.carangels.app`:
+One Gradle module, `app`, in five packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
 | `data` | Room database, files on disk, document reading and search, car photos, store plan |
+| `web` | Page reader, web search, website scanner |
+| `service` | Due dates, inspection rules, finding services in text |
 | `ai` | Hardware probe, accelerator choice, model catalog and downloads, LLM engine, per-car prompt |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings` |
 
@@ -15,13 +17,13 @@ One Gradle module, `app`, in three packages under `com.carangels.app`:
 ```
 files/garage/<carId>/photo-...        the stamp's photo
 files/garage/<carId>/documents/...    PDFs, pictures, videos
-garage.db                             cars, specs, documents, pages, messages
+garage.db                             cars, specs, documents, pages, conversations, services, inspections
 <external files>/models/*.litertlm    shared by all cars
 ```
 
-- Specs, documents, pages and messages have a foreign key to their car, and deleting a car deletes them.
-- Every query for documents, pages or messages takes a car id.
-- The LLM gets a new conversation for every question, built only from that car's data. Chassis, engine and gearbox numbers are never included.
+- Everything that belongs to a car has a foreign key to it, directly or through its conversation, service or inspection. Deleting the car deletes it all.
+- Every query for documents, pages, conversations or services takes a car id.
+- The LLM starts afresh for every question, built only from that car's data. Chassis, engine and gearbox numbers are never included.
 - `CarIsolationTest` and `DocumentReaderTest` check the separation on a device.
 
 Models are shared because each one can weigh gigabytes. Only one is in memory at a time.
@@ -63,6 +65,26 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 
 The model reads text only. It does not look at the drawings.
 
+With web search on, `WebResearch` adds excerpts from up to three web pages after the document pages, with the next numbers. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree.
+
+## Distances
+
+Every distance is stored in kilometres and shown in the car's unit. A whole number of miles survives the conversion. Changing the unit never changes the distance.
+
+## Scanning a website
+
+`SiteScanner` stays on the site the owner entered, follows `robots.txt`, waits 400 ms between requests, and stops after 80 pages. `PdfChoice` sorts the PDFs by the words in their titles. When a title says too little, the loaded model decides. One scan runs at a time, and it stops if Android closes the app. The scan is charged when its first PDF is saved.
+
+## Service
+
+- `ServiceFinder` gives the model one page at a time and asks for lines like `job | number | unit`. `ServiceText.parse` drops every line whose number or unit is not printed on that page, because small models invent intervals. Web pages must also name the car's model.
+- `ServicePlan` works out what is due from the last time a job was done. Distance and time both count, and the one closest to its end decides.
+- `InspectionRules` is a table in code. When a law changes, update the rule, its note in `strings.xml`, and `CHECKED`. A date from the owner's certificate always wins over the rule.
+
+## Changing the database
+
+Room writes each version to `app/schemas`. Add a migration for every new version, copy its SQL from the new schema file, and test it like `Migration2To3Test`.
+
 ## Model downloads
 
 Android's `DownloadManager` does the work, so a download continues when the app is closed and resumes after a network fault. The file is named `.partial` until its SHA-256 matches the one in `ModelCatalog`. Do not use the file's length as a sign that it is complete: `DownloadManager` reserves the full size at the start.
@@ -75,7 +97,7 @@ To add a model, add an entry to `ModelCatalog` with a fixed revision, its size a
 
 ## Store
 
-`Store` holds the document plans. `BuildConfig.PREMIUM_TEST_USER` unlocks everything in debug builds. To sell the plans, create the products in Google Play Console, add the Play Billing library, and set the plan from the purchases Google Play returns.
+`Store` holds the document and conversation plans and the number of website scans left. These are kept on the phone only, so reinstalling the app gives the free scan again. `BuildConfig.PREMIUM_TEST_USER` unlocks everything in debug builds. To sell the plans, create the products in Google Play Console, add the Play Billing library, and set the plans and scans from the purchases Google Play returns.
 
 ## Possible next steps
 

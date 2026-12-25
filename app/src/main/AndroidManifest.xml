@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for downloading models and finding car photos. Documents and conversations stay on the phone. -->
+    <!-- For models, car photos, web research and website scans. Documents and conversations stay on the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -10,6 +10,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security"
         android:supportsRtl="true"
         android:theme="@style/Theme.CarAngels">
 

@@ -32,6 +32,7 @@ import com.carangels.app.ui.BackButton
 @Composable
 fun CarScreen(
     viewModel: CarViewModel,
+    serviceViewModel: ServiceViewModel,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onOpenCard: () -> Unit,
@@ -69,11 +70,12 @@ fun CarScreen(
             PrimaryTabRow(tab) {
                 Tab(tab == 0, { tab = 0 }, text = { Text(stringResource(R.string.car_tab_documents)) })
                 Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.car_tab_assistant)) })
+                Tab(tab == 2, { tab = 2 }, text = { Text(stringResource(R.string.car_tab_service)) })
             }
-            if (tab == 0) {
-                DocumentsTab(viewModel, onOpenStore)
-            } else {
-                AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels)
+            when (tab) {
+                0 -> DocumentsTab(viewModel, onOpenStore)
+                1 -> AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels, onOpenStore)
+                else -> ServiceTab(serviceViewModel, onEditCar = onEdit, onOpenModels = onOpenModels)
             }
         }
     }

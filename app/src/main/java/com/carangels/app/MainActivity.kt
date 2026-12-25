@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.carangels.app.ui.car.CarScreen
 import com.carangels.app.ui.car.CarViewModel
+import com.carangels.app.ui.car.ServiceViewModel
 import com.carangels.app.ui.card.CardScreen
 import com.carangels.app.ui.card.CardViewModel
 import com.carangels.app.ui.garage.EditCarScreen
@@ -52,6 +53,7 @@ private fun CarAngelsNavigation(container: AppContainer) {
             val resources = LocalResources.current
             CarScreen(
                 viewModel = viewModelOf { CarViewModel(carId, container) { resources.getString(it.label) } },
+                serviceViewModel = viewModelOf { ServiceViewModel(carId, container) },
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate("edit?carId=$carId") },
                 onOpenCard = { nav.navigate("card/$carId") },

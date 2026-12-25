@@ -17,7 +17,13 @@ data class Car(
     val model: String = "",
     val year: Int? = null,
     val engine: String = "",
-    val mileage: String = "",
+    /** The latest odometer reading, always in kilometres. */
+    val odometerKm: Int? = null,
+    val unit: DistanceUnit = DistanceUnit.KM,
+    /** Two-letter code of the country where the car is registered. */
+    val country: String? = null,
+    /** Registered as a historic or collector vehicle, which changes the official inspection in many countries. */
+    val historic: Boolean = false,
     val chassisNumber: String = "",
     val description: String = "",
     /** File name inside this car's folder, or null when there is no photo. */
@@ -70,7 +76,27 @@ data class CarDocument(
     @ColumnInfo(defaultValue = "WAITING") val readState: ReadState = ReadState.WAITING,
     @ColumnInfo(defaultValue = "0") val pageCount: Int = 0,
     @ColumnInfo(defaultValue = "0") val pagesRead: Int = 0,
+    /** Where a website scan found it. Null for the owner's own files. */
+    val sourceUrl: String? = null,
 )
+
+/** A website with reference material for one car. */
+@Entity(
+    tableName = "websites",
+    foreignKeys = [ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("carId", "url", unique = true)],
+)
+data class WebSite(
+    @PrimaryKey val id: String,
+    val carId: String,
+    val url: String,
+    val addedAt: Long,
+    /** When the last complete scan ended, and how many PDFs it added. */
+    val scannedAt: Long? = null,
+    val documentsFound: Int = 0,
+) {
+    val name get() = url.substringAfter("://").removePrefix("www.").removeSuffix("/")
+}
 
 /** The text found on one page of a document. Photos and videos count as a single page. */
 @Entity(
@@ -96,14 +122,29 @@ data class PageIndex(val text: String)
 
 enum class ChatRole { OWNER, ASSISTANT }
 
+/** One thread of questions about one car. */
 @Entity(
-    tableName = "messages",
+    tableName = "conversations",
     foreignKeys = [ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE)],
     indices = [Index("carId")],
 )
-data class ChatMessage(
+data class Conversation(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val carId: String,
+    val title: String,
+    /** The owner lets the assistant search the internet in this conversation. */
+    val useWeb: Boolean,
+    val updatedAt: Long,
+)
+
+@Entity(
+    tableName = "messages",
+    foreignKeys = [ForeignKey(Conversation::class, ["id"], ["conversationId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("conversationId")],
+)
+data class ChatMessage(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val conversationId: Long,
     val role: ChatRole,
     val text: String,
     val sentAt: Long,
@@ -125,4 +166,17 @@ data class MessagePage(
     val position: Int,
     val documentId: String,
     val page: Int,
+)
+
+/** A web page an answer is based on. Its number continues after the document pages. */
+@Entity(
+    tableName = "message_links",
+    primaryKeys = ["messageId", "position"],
+    foreignKeys = [ForeignKey(ChatMessage::class, ["id"], ["messageId"], onDelete = ForeignKey.CASCADE)],
+)
+data class MessageLink(
+    val messageId: Long,
+    val position: Int,
+    val title: String,
+    val url: String,
 )

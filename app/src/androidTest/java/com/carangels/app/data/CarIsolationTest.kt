@@ -14,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.time.LocalDate
 
 /** Each car's documents, files and conversation must stay separate from every other car's. */
 @RunWith(AndroidJUnit4::class)
@@ -21,7 +22,8 @@ class CarIsolationTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val database = Room.inMemoryDatabaseBuilder(context, GarageDatabase::class.java).build()
     private var limit = 50
-    private val garage = GarageRepository(database.dao(), GarageFiles(context), documentLimit = { limit })
+    private var conversationLimit = 5
+    private val garage = GarageRepository(database.dao(), GarageFiles(context), documentLimit = { limit }, conversationLimit = { conversationLimit })
 
     // The file provider only serves the garage folder, so the file to import has to sit there.
     private val source = File(context.filesDir, "garage/isolation-test.pdf").apply {
@@ -41,7 +43,9 @@ class CarIsolationTest {
         for (id in listOf("test-a", "test-b")) {
             garage.saveCar(Car(id = id, name = id, createdAt = 0), listOf(CarSpec(id, SpecField.POWER, "power of $id")), newPhoto = null)
             garage.addDocument(id, sourceUri)
-            garage.addMessage(id, ChatRole.OWNER, "question about $id")
+            val conversation = garage.startConversation(id, "chat about $id", useWeb = false)
+            garage.addMessage(conversation, ChatRole.OWNER, "question about $id")
+            garage.addWebSite(id, "https://example.org")
         }
         val documentA = garage.observeDocuments("test-a").first().single()
         val documentB = garage.observeDocuments("test-b").first().single()
@@ -50,12 +54,15 @@ class CarIsolationTest {
         garage.deleteCar("test-a")
 
         assertTrue(garage.observeDocuments("test-a").first().isEmpty())
-        assertTrue(garage.observeMessages("test-a").first().isEmpty())
+        assertTrue(garage.observeConversations("test-a").first().isEmpty())
+        assertTrue(garage.observeWebSites("test-a").first().isEmpty())
         assertFalse(garage.documentFile(documentA).exists())
         assertEquals(listOf(documentB), garage.observeDocuments("test-b").first())
         assertTrue(garage.observeSpecs("test-a").first().isEmpty())
         assertEquals("power of test-b", garage.observeSpecs("test-b").first().single().value)
-        assertEquals("question about test-b", garage.observeMessages("test-b").first().single().text)
+        val conversation = garage.observeConversations("test-b").first().single()
+        assertEquals("question about test-b", garage.observeMessages(conversation.id).first().single().text)
+        assertEquals(1, garage.observeWebSites("test-b").first().size)
         assertEquals("%PDF-1.4 test", garage.documentFile(documentB).readText())
     }
 
@@ -73,5 +80,53 @@ class CarIsolationTest {
         garage.addDocument("test-a", sourceUri)
         assertThrows(DocumentLimitException::class.java) { runBlocking { garage.addDocument("test-a", sourceUri) } }
         assertEquals(1, File(context.filesDir, "garage/test-a/documents").list()?.size)
+    }
+
+    @Test fun conversationsAreLimitedOverAllCars() = runBlocking {
+        conversationLimit = 2
+        for (id in listOf("test-a", "test-b")) garage.saveCar(Car(id = id, name = id, createdAt = 0), emptyList(), newPhoto = null)
+        val first = garage.startConversation("test-a", "one", useWeb = true)
+        garage.startConversation("test-b", "two", useWeb = false)
+        assertThrows(ConversationLimitException::class.java) { runBlocking { garage.startConversation("test-a", "three", useWeb = false) } }
+        assertTrue(garage.observeConversations("test-a").first().single().useWeb)
+
+        garage.deleteConversation(first)
+        garage.startConversation("test-a", "three", useWeb = false)
+        assertEquals(2, garage.observeConversationCount().first())
+    }
+
+    @Test fun servicesUpdateTheOdometerAndOutliveTheirDocument() = runBlocking {
+        val services = database.service()
+        garage.saveCar(Car(id = "test-a", name = "A", odometerKm = 10_000, createdAt = 0), emptyList(), newPhoto = null)
+        garage.addDocument("test-a", sourceUri)
+        val document = garage.observeDocuments("test-a").first().single()
+        services.saveItem(ServiceItem(carId = "test-a", title = "Engine oil", everyKm = 5_000, documentId = document.id, page = 3))
+        val item = services.observeServices("test-a").first().single().item
+        val today = LocalDate.now()
+
+        services.addRecord("test-a", ServiceRecord(itemId = item.id, doneOn = today.minusYears(1), odometerKm = 8_000, note = ""))
+        assertEquals("An older reading does not replace the latest", 10_000, garage.car("test-a")?.odometerKm)
+        services.addReading(OdometerReading("test-a", today, 12_000))
+        assertEquals(12_000, garage.car("test-a")?.odometerKm)
+        services.deleteReading(OdometerReading("test-a", today, 12_000))
+        assertEquals(8_000, garage.car("test-a")?.odometerKm)
+
+        garage.deleteDocument(document)
+        val kept = services.observeServices("test-a").first().single()
+        assertEquals(null, kept.document)
+        assertEquals(1, kept.records.size)
+    }
+
+    @Test fun inspectionsKeepTheirFaults() = runBlocking {
+        val services = database.service()
+        garage.saveCar(Car(id = "test-a", name = "A", createdAt = 0), emptyList(), newPhoto = null)
+        services.addInspection(
+            Inspection(carId = "test-a", inspectedOn = LocalDate.now(), odometerKm = 9_000, result = InspectionResult.FAILED, validUntil = null),
+            listOf(InspectionFault(inspectionId = 0, description = "Brake hoses", level = FaultLevel.MAJOR)),
+        )
+        val fault = services.observeInspections("test-a").first().single().faults.single()
+        services.setFixed(fault.id, true)
+        assertTrue(services.observeInspections("test-a").first().single().faults.single().fixed)
+        assertEquals(9_000, garage.car("test-a")?.odometerKm)
     }
 }

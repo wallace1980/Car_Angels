@@ -10,20 +10,22 @@ import androidx.lifecycle.viewModelScope
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.CarSpec
+import com.carangels.app.data.DistanceUnit
 import com.carangels.app.data.FoundPhoto
 import com.carangels.app.data.GarageRepository
+import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.NewPhoto
 import com.carangels.app.data.PhotosBusyException
 import com.carangels.app.data.SpecField
+import java.io.File
+import java.io.IOException
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.json.JSONException
-import java.io.File
-import java.io.IOException
-import java.util.UUID
 
 class EditCarViewModel(
     carId: String?,
@@ -31,7 +33,11 @@ class EditCarViewModel(
     private val finder: CarPhotoFinder,
 ) : ViewModel() {
     val isNew = carId == null
-    var car by mutableStateOf(Car(id = carId ?: UUID.randomUUID().toString(), name = "", createdAt = System.currentTimeMillis()))
+    var car by mutableStateOf(newCar(carId ?: UUID.randomUUID().toString()))
+        private set
+
+    /** The odometer as typed, in the car's unit. */
+    var odometer by mutableStateOf("")
         private set
     val specs = mutableStateMapOf<SpecField, String>()
 
@@ -61,7 +67,10 @@ class EditCarViewModel(
     init {
         if (carId != null) {
             viewModelScope.launch {
-                garage.car(carId)?.let { car = it }
+                garage.car(carId)?.let {
+                    car = it
+                    showOdometer()
+                }
                 garage.observeSpecs(carId).first().forEach { specs[it.field] = it.value }
                 busy = false
                 if (car.photo == null) findPhotos()
@@ -74,6 +83,27 @@ class EditCarViewModel(
         car = changed
         // Looks for photos once the owner stops typing. A photo already on the stamp is never replaced by itself.
         if (renamed && car.photo == null) findPhotos(wait = 1200)
+    }
+
+    fun editOdometer(typed: String) {
+        odometer = typed.filter(Char::isDigit).take(7)
+        car = car.copy(odometerKm = odometer.toIntOrNull()?.let(car.unit::toKm))
+    }
+
+    /** Moving the car to another country also sets the unit used there. An imported car can be set back by hand. */
+    fun chooseCountry(country: String?) {
+        car = car.copy(country = country)
+        chooseUnit(HomeCountry.unitFor(country))
+    }
+
+    /** The distance stays the same. Only the number changes. */
+    fun chooseUnit(unit: DistanceUnit) {
+        car = car.copy(unit = unit)
+        showOdometer()
+    }
+
+    private fun showOdometer() {
+        odometer = car.odometerKm?.let(car.unit::fromKm)?.toString().orEmpty()
     }
 
     fun findPhotos(wait: Long = 0) {
@@ -130,12 +160,15 @@ class EditCarViewModel(
         }
     }
 
+    private fun newCar(id: String) = HomeCountry.ofPhone().let { country ->
+        Car(id = id, name = "", country = country, unit = HomeCountry.unitFor(country), createdAt = System.currentTimeMillis())
+    }
+
     private fun Car.trimmed() = copy(
         name = name.trim(),
         make = make.trim(),
         model = model.trim(),
         engine = engine.trim(),
-        mileage = mileage.trim(),
         chassisNumber = chassisNumber.trim(),
         description = description.trim(),
     )

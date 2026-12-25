@@ -25,13 +25,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -39,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +58,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.carangels.app.R
+import com.carangels.app.data.DistanceUnit
+import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.NewPhoto
 import com.carangels.app.data.SpecField
 import com.carangels.app.data.SpecGroup
@@ -98,14 +109,25 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
                     Field(stringResource(R.string.edit_make), car.make, Modifier.weight(1f)) { viewModel.edit(car.copy(make = it)) }
                     Field(stringResource(R.string.edit_model), car.model, Modifier.weight(1f)) { viewModel.edit(car.copy(model = it)) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Field(
-                        stringResource(R.string.edit_year),
-                        car.year?.toString().orEmpty(),
-                        Modifier.weight(1f),
-                        keyboard = KeyboardType.Number,
-                    ) { viewModel.edit(car.copy(year = it.filter(Char::isDigit).take(4).toIntOrNull())) }
-                    Field(stringResource(R.string.edit_mileage), car.mileage, Modifier.weight(1f)) { viewModel.edit(car.copy(mileage = it)) }
+                Field(
+                    stringResource(R.string.edit_year),
+                    car.year?.toString().orEmpty(),
+                    keyboard = KeyboardType.Number,
+                ) { viewModel.edit(car.copy(year = it.filter(Char::isDigit).take(4).toIntOrNull())) }
+                CountryField(car.country, viewModel::chooseCountry)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Field(stringResource(R.string.edit_mileage), viewModel.odometer, Modifier.weight(1f), keyboard = KeyboardType.Number, onChange = viewModel::editOdometer)
+                    SingleChoiceSegmentedButtonRow {
+                        DistanceUnit.entries.forEach { unit ->
+                            SegmentedButton(
+                                selected = car.unit == unit,
+                                onClick = { viewModel.chooseUnit(unit) },
+                                shape = SegmentedButtonDefaults.itemShape(unit.ordinal, DistanceUnit.entries.size),
+                                icon = {},
+                                label = { Text(unit.symbol) },
+                            )
+                        }
+                    }
                 }
                 Field(stringResource(R.string.edit_engine), car.engine, hint = R.string.edit_engine_hint) { viewModel.edit(car.copy(engine = it)) }
                 Field(
@@ -202,6 +224,36 @@ private fun PhotoPicker(viewModel: EditCarViewModel) {
         }
     }
     Text(stringResource(R.string.photo_note), style = small, color = muted)
+}
+
+/** A list of countries that narrows down while typing. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CountryField(country: String?, onChoose: (String?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var typed by remember(country) { mutableStateOf(country?.let { HomeCountry.name(it) }.orEmpty()) }
+    val names = remember { HomeCountry.all().map { it to HomeCountry.name(it) } }
+    val matches = if (country != null && typed == HomeCountry.name(country)) names else names.filter { it.second.contains(typed.trim(), ignoreCase = true) }
+    ExposedDropdownMenuBox(open, { open = it }) {
+        OutlinedTextField(
+            value = typed,
+            onValueChange = { text ->
+                typed = text
+                open = true
+                if (text.isBlank()) onChoose(null) else names.find { it.second.equals(text.trim(), ignoreCase = true) }?.let { onChoose(it.first) }
+            },
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            label = { Text(stringResource(R.string.edit_country)) },
+            supportingText = { Text(stringResource(R.string.edit_country_hint)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
+            singleLine = true,
+        )
+        ExposedDropdownMenu(open && matches.isNotEmpty(), { open = false }) {
+            matches.take(if (typed.isBlank() || matches.size == names.size) names.size else 8).forEach { (code, name) ->
+                DropdownMenuItem({ Text(name) }, { onChoose(code); typed = name; open = false })
+            }
+        }
+    }
 }
 
 @Composable

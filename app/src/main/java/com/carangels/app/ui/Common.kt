@@ -1,5 +1,10 @@
 package com.carangels.app.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +34,15 @@ fun BackButton(onClick: () -> Unit) {
 }
 
 @Composable
-fun EmptyState(title: String, body: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+fun EmptyState(
+    title: String,
+    body: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    secondAction: String? = null,
+    onSecondAction: () -> Unit = {},
+) {
     Column(
         modifier.fillMaxSize().padding(horizontal = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -49,6 +62,7 @@ fun EmptyState(title: String, body: String, action: String, onAction: () -> Unit
             textAlign = TextAlign.Center,
         )
         Button(onAction, Modifier.padding(top = 8.dp)) { Text(action) }
+        secondAction?.let { TextButton(onSecondAction) { Text(it) } }
     }
 }
 
@@ -65,4 +79,12 @@ fun ConfirmDelete(title: String, body: String, onConfirm: () -> Unit, onDismiss:
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+fun Context.openLink(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.link_no_browser, Toast.LENGTH_LONG).show()
+    }
 }

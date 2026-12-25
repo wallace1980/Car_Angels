@@ -1,30 +1,50 @@
 # Car Angels
 
-An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs entirely on the phone.
+An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
 ## What works today
 
 - **Garage dashboard:** one stamp per car, with a real photo of the model or the owner's own picture.
-- **Separate space per car:** documents, files and conversation belong to one car and are deleted with it.
+- **Separate space per car:** documents, conversations and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads PDF text, and uses text recognition on scanned pages and pictures.
 - **Assistant:** answers from the pages of the car's own documents, cites them, and shows the pages with their drawings under the answer. Tap a page to zoom.
+- **Conversations:** each question can start a new conversation or continue a stored one.
+- **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority.
+- **Websites:** add the address of a site with manuals, and the assistant collects its technical PDFs.
+- **Service:** the services the car needs, found by the assistant in the documents or on the web and checked by the owner. It shows what is due, the distance driven, and the history.
+- **Official inspection:** the rule in the car's home country, the next date, and the faults found at each inspection.
+- **Kilometres or miles:** set by the car's home country, and can be changed.
 - **ID card:** a trading card with the car's specifications for ordering parts, shared as a picture and text. Chassis, engine and gearbox numbers are hidden unless the owner shows them.
 - **Models:** a list of free models for phones, with their size. Download, load, import or delete them in **Settings > Models**.
-- **Store:** 50 documents are included, for all cars together, with options for 100 and 200.
+- **Store:** see the table below. Limits count all cars together.
+
+| | Included | Paid options |
+| --- | --- | --- |
+| Reference documents | 50 | 100 or 200 |
+| Stored conversations | 5 | 10 or 20 |
+| Website scans | 1 | 1 or 5 more |
 
 ## Limits to know about
 
-- **Payments are not connected.** The store screen works, but nothing can be bought until products exist in Google Play Console. Debug builds treat the user as premium. Release builds include 50 documents.
+- **Payments are not connected.** The store screen works, but nothing can be bought until products exist in Google Play Console. Debug builds treat the user as premium. Release builds have only what is included.
 - **Videos are found by title only.** The assistant does not watch them.
 - **Search matches words**, with common English and French workshop synonyms. A question worded very differently from the manual can miss the right page.
+- **Found services need checking.** The app only accepts an interval that is printed on the page, but a web page can be about another version of the car. Web results are therefore not ticked in advance.
+- **Inspection rules cover 12 countries** and were noted in December 2026. Some rest on secondary sources, and the screen links to each one. For other countries, and for US states, the owner enters the date on the certificate.
+- **A website scan needs the app to stay open.** It reads up to 80 pages of the site and follows its `robots.txt`. A scan that adds nothing is not counted.
 - **Answers can be wrong.** Always check torque values and safety steps on the page shown.
 
 ## What leaves the phone
 
-Documents, questions and answers stay on the phone. The app uses the internet for two things:
+Documents, photos and conversations stay on the phone. The app goes online for these things only:
 
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
 - Downloading models from Hugging Face.
+- Web search, when the owner turns it on in a conversation. DuckDuckGo, or Wikipedia if it does not answer, receives the make, model, year and the question. The app then opens the pages found.
+- Looking for services on the web, when the owner asks. The search contains the make, model and year.
+- Scanning a website the owner added, when they ask.
+
+Old car sites often have no https, so the app may read public pages without it. Hugging Face, Wikimedia, Wikipedia and DuckDuckGo always use https.
 
 Google's text recognition library, ML Kit, can also send usage statistics to Google. It processes the pictures on the phone.
 
