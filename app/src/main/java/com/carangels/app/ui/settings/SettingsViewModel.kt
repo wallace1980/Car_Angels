@@ -9,7 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.carangels.app.AppContainer
 import com.carangels.app.ai.Accelerator
 import com.carangels.app.ai.CatalogModel
+import com.carangels.app.ai.DownloadState
 import com.carangels.app.ai.EngineState
+import com.carangels.app.ai.ModelUpdate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -22,6 +24,7 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
     private val settings = container.aiSettings
     private val probe = container.deviceProbe
     private val llm = container.llm
+    val updates = container.updates
 
     val engine = llm.state
     val installed = models.models
@@ -55,7 +58,31 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
         models.refresh()
     }
 
-    fun download(model: CatalogModel, wifiOnly: Boolean) = models.download(model, wifiOnly)
+    fun download(model: CatalogModel, wifiOnly: Boolean) = models.download(model, updates.version(model), wifiOnly)
+
+    /** The updates the owner has to agree to, or empty. */
+    var offered by mutableStateOf(emptyList<ModelUpdate>())
+        private set
+
+    /** Looks for new versions of all models, and offers those there are. */
+    fun findUpdates() {
+        viewModelScope.launch {
+            val busy = downloads.value.filterValues { it !is DownloadState.Failed }.keys
+            offered = updates.check().orEmpty().filter { it.model.fileName !in busy }
+        }
+    }
+
+    fun offer(updates: List<ModelUpdate>) {
+        offered = updates
+    }
+
+    fun update(updates: List<ModelUpdate>, wifiOnly: Boolean) = updates.forEach { models.download(it.model, it.version, wifiOnly) }
+
+    fun storage(model: File) = models.files.storage(model)
+
+    fun checkIfOld() {
+        viewModelScope.launch { updates.checkIfOld() }
+    }
 
     fun cancelDownload(model: CatalogModel) = models.cancelDownload(model)
 

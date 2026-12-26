@@ -5,7 +5,10 @@ import com.carangels.app.ai.AiSettings
 import com.carangels.app.ai.DeviceProbe
 import com.carangels.app.ai.LiteRtLlmEngine
 import com.carangels.app.ai.LlmEngine
+import com.carangels.app.ai.ModelCheckService
+import com.carangels.app.ai.ModelRegistry
 import com.carangels.app.ai.ModelStore
+import com.carangels.app.ai.ModelUpdates
 import com.carangels.app.billing.PlayBilling
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.DocumentReader
@@ -19,9 +22,13 @@ import com.carangels.app.notes.PageFigures
 import com.carangels.app.service.ServiceFinder
 import com.carangels.app.web.SiteScanner
 import com.carangels.app.web.WebFetcher
+import com.carangels.app.voice.Listener
+import com.carangels.app.voice.Speaker
+import com.carangels.app.voice.VoiceSettings
 import com.carangels.app.web.WebResearch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class CarAngelsApp : Application() {
     lateinit var container: AppContainer
@@ -56,15 +63,21 @@ class AppContainer(app: Application) {
     val models = ModelStore(app, scope)
     val aiSettings = AiSettings(app)
     val deviceProbe = DeviceProbe(app)
-    val llm: LlmEngine = LiteRtLlmEngine(app, deviceProbe, aiSettings)
+    val llm: LlmEngine = LiteRtLlmEngine(app, deviceProbe, aiSettings, models.files)
 
     private val fetcher = WebFetcher()
+    val updates = ModelUpdates(app, models, aiSettings, llm, ModelRegistry(fetcher), deviceProbe, scope)
+    val voice = VoiceSettings(app)
+    val speaker = Speaker(app, language)
+    val listener = Listener(app, language)
     val web = WebResearch(fetcher)
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
     val serviceFinder = ServiceFinder(garage, web, llm) { language.current }
     val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language)
 
     init {
+        if (models.files.recover()) aiSettings.forgetCrashes()
+        scope.launch { updates.remind.collect { ModelCheckService.schedule(app, it) } }
         DocumentReader(app, dao, files, pictures).start(scope)
     }
 }

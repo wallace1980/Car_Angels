@@ -1,6 +1,6 @@
 # Architecture
 
-One Gradle module, `app`, in seven packages under `com.carangels.app`:
+One Gradle module, `app`, in eight packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
@@ -9,7 +9,8 @@ One Gradle module, `app`, in seven packages under `com.carangels.app`:
 | `web` | Page reader, web search, website scanner |
 | `notes` | Writing a job card from a conversation, finding values and drawings in the manual, and printing the PDF |
 | `service` | Due dates, inspection rules, finding services in text |
-| `ai` | Hardware probe, accelerator choice, model catalog and downloads, LLM engine, per-car prompt |
+| `ai` | Hardware probe, accelerator choice, model catalog, downloads and updates, LLM engine, per-car prompt |
+| `voice` | Listening to a question, reading answers aloud |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings`. Colours in `theme`, shared shapes in `Look.kt` |
 
 `AppContainer` in `CarAngelsApp.kt` creates the shared objects. There is no dependency injection framework.
@@ -124,6 +125,23 @@ Room writes each version to `app/schemas`. A version that only adds tables or co
 Android's `DownloadManager` does the work, so a download continues when the app is closed and resumes after a network fault. The file is named `.partial` until its SHA-256 matches the one in `ModelCatalog`. Do not use the file's length as a sign that it is complete: `DownloadManager` reserves the full size at the start.
 
 To add a model, add an entry to `ModelCatalog` with a fixed revision, its size and its SHA-256.
+
+## Model updates
+
+- **Finding a new version:** `ModelRegistry` asks Hugging Face for the SHA-256 of each file in the catalog. Only a different SHA-256 counts as new, because the publisher often changes a page without changing the file.
+- **When:** `ModelCheckService` is an Android job that runs once a day. `ModelUpdates` also checks when the last answer is old, and holds what the screens show.
+- **Replacing:** `ModelFiles` puts the new file in place and keeps the old one as `.previous` until the new one has started once. The engine notes each start beforehand. If the app dies during it, `recover()` brings the old version back at the next start.
+- **Rejected versions** are not offered again until a newer one appears, the app is updated, or the owner tries again. `versions.properties` beside the models records this.
+
+**Always go through `ModelFiles` to replace or delete a model.** LiteRT-LM keeps prepared weights in the cache folder and can use those of the old file with the new one. `forgetPrepared` deletes them.
+
+## Voice
+
+- `Listener` prefers Android's on-device recognition. The ordinary service needs the owner's consent, stored in `VoiceSettings`. Some services die without telling the app, so it gives up after 10 seconds without any sign.
+- `Speaker` uses only voices that need no network. `SentenceReader` hands it whole sentences while the model is still writing.
+- `SpokenText` removes citations, web addresses and formatting, and writes units as words, so "11 Nm" is read as "11 newton metres".
+
+`VoiceTest` uses `SpokenQuestionService` in place of a real recogniser. Do not inject sound into the emulator: version 36 crashes.
 
 ## Car photos
 

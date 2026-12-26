@@ -154,7 +154,7 @@
     <string name="store_use">Use</string>
     <string name="engine_run_on_body">Auto tries the fastest part of the phone first. A change applies the next time you load a model.</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Your documents, photos, conversations and notes stay on this phone. The app goes online only for these things: to download models from Hugging Face; to search Wikimedia Commons for photos, using the make, model and year; to scan a website and import files from it when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to the search engine DuckDuckGo and opens the pages found. A Google search only opens in your browser when you tap it. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
+    <string name="privacy_body">Your documents, photos, conversations and notes stay on this phone. The app goes online only for these things: to download models from Hugging Face and look there for new versions; to search Wikimedia Commons for photos, using the make, model and year; to scan a website and import files from it when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to the search engine DuckDuckGo and opens the pages found. A search on Google or Qwant only opens in your browser when you tap it. Your voice is recognised on the phone when it can do that. If it cannot, the app asks you before its speech service may send your voice over the internet. Answers are read aloud without the internet. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
     <string name="photo_own">Use my photo</string>
     <string name="photo_find">Find photos</string>
     <string name="photo_choose">Use photo %d</string>
@@ -551,5 +551,59 @@
     <plurals name="garage_full_body">
         <item quantity="one">Your plan has room for %d car. A larger plan has room for more.</item>
         <item quantity="other">Your plan has room for %d cars. A larger plan has room for more.</item>
+    </plurals>
+
+    <!-- Model updates and voice -->
+    <string name="updates_all">Update all models</string>
+    <string name="updates_checking">Looking for new versions</string>
+    <string name="updates_none">Your models are up to date.</string>
+    <string name="updates_never">Not checked for new versions yet.</string>
+    <string name="updates_checked">Last check: %s</string>
+    <string name="updates_failed">Could not look for new versions: %s</string>
+    <string name="updates_confirm_body">The download takes %1$s. You have %2$s free. The current version keeps working until the new one is complete.</string>
+    <string name="updates_confirm">Update</string>
+    <string name="updates_one">Update %s</string>
+    <string name="updates_available">New version of %1$s available, %2$s</string>
+    <string name="updates_available_undated">New version available, %s</string>
+    <string name="updates_tested">The newest version did not start on this phone. An older one that was tested with this app is available, %s.</string>
+    <string name="updates_rejected">The newest version did not start on this phone, so the app kept the one before it.</string>
+    <string name="updates_retry">Try the newest again</string>
+    <string name="updates_remind">Remind me of new versions</string>
+    <string name="updates_remind_body">The app looks once a day on Hugging Face and tells you when the model you use has a new version.</string>
+    <string name="updates_blocked">Notifications are off for Car Angels, so you only see the reminder inside the app.</string>
+    <string name="updates_allow">Allow notifications</string>
+    <string name="updates_channel">New model versions</string>
+    <string name="updates_reminder">New version of %s</string>
+    <string name="updates_reminder_body">The download takes %s. Tap to see your models.</string>
+    <string name="updates_size">You use an older version of this model. The download takes %s.</string>
+    <string name="updates_later">Later</string>
+    <string name="voice_ask">Ask by voice</string>
+    <string name="voice_done">Send what I said</string>
+    <string name="voice_listening">Listening. Ask your question</string>
+    <string name="voice_nothing">Nothing was understood. Tap the microphone and speak close to the phone.</string>
+    <string name="voice_none">This phone has no speech recognition. Google\'s app Speech Recognition &amp; Synthesis adds it.</string>
+    <string name="voice_coming">This phone must first fetch its offline recognition for %s. Try again in a few minutes.</string>
+    <string name="voice_use_online">Use online</string>
+    <string name="voice_online_title">Recognise your voice online?</string>
+    <string name="voice_online_body">This phone cannot recognise this language on its own yet: %s. Its speech service can, but it may send your voice over the internet, for example to Google. The assistant still answers on this phone.</string>
+    <string name="voice_online_allow">Allow</string>
+    <string name="voice_permission">Car Angels may not use the microphone. Allow it in the phone\'s settings.</string>
+    <string name="voice_permission_open">Settings</string>
+    <string name="voice_connection">The speech service has no internet connection.</string>
+    <string name="voice_failed">The speech recognition stopped with error %d. Try again.</string>
+    <string name="speak_toggle">Read answers aloud</string>
+    <string name="speak_answer">Read this answer aloud</string>
+    <string name="speak_reading">Reading the answer aloud</string>
+    <string name="speak_stop">Stop reading</string>
+    <string name="speak_no_voice">This phone has no offline voice for this language: %s.</string>
+    <string name="speak_install">Get a voice</string>
+    <string name="speak_no_engine">This phone could not start its speech output. Check it in the phone\'s settings under text-to-speech.</string>
+    <string name="speech_nm">newton metres</string>
+    <string name="speech_ftlb">pound feet</string>
+    <string name="speech_kgm">kilogram metres</string>
+    <string name="speech_to">to</string>
+    <plurals name="updates_confirm_title">
+        <item quantity="one">Update %d model?</item>
+        <item quantity="other">Update %d models?</item>
     </plurals>
 </resources>

@@ -1,6 +1,7 @@
 package com.carangels.app
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -36,12 +41,22 @@ import com.carangels.app.ui.settings.SettingsViewModel
 import com.carangels.app.ui.theme.CarAngelsTheme
 
 class MainActivity : ComponentActivity() {
+    /** True after a tap on the notification about a new model version, until the list of models is open. */
+    private var openModels by mutableStateOf(false)
+
     override fun attachBaseContext(base: Context) = super.attachBaseContext(LanguageSetting.wrap(base))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CarAngelsTheme { CarAngelsNavigation(container) } }
+        // After a rotation the same intent comes again, but the list was already opened.
+        if (savedInstanceState == null) openModels = intent.action == OPEN_MODELS
+        setContent { CarAngelsTheme { CarAngelsNavigation(container, openModels, onModelsOpened = { openModels = false }) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == OPEN_MODELS) openModels = true
     }
 
     override fun onResume() {
@@ -50,11 +65,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private val container get() = (application as CarAngelsApp).container
+
+    companion object {
+        const val OPEN_MODELS = "com.carangels.app.OPEN_MODELS"
+    }
 }
 
 @Composable
-private fun CarAngelsNavigation(container: AppContainer) {
+private fun CarAngelsNavigation(container: AppContainer, openModels: Boolean, onModelsOpened: () -> Unit) {
     val nav = rememberNavController()
+    LaunchedEffect(openModels) {
+        if (!openModels) return@LaunchedEffect
+        nav.navigate("settings/${SettingsTab.MODELS}")
+        onModelsOpened()
+    }
     LanguageQuestion(container.language)
     NavHost(
         nav,
@@ -66,7 +90,7 @@ private fun CarAngelsNavigation(container: AppContainer) {
     ) {
         composable("garage") { entry ->
             GarageScreen(
-                viewModel = viewModelOf { GarageViewModel(container.garage, container.store, container.theme) },
+                viewModel = viewModelOf { GarageViewModel(container.garage, container.store, container.theme, container.updates) },
                 onOpenCar = { nav.from(entry) { navigate("car/$it") } },
                 onAddCar = { nav.from(entry) { navigate("edit") } },
                 onOpenSettings = { nav.from(entry) { navigate("settings/${SettingsTab.MODELS}") } },

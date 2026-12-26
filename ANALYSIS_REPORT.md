@@ -1,6 +1,6 @@
-# Car Angels 0.5.0: analysis report
+# Car Angels 0.6.0: analysis report
 
-26 December 2026. It covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages that day, unless noted.
+26 December 2026. Written for version 0.5.0 and updated for 0.6.0, which adds model updates and voice. It covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages that day, unless noted.
 
 ## Summary
 
@@ -14,13 +14,15 @@
 
 ### How it is built
 
-One Android app in Kotlin with Jetpack Compose: 74 source files and about 11,100 lines. There is no server.
+One Android app in Kotlin with Jetpack Compose: 84 source files and about 12,900 lines. There is no server.
 
 | Part | Choice | Consequence |
 | --- | --- | --- |
 | Assistant | LiteRT-LM with free models of 0.6 to 3.5 GB | Private and free to run. Answers are weaker than those of large online models |
 | Documents | PDF text, or text recognition for scans, in a full-text index | Works offline. A question worded very differently can miss a page |
 | Web search | DuckDuckGo, only when the owner turns it on | Free. Depends on a page that can change |
+| Model updates | Daily check at Hugging Face. The old version stays until the new one has started once | Owners get improvements early. Nobody tests a new version in this app first |
+| Voice | The phone's own speech recognition and voices | Nothing to download with the app. Quality depends on the phone |
 | Payments | Google Play Billing 9.2.1 | [Accepted for updates until August 2028](https://developer.android.com/google/play/billing/deprecation-faq) |
 | Android | Version 12 and newer, built for version 16 | Meets [Google's rule for new apps](https://developer.android.com/google/play/requirements/target-sdk) of August 2026 |
 
@@ -28,9 +30,12 @@ One Android app in Kotlin with Jetpack Compose: 74 source files and about 11,100
 
 | Test | Result |
 | --- | --- |
-| Unit tests | 83 of 83 pass |
-| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store | 19 of 19 pass |
-| Android lint | 0 errors, 35 warnings. Most are style hints or newer library versions |
+| Unit tests | 106 of 106 pass |
+| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store, voice | 26 of 26 pass. A simulated recogniser stands in for a person speaking |
+| Model update: an older Qwen 3 0.6B replaced by the real newer version | Works. The app loads the new version by itself |
+| Model update with a damaged file | The app closes once, then returns to the old version by itself |
+| Reading aloud in English and French, with voices stored on the phone | Works |
+| Android lint | 0 errors, 40 warnings. Most are style hints or newer library versions |
 | All main screens, light and dark, on a Galaxy S25 size | Checked by eye |
 | Garage, car, edit and store screens on an unfolded Galaxy Fold size | Checked by eye |
 | Texts in all five languages | Complete. Store and settings checked by eye |
@@ -40,7 +45,15 @@ One Android app in Kotlin with Jetpack Compose: 74 source files and about 11,100
 
 Time measured with Gemma 4 E2B on the virtual phone, which uses six cores of a PC and no graphics chip: 29 to 48 seconds for an answer, 17 to 31 seconds for a note. **These figures say nothing about a real phone.**
 
-### Faults found in this round and fixed
+### Faults found and fixed in 0.6.0
+
+| Fault | Consequence | Fix |
+| --- | --- | --- |
+| After an update, the runtime could use weights prepared from the old model file | A mix of two versions, and so unreliable answers | The prepared weights are deleted with each replaced file |
+| Deleting a model left up to 800 MB of prepared weights | Lost storage | They are deleted with the model |
+| A speech service that crashes tells the app nothing | The app kept listening for ever | It gives up after 10 seconds without a sign |
+
+### Faults found and fixed in 0.5.0
 
 | Fault | Consequence | Fix |
 | --- | --- | --- |
@@ -51,11 +64,12 @@ Time measured with Gemma 4 E2B on the virtual phone, which uses six cores of a P
 | A partial compile left a field out of the release build | The first final APK closed when the store was opened | Releases are always compiled from scratch, and the delivered file itself is tested, store included |
 | A question about bleeding brakes missed the right page in French, Spanish, Italian and German | Weaker answers | The words were added to the search |
 
-The first one matters most. It shows that a small model must never be the only source of a safety value.
+The brake hose torque matters most. It shows that a small model must never be the only source of a safety value.
 
 ### What has not been tested
 
 - Any real phone, and so the graphics chip, the Qualcomm NPU, heat and battery use.
+- Speech recognition with a person speaking, and in a noisy garage.
 - A real purchase, a refund, and restoring purchases. They need the Play Console account.
 - Android 12 to 15.
 - Large garages: hundreds of documents, or manuals of a thousand pages.
@@ -102,7 +116,7 @@ General assistants such as ChatGPT, Gemini and Claude can also read a manual, an
 | Manuals, photos and chassis numbers stay on the phone | No backup and no use on a second device |
 | Notes made for the workshop, with drawings and torques from the manual | The owner must supply the manuals |
 | No subscription | No brand, no reviews, Android only |
-| Five languages, and inspection rules for 12 countries | No voice, which is useful with dirty hands |
+| Five languages, and inspection rules for 12 countries | Voice not yet tested in a real garage |
 | Garage, service plan and assistant in one app | Needs a recent phone and up to 3.5 GB of storage |
 
 **The best position:** the private workshop assistant that works offline, for owners who already have the manuals of an older car. Competing on answer quality with online services would fail.

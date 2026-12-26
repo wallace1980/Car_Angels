@@ -13,10 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.carangels.app.ThemeSetting
+import com.carangels.app.ai.ModelUpdates
 import com.carangels.app.data.Store
 import com.carangels.app.data.UNLIMITED
 import com.carangels.app.ui.RoadScene
 import com.carangels.app.ui.ThemeToggle
+import com.carangels.app.ui.UpdateReminder
 import com.carangels.app.ui.pressable
 import com.carangels.app.ui.theme.Accent
 import java.text.NumberFormat
@@ -70,10 +72,17 @@ import java.io.File
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
-class GarageViewModel(private val garage: GarageRepository, store: Store, val theme: ThemeSetting) : ViewModel() {
+class GarageViewModel(private val garage: GarageRepository, store: Store, val theme: ThemeSetting, private val updates: ModelUpdates) : ViewModel() {
     /** Null until the database has answered, so the empty state does not flash at launch. */
     val cars = garage.observeCars().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val plan = store.cars.active
+
+    /** A new version of the model in use, or null. */
+    val modelReminder = updates.reminder
+
+    fun remindLater() {
+        modelReminder.value?.let(updates::later)
+    }
 
     fun photo(car: Car): File? = garage.photoFile(car)
 }
@@ -89,6 +98,7 @@ fun GarageScreen(
 ) {
     val cars by viewModel.cars.collectAsStateWithLifecycle()
     val limit = viewModel.plan.collectAsStateWithLifecycle().value.limit
+    val reminder by viewModel.modelReminder.collectAsStateWithLifecycle()
     var full by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
@@ -129,6 +139,11 @@ fun GarageScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Welcome(list, limit) }
+                reminder?.let {
+                    item(key = "reminder", span = { GridItemSpan(maxLineSpan) }) {
+                        UpdateReminder(it, onOpenSettings, viewModel::remindLater, Modifier.animateItem())
+                    }
+                }
                 itemsIndexed(list, key = { _, entry -> entry.car.id }) { index, entry ->
                     CarStamp(entry, Accent.ofCar(index), viewModel.photo(entry.car), Modifier.animateItem(), onClick = { onOpenCar(entry.car.id) })
                 }

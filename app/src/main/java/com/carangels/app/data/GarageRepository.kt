@@ -174,7 +174,7 @@ class GarageRepository(
         text: String,
         pages: List<FoundPage> = emptyList(),
         web: List<WebPage> = emptyList(),
-    ) = dao.addMessage(
+    ): Long = dao.addMessage(
         ChatMessage(conversationId = conversationId, role = role, text = text, sentAt = System.currentTimeMillis()),
         pages,
         web,

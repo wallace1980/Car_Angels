@@ -2,6 +2,7 @@ package com.carangels.app.ai
 
 import android.content.Context
 import android.util.Log
+import com.carangels.app.UserException
 import com.carangels.app.data.ChatRole
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
@@ -28,6 +29,7 @@ class LiteRtLlmEngine(
     private val context: Context,
     private val probe: DeviceProbe,
     private val settings: AiSettings,
+    private val files: ModelFiles,
 ) : LlmEngine {
     private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
     override val state: StateFlow<EngineState> = _state.asStateFlow()
@@ -39,17 +41,28 @@ class LiteRtLlmEngine(
     override suspend fun load(model: File, choice: Accelerator?) = withContext(Dispatchers.IO) {
         mutex.withLock {
             close()
-            _state.value = try {
-                val device = probe.profile()
-                val plan = InferencePlanner.plan(model.name, model.length(), device, choice, settings.crashed)
-                val used = openFirstWorking(model, plan, device.cpuThreads)
-                settings.lastModel = model.name
-                EngineState.Ready(model.name, used)
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not load ${model.name}", e)
-                EngineState.Failed(model.name, e)
+            files.beginStart(model)
+            var result = open(model, choice)
+            files.endStart()
+            // A new version that does not start gives way to the one before it. A choice the app refuses says nothing about it.
+            if (result is EngineState.Failed) {
+                if (result.reason !is UserException && files.reject(model)) result = open(model, choice)
+            } else {
+                files.accept(model)
             }
+            _state.value = result
         }
+    }
+
+    private fun open(model: File, choice: Accelerator?): EngineState = try {
+        val device = probe.profile()
+        val plan = InferencePlanner.plan(model.name, model.length(), device, choice, settings.crashed)
+        val used = openFirstWorking(model, plan, device.cpuThreads)
+        settings.lastModel = model.name
+        EngineState.Ready(model.name, used)
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not load ${model.name}", e)
+        EngineState.Failed(model.name, e)
     }
 
     private fun openFirstWorking(model: File, plan: List<Accelerator>, threads: Int): Accelerator {

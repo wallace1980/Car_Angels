@@ -32,5 +32,11 @@ class AiSettings(context: Context) {
         prefs.edit(commit = true) { putStringSet("attempts", crashed.names()) }
     }
 
+    /** For a crash that was the fault of a new model version, not of the driver. */
+    fun forgetCrashes() {
+        crashed = emptySet()
+        prefs.edit { remove("attempts") }
+    }
+
     private fun Set<Accelerator>.names() = map { it.name }.toSet()
 }

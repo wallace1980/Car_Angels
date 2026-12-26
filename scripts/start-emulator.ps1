@@ -4,7 +4,8 @@
 
 if (-not (Get-S25Serial)) {
     Write-Host 'Starting the Galaxy S25 emulator...'
-    Start-Process $Emulator -ArgumentList '-avd', $AvdName, '-no-boot-anim' -WindowStyle Hidden
+    # After a crash the emulator would otherwise ask, in a window nobody sees, whether to send a report.
+    Start-Process $Emulator -ArgumentList '-avd', $AvdName, '-no-boot-anim', '-crash-report-mode', 'never' -WindowStyle Hidden
 }
 $deadline = (Get-Date).AddMinutes(5)
 while ($true) {

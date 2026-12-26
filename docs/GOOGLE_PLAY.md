@@ -12,7 +12,7 @@ These steps need the developer account, so its owner has to do them. Menu names 
 ## 2. Upload the app
 
 1. Create an app called **Car Angels**, type **App**, price **Free**.
-2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-0.5.0.aab`.
+2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-0.6.0.aab`.
 3. Accept **Play App Signing**. Google then keeps the key that signs the app for owners, and yours only proves that an upload comes from you.
 
 The first upload fixes the app id `com.carangels.app` for good. Play Console refuses it if another developer already uses that id. In that case, change `applicationId` in `app/build.gradle.kts` and build again.
@@ -64,7 +64,7 @@ New products can take some hours to appear. **No purchase has been tested yet**,
 
 - **Closed test:** a personal developer account created after 13 November 2023 needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before it can publish.
 - **Privacy policy:** Play Console asks for a public web address. The section "What leaves the phone" in the [README](../README.md#what-leaves-the-phone) lists what it must cover.
-- **Data safety form:** declare the web searches and the statistics of Google's ML Kit.
+- **Data safety form:** declare the web searches, the statistics of Google's ML Kit, and the microphone. On phones without offline speech recognition, the recording can go to the phone's speech service after the owner agrees.
 - **AI-generated content:** Google expects a way to report offensive answers from inside the app. The app does not have one yet.
 - **Qualcomm licence:** the app contains Qualcomm's NPU libraries, which have their own licence. Read it before publishing.
 

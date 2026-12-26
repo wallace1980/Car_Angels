@@ -14,12 +14,16 @@ import com.carangels.app.ai.ChatRequest
 import com.carangels.app.ai.EngineState
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarDocument
+import com.carangels.app.data.ChatMessage
 import com.carangels.app.data.ChatRole
 import com.carangels.app.data.DocumentLimitException
 import com.carangels.app.data.Note
 import com.carangels.app.data.SiteFile
 import com.carangels.app.data.WebPage
 import com.carangels.app.data.WebSite
+import com.carangels.app.voice.ListenProblem
+import com.carangels.app.voice.SentenceReader
+import com.carangels.app.voice.Speaker
 import com.carangels.app.web.WebFetcher
 import java.io.File
 import java.io.IOException
@@ -47,8 +51,15 @@ class CarViewModel(
     private val llm = container.llm
     private val web = container.web
     private val service = container.service
-    private val language = container.language
+    val language = container.language
     private val noteWriter = container.notes
+    private val voice = container.voice
+    private val speaker = container.speaker
+    private val listener = container.listener
+    private val updates = container.updates
+
+    /** A new version of the model in use, or null. */
+    val modelReminder = updates.reminder
 
     private val sharing = SharingStarted.WhileSubscribed(5_000)
     val car = garage.observeCar(carId).stateIn(viewModelScope, sharing, null)
@@ -129,6 +140,16 @@ class CarViewModel(
         private set
     private var writingNote: Job? = null
     private var answering: Job? = null
+
+    /** What the microphone heard so far, or null when it is off. */
+    val hearing = listener.hearing
+    val readAloud = voice.readAloud
+
+    /** The message being read aloud, or null. */
+    val reading = speaker.reading
+    val speakerProblem = speaker.problem
+    var listenProblem by mutableStateOf<ListenProblem?>(null)
+        private set
 
     init {
         // Bring back the model used last time.
@@ -262,6 +283,8 @@ class CarViewModel(
         if (draft != null || noteState == NoteState.Writing) return
         draft = ""
         clearMessages()
+        speaker.stop()
+        listener.cancel()
         answering = viewModelScope.launch {
             try {
                 val current = conversation.value
@@ -282,13 +305,29 @@ class CarViewModel(
                 val pages = if (useWeb) garage.findPages(carId, question, forText = 2, extraPictures = 1) else garage.findPages(carId, question)
                 garage.addMessage(id, ChatRole.OWNER, question)
                 val found = if (useWeb) searchWeb(car, question) else null
-                llm.reply(ChatRequest(instructions, history, CarPrompt.question(question, pages, found))).collect { draft = it }
+                val sentences = SentenceReader()
+                var aloud = false
+                llm.reply(ChatRequest(instructions, history, CarPrompt.question(question, pages, found))).collect {
+                    draft = it
+                    if (!aloud && voice.readAloud.value && it.isNotBlank()) {
+                        aloud = true
+                        speaker.start(Speaker.NEW)
+                    }
+                    if (aloud) sentences.next(it, finished = false).forEach(speaker::add)
+                }
                 draft?.takeIf { it.isNotBlank() }?.let {
-                    garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, found.orEmpty())
+                    val message = garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, found.orEmpty())
+                    if (aloud) {
+                        sentences.next(it, finished = true).forEach(speaker::add)
+                        speaker.rename(message)
+                        speaker.finish()
+                    }
                 }
             } catch (e: CancellationException) {
+                speaker.stop()
                 throw e
             } catch (e: Exception) {
+                speaker.stop()
                 chatError = e
             } finally {
                 draft = null
@@ -313,6 +352,52 @@ class CarViewModel(
 
     fun stop() {
         answering?.cancel()
+        speaker.stop()
+    }
+
+    /** Listens to a question. [onText] gets it when the owner stops speaking. */
+    fun listen(onText: (String) -> Unit) {
+        listenProblem = null
+        speaker.stop() // Or the microphone hears the answer.
+        val names = car.value?.let { listOf(it.name, it.make, it.model) }.orEmpty().filter { it.isNotBlank() }
+        listener.start(voice.onlineAllowed, names, onText = { voice.usedMicrophone(); onText(it) }, onProblem = { listenProblem = it })
+    }
+
+    fun allowOnline(onText: (String) -> Unit) {
+        voice.onlineAllowed = true
+        listen(onText)
+    }
+
+    fun askForOnline() {
+        listenProblem = ListenProblem.NeedsOnline
+    }
+
+    fun finishListening() = listener.finish()
+
+    fun cancelListening() = listener.cancel()
+
+    fun forgetListenProblem() {
+        listenProblem = null
+    }
+
+    fun setReadAloud(on: Boolean) {
+        voice.setReadAloud(on)
+        if (!on) speaker.stop()
+    }
+
+    fun read(message: ChatMessage) = speaker.read(message.id, message.text)
+
+    fun stopReading() = speaker.stop()
+
+    fun forgetSpeakerProblem() = speaker.forgetProblem()
+
+    fun remindLater() {
+        modelReminder.value?.let(updates::later)
+    }
+
+    override fun onCleared() {
+        listener.cancel()
+        speaker.stop()
     }
 
     private companion object {

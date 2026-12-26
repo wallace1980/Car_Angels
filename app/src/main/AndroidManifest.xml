@@ -3,6 +3,21 @@
 
     <!-- For models, car photos, web research and website scans. Documents and conversations stay on the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- For the reminder of new model versions, also after the phone was restarted. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- For questions by voice. Asked for at the first use. The app never stores the sound. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:name=".CarAngelsApp"
@@ -28,6 +43,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Looks for a new version of the model in use, about once a day. -->
+        <service
+            android:name=".ai.ModelCheckService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Lets the user open their own documents in a PDF, photo or video viewer. -->
         <provider

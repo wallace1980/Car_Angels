@@ -17,13 +17,14 @@ import java.util.Locale
  *
  * @param ownName shown in the list, so that everyone finds their own language
  * @param englishName used to tell the assistant which language to write
+ * @param country whose pronunciation to use when the phone is set to another language
  */
-enum class AppLanguage(val tag: String, val ownName: String, val englishName: String) {
-    ENGLISH("en", "English", "English"),
-    FRENCH("fr", "Français", "French"),
-    SPANISH("es", "Español", "Spanish"),
-    ITALIAN("it", "Italiano", "Italian"),
-    GERMAN("de", "Deutsch", "German"),
+enum class AppLanguage(val tag: String, val ownName: String, val englishName: String, val country: String) {
+    ENGLISH("en", "English", "English", "US"),
+    FRENCH("fr", "Français", "French", "FR"),
+    SPANISH("es", "Español", "Spanish", "ES"),
+    ITALIAN("it", "Italiano", "Italian", "IT"),
+    GERMAN("de", "Deutsch", "German", "DE"),
     ;
 
     companion object {
@@ -56,6 +57,11 @@ class LanguageSetting(private val app: Context) {
     /** What the app shows now: the choice, else the first language of the phone that the app knows, else English. */
     val current: AppLanguage
         get() = chosen ?: phoneLocales.all().firstNotNullOfOrNull(AppLanguage::of) ?: AppLanguage.ENGLISH
+
+    /** The language to listen to and to speak, with the phone's own variant of it, such as Canadian French. */
+    val speechLocale: Locale
+        get() = phoneLocales.all().find { it.language == current.tag && it.country.isNotEmpty() }?.let { Locale.Builder().setLanguage(it.language).setRegion(it.country).build() }
+            ?: Locale.Builder().setLanguage(current.tag).setRegion(current.country).build()
 
     /** The phone's country, a good first guess for where a car is registered. */
     val phoneCountry: String? get() = phoneLocales.all().map { it.country }.firstOrNull { it in Locale.getISOCountries() }

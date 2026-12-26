@@ -2,7 +2,7 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
-- **Install it:** `deliverables/CarAngels-0.5.0-arm64.apk`, for phones with Android 12 or newer
+- **Install it:** `deliverables/CarAngels-0.6.0-arm64.apk`, for phones with Android 12 or newer
 - **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
 - **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
 - **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -15,6 +15,7 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads PDF text, and uses text recognition on scanned pages and pictures.
 - **Assistant:** answers from the pages of the car's own documents, cites them, and shows the pages with their drawings under the answer. Tap a page to zoom.
+- **Voice:** ask a question with the microphone, and let the phone read the answers aloud.
 - **Conversations:** each question can start a new conversation or continue a stored one.
 - **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. Buttons repeat the search on Qwant or Google in the browser.
 - **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
@@ -24,6 +25,7 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Kilometres or miles:** set by the car's home country, and can be changed.
 - **ID card:** a trading card with the car's specifications for ordering parts, shared as a picture and text. Chassis, engine and gearbox numbers are hidden unless the owner shows them.
 - **Models:** a list of free models for phones, with their size. Download, load, import or delete them in **Settings > Models**.
+- **Model updates:** one button updates all models. A reminder appears when the model in use has a newer version.
 - **Store:** larger limits, paid once through Google Play. Limits count all cars together. Scans are used up, and "+" adds to those left.
 
 | | Free | Option 1 | Option 2 |
@@ -52,6 +54,36 @@ res/values-nl/strings.xml        # 2. Copy res/values/strings.xml here and trans
 app/build.gradle.kts             # 3. Add "nl" to localeFilters, or the build leaves the texts out
 PageSearch.kt                    # 4. Add the workshop words, so a Dutch question finds an English page
 ```
+
+### Voice
+
+In a car's **Assistant** tab:
+
+```text
+Microphone, in the question field   # Speak. The words appear as you talk, and the question is sent when you stop
+Speaker, above the conversation     # On: every new answer is read aloud while it is being written
+Speaker, under an answer            # Reads that answer only
+Stop reading                        # Appears while the phone reads
+```
+
+The app uses the voices and the speech recognition of the phone, in the language of the app. It reads only with voices that work offline. If the phone has none for that language, the app says so and offers a button to the phone's voice settings.
+
+When the phone cannot recognise speech by itself, the app asks before it uses the phone's ordinary speech service, which may send the recording to its provider, such as Google.
+
+### Model updates
+
+Once a day, the app asks Hugging Face for the newest version of each model. When the model in use has a newer one, a card appears in the garage and in the assistant. A phone notification appears too, if the owner allows it. **Settings > Models > Remind me of new versions** turns the reminder and the daily check off.
+
+**Update all models** first shows how much it will download. Then:
+
+```text
+1. Download                      # The old version keeps working in the meantime
+2. Check                         # The SHA-256 must match the one Hugging Face publishes
+3. Replace                       # The old file is kept until the new version has started once
+4. Start                         # If the new version fails, the app goes back to the old one and says so
+```
+
+During an update, the phone needs free space for the old and the new file together.
 
 ### Web search
 
@@ -112,6 +144,8 @@ A note never has more than two pages. If it is too long, the letters get smaller
 - **Answers and notes can be wrong.** Always check torque values and safety steps on the page shown.
 - **Scans added before version 0.5.0 keep their old text.** Add them again, so that torque tables are read row by row.
 - **A note can mix languages** when the app's language was changed after the conversation. Small models leave some words untranslated.
+- **New model versions are not tested by us.** The app checks that the file is genuine and that it starts, not that its answers are as good.
+- **The microphone has only been tested with a simulated voice**, not with a person speaking or in a noisy garage. Reading aloud was tested on the virtual phone.
 - **The translations have not been reviewed by native speakers.**
 - **Android 12 is not tested.** It uses separate code for the language choice, because Android only handles this itself from version 13.
 
@@ -120,7 +154,8 @@ A note never has more than two pages. If it is too long, the letters get smaller
 Documents, photos, conversations and notes stay on the phone. The app goes online for these things only:
 
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
-- Downloading models from Hugging Face.
+- Downloading models from Hugging Face, and asking it once a day for new versions. It receives the names of the models in the app's list, and nothing about the cars.
+- Speaking a question, only on phones that cannot recognise speech by themselves, and only after the owner agrees. The phone's speech service may then send the recording to its provider.
 - Web search, when the owner turns it on in a conversation. DuckDuckGo receives the make, model, year and the question. The app then opens the pages found.
 - Opening the same search on Qwant or Google, when the owner taps the button. The browser then sends it.
 - Prices and purchases, which the Google Play app on the phone handles.
@@ -163,8 +198,8 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ### Files to deliver
 
 ```text
-deliverables/CarAngels-0.5.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
-deliverables/CarAngels-0.5.0.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/CarAngels-0.6.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-0.6.0.aab         # Upload to Google Play. It cannot be installed directly
 deliverables/SHA256SUMS.txt              # Checksums of both
 ```
 
@@ -190,7 +225,7 @@ The Fold 3 has a Snapdragon 888. The NPU libraries in the app need Snapdragon 8 
 
 ## Models
 
-All come from the [LiteRT Community](https://huggingface.co/litert-community), use the Apache 2.0 licence and need no account. Each download is checked against a known SHA-256.
+All come from the [LiteRT Community](https://huggingface.co/litert-community), use the Apache 2.0 licence and need no account. Each download is checked against its SHA-256.
 
 | Model | Storage | Memory, up to about |
 | --- | --- | --- |

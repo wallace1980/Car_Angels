@@ -6,6 +6,8 @@ import com.carangels.app.R
 /**
  * A free model that can be downloaded in the app.
  *
+ * [revision], [bytes] and [sha256] describe the version this app was made with. [ModelUpdates] looks for newer ones.
+ *
  * @param repository on huggingface.co/litert-community. All are open to download without an account.
  * @param revision the exact published version, so the size and checksum stay true
  * @param memory the highest use its publisher measured on a phone, on the CPU or GPU, in bytes
@@ -26,7 +28,13 @@ data class CatalogModel(
     val phoneMemory: Int,
     val quality: Int,
 ) {
-    val url get() = "https://huggingface.co/litert-community/$repository/resolve/$revision/$fileName"
+    val tested get() = ModelVersion(sha256, bytes, revision, published = null)
+
+    fun url(version: ModelVersion) = "https://huggingface.co/$PUBLISHER/$repository/resolve/${version.revision}/$fileName"
+
+    companion object {
+        const val PUBLISHER = "litert-community"
+    }
 }
 
 enum class ModelOrder(@StringRes val label: Int, val comparator: Comparator<CatalogModel>) {

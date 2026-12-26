@@ -154,7 +154,7 @@
     <string name="store_use">Verwenden</string>
     <string name="engine_run_on_body">Auto versucht zuerst den schnellsten Teil des Telefons. Eine Änderung gilt ab dem nächsten Laden eines Modells.</string>
     <string name="privacy_title">Datenschutz</string>
-    <string name="privacy_body">Ihre Dokumente, Fotos, Gespräche und Notizen bleiben auf diesem Telefon. Die App geht nur dafür online: um Modelle von Hugging Face zu laden; um mit Marke, Modell und Baujahr auf Wikimedia Commons nach Fotos zu suchen; um eine Website zu durchsuchen und Dateien daraus zu importieren, wenn Sie es verlangen; und für die Websuche, wenn Sie sie einschalten. Diese sendet Marke, Modell, Baujahr und Ihre Frage an die Suchmaschine DuckDuckGo und öffnet die gefundenen Seiten. Eine Google-Suche öffnet sich nur in Ihrem Browser, wenn Sie darauf tippen. Text in Scans liest Google ML Kit auf dem Telefon. Es kann technische Nutzungsdaten an Google senden, aber nicht Ihre Dokumente.</string>
+    <string name="privacy_body">Ihre Dokumente, Fotos, Gespräche und Notizen bleiben auf diesem Telefon. Die App geht nur dafür online: um Modelle von Hugging Face zu laden und dort nach neuen Versionen zu sehen; um mit Marke, Modell und Baujahr auf Wikimedia Commons nach Fotos zu suchen; um eine Website zu durchsuchen und Dateien daraus zu importieren, wenn Sie es verlangen; und für die Websuche, wenn Sie sie einschalten. Diese sendet Marke, Modell, Baujahr und Ihre Frage an die Suchmaschine DuckDuckGo und öffnet die gefundenen Seiten. Eine Suche bei Google oder Qwant öffnet sich nur in Ihrem Browser, wenn Sie darauf tippen. Ihre Stimme wird auf dem Telefon erkannt, wenn es das kann. Sonst fragt die App Sie, bevor der Sprachdienst des Telefons Ihre Stimme über das Internet senden darf. Antworten werden ohne Internet vorgelesen. Text in Scans liest Google ML Kit auf dem Telefon. Es kann technische Nutzungsdaten an Google senden, aber nicht Ihre Dokumente.</string>
     <string name="photo_own">Eigenes Foto</string>
     <string name="photo_find">Fotos suchen</string>
     <string name="photo_choose">Foto %d verwenden</string>
@@ -551,5 +551,59 @@
     <plurals name="garage_full_body">
         <item quantity="one">Ihr Tarif bietet Platz für %d Auto. Ein größerer Tarif bietet mehr Platz.</item>
         <item quantity="other">Ihr Tarif bietet Platz für %d Autos. Ein größerer Tarif bietet mehr Platz.</item>
+    </plurals>
+
+    <!-- Model updates and voice -->
+    <string name="updates_all">Alle Modelle aktualisieren</string>
+    <string name="updates_checking">Suche nach neuen Versionen</string>
+    <string name="updates_none">Ihre Modelle sind aktuell.</string>
+    <string name="updates_never">Noch nicht nach neuen Versionen gesucht.</string>
+    <string name="updates_checked">Letzte Prüfung: %s</string>
+    <string name="updates_failed">Suche nach neuen Versionen nicht möglich: %s</string>
+    <string name="updates_confirm_body">Der Download belegt %1$s. Frei sind %2$s. Die jetzige Version läuft weiter, bis die neue vollständig ist.</string>
+    <string name="updates_confirm">Aktualisieren</string>
+    <string name="updates_one">%s aktualisieren</string>
+    <string name="updates_available">Neue Version vom %1$s verfügbar, %2$s</string>
+    <string name="updates_available_undated">Neue Version verfügbar, %s</string>
+    <string name="updates_tested">Die neueste Version startete auf diesem Telefon nicht. Eine ältere, mit dieser App getestete Version ist verfügbar, %s.</string>
+    <string name="updates_rejected">Die neueste Version startete auf diesem Telefon nicht. Die App hat deshalb die vorherige behalten.</string>
+    <string name="updates_retry">Neueste erneut versuchen</string>
+    <string name="updates_remind">An neue Versionen erinnern</string>
+    <string name="updates_remind_body">Die App sieht einmal am Tag bei Hugging Face nach und meldet, wenn Ihr verwendetes Modell eine neue Version hat.</string>
+    <string name="updates_blocked">Benachrichtigungen sind für Car Angels aus. Die Erinnerung erscheint nur in der App.</string>
+    <string name="updates_allow">Benachrichtigungen erlauben</string>
+    <string name="updates_channel">Neue Modellversionen</string>
+    <string name="updates_reminder">Neue Version von %s</string>
+    <string name="updates_reminder_body">Der Download belegt %s. Tippen Sie, um Ihre Modelle zu sehen.</string>
+    <string name="updates_size">Sie verwenden eine ältere Version dieses Modells. Der Download belegt %s.</string>
+    <string name="updates_later">Später</string>
+    <string name="voice_ask">Per Sprache fragen</string>
+    <string name="voice_done">Gesagtes senden</string>
+    <string name="voice_listening">Ich höre zu. Stellen Sie Ihre Frage</string>
+    <string name="voice_nothing">Nichts verstanden. Tippen Sie auf das Mikrofon und sprechen Sie nah am Telefon.</string>
+    <string name="voice_none">Dieses Telefon hat keine Spracherkennung. Die Google-App Speech Recognition &amp; Synthesis ergänzt sie.</string>
+    <string name="voice_coming">Dieses Telefon muss zuerst seine Offline-Erkennung für %s laden. Versuchen Sie es in einigen Minuten erneut.</string>
+    <string name="voice_use_online">Online nutzen</string>
+    <string name="voice_online_title">Ihre Stimme online erkennen?</string>
+    <string name="voice_online_body">Dieses Telefon erkennt diese Sprache noch nicht selbst: %s. Sein Sprachdienst kann es, sendet Ihre Stimme aber möglicherweise über das Internet, zum Beispiel an Google. Der Assistent antwortet weiterhin auf diesem Telefon.</string>
+    <string name="voice_online_allow">Erlauben</string>
+    <string name="voice_permission">Car Angels darf das Mikrofon nicht nutzen. Erlauben Sie es in den Telefoneinstellungen.</string>
+    <string name="voice_permission_open">Einstellungen</string>
+    <string name="voice_connection">Der Sprachdienst hat keine Internetverbindung.</string>
+    <string name="voice_failed">Die Spracherkennung stoppte mit Fehler %d. Versuchen Sie es erneut.</string>
+    <string name="speak_toggle">Antworten vorlesen</string>
+    <string name="speak_answer">Diese Antwort vorlesen</string>
+    <string name="speak_reading">Antwort wird vorgelesen</string>
+    <string name="speak_stop">Vorlesen stoppen</string>
+    <string name="speak_no_voice">Dieses Telefon hat keine Offline-Stimme für diese Sprache: %s.</string>
+    <string name="speak_install">Stimme laden</string>
+    <string name="speak_no_engine">Dieses Telefon konnte seine Sprachausgabe nicht starten. Prüfen Sie sie in den Telefoneinstellungen.</string>
+    <string name="speech_nm">Newtonmeter</string>
+    <string name="speech_ftlb">Foot-pound</string>
+    <string name="speech_kgm">Kilopondmeter</string>
+    <string name="speech_to">bis</string>
+    <plurals name="updates_confirm_title">
+        <item quantity="one">%d Modell aktualisieren?</item>
+        <item quantity="other">%d Modelle aktualisieren?</item>
     </plurals>
 </resources>

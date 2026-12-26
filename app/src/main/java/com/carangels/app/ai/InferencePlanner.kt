@@ -14,6 +14,9 @@ object InferencePlanner {
     // NPU models are compiled for one chip, and the publisher puts that chip in the file name.
     private val CHIP_IN_NAME = Regex("""(?:sm|qcs|mt)\d{4}""", RegexOption.IGNORE_CASE)
 
+    /** The largest model file this phone can run, in bytes. */
+    fun largestModel(device: DeviceProfile): Long = minOf((device.totalMemory * 0.6).toLong(), MAX_MODEL_MEMORY)
+
     fun targetChip(modelName: String): String? = CHIP_IN_NAME.find(modelName)?.value?.uppercase()
 
     /**
@@ -28,7 +31,7 @@ object InferencePlanner {
         skipped: Set<Accelerator>,
     ): List<Accelerator> {
         // Weights stay in memory while the model runs, next to Android and its working buffers.
-        if (modelBytes > minOf((device.totalMemory * 0.6).toLong(), MAX_MODEL_MEMORY)) {
+        if (modelBytes > largestModel(device)) {
             throw ModelNotUsableException("Too large for the memory", R.string.problem_model_memory)
         }
 

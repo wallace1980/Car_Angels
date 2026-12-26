@@ -36,6 +36,13 @@ class WebFetcher {
         Fetched(connection.url.toString(), connection.contentType.orEmpty().lowercase(), out.toByteArray())
     }
 
+    /** Sends a question in JSON to a service made for programs. */
+    fun post(url: String, json: String): Fetched = open(url, method = "POST", json) { connection, input ->
+        val out = ByteArrayOutputStream()
+        if (!copy(input, out, 1_000_000)) throw tooLarge()
+        Fetched(connection.url.toString(), connection.contentType.orEmpty().lowercase(), out.toByteArray())
+    }
+
     /** @throws IOException when the address holds something else, or more than [maxBytes] */
     fun download(url: String, kind: DocumentKind, target: File, maxBytes: Long) = open(url) { connection, input ->
         if (connection.contentLengthLong > maxBytes) throw tooLarge()
@@ -76,7 +83,7 @@ class WebFetcher {
 
     private fun wrongKind(url: String) = UserException("Another kind of file than expected: $url", R.string.problem_wrong_file)
 
-    private fun <T> open(address: String, method: String = "GET", read: (HttpURLConnection, InputStream) -> T): T {
+    private fun <T> open(address: String, method: String = "GET", json: String? = null, read: (HttpURLConnection, InputStream) -> T): T {
         var url = URL(address)
         // Followed by hand, because Java never follows a redirect between http and https.
         repeat(MAX_REDIRECTS) {
@@ -89,6 +96,11 @@ class WebFetcher {
                 connection.readTimeout = 20_000
                 connection.setRequestProperty("User-Agent", USER_AGENT)
                 connection.setRequestProperty("Accept-Language", "${Locale.getDefault().language},en;q=0.7")
+                json?.let {
+                    connection.doOutput = true
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    connection.outputStream.use { out -> out.write(it.toByteArray()) }
+                }
                 val code = connection.responseCode
                 if (code in 300..399) {
                     url = URL(url, connection.getHeaderField("Location") ?: throw missing(url))

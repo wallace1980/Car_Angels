@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.edit
+import com.carangels.app.BuildConfig
 import com.carangels.app.R
 import com.carangels.app.UserException
 import kotlinx.coroutines.CoroutineScope
@@ -14,13 +15,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.MessageDigest
 
 sealed interface DownloadState {
     /** @param waiting true when Android paused it, usually until Wi-Fi is back */
@@ -36,51 +39,67 @@ sealed interface DownloadState {
  * connection. It can only write to the app's external folder, which is why models live there. No other app can read it.
  */
 class ModelStore(private val context: Context, private val scope: CoroutineScope) {
-    private val folder = checkNotNull(context.getExternalFilesDir("models"))
+    val files = ModelFiles(checkNotNull(context.getExternalFilesDir("models")), context.cacheDir, BuildConfig.VERSION_CODE)
     private val manager = context.getSystemService(DownloadManager::class.java)
     private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
+
+    /** The version each running download fetches, by file name. */
+    private val targets = context.getSharedPreferences("download_versions", Context.MODE_PRIVATE)
     private var watcher: Job? = null
 
-    private val _models = MutableStateFlow(list())
+    private val _models = MutableStateFlow(files.list())
     val models: StateFlow<List<File>> = _models.asStateFlow()
 
     /** By file name. Finished downloads leave this map and appear in [models]. */
     private val _downloads = MutableStateFlow(emptyMap<String, DownloadState>())
     val downloads: StateFlow<Map<String, DownloadState>> = _downloads.asStateFlow()
 
+    /** An installed model that was just replaced by another version. */
+    private val _replaced = MutableSharedFlow<File>(extraBufferCapacity = 8)
+    val replaced: SharedFlow<File> = _replaced.asSharedFlow()
+
     init {
+        files.cleanCache()
         watch() // Picks up downloads that continued while the app was closed.
     }
 
     fun refresh() {
-        _models.value = list()
+        _models.value = files.list()
     }
 
-    fun download(model: CatalogModel, wifiOnly: Boolean) {
+    /** Fetches [version]. An installed version stays usable until the new one is complete. */
+    fun download(model: CatalogModel, version: ModelVersion, wifiOnly: Boolean) {
         if (model.fileName in prefs.all) return
-        val target = partial(model.fileName)
+        val target = files.partial(model.fileName)
         target.delete()
-        if (folder.usableSpace < model.bytes + SPARE_STORAGE) {
+        // Android reserves the space of a download only when it starts, so the ones still waiting count in full.
+        val promised = prefs.all.keys.sumOf { (target(it)?.bytes ?: 0) - files.partial(it).length() }.coerceAtLeast(0)
+        if (files.usableSpace - promised < version.bytes + SPARE_STORAGE) {
             _downloads.update { it + (model.fileName to DownloadState.Failed(noStorage())) }
             return
         }
         val id = manager.enqueue(
-            DownloadManager.Request(Uri.parse(model.url))
+            DownloadManager.Request(Uri.parse(model.url(version)))
                 .setTitle(model.name)
                 .setDescription(context.getString(R.string.app_name))
                 .setAllowedOverMetered(!wifiOnly)
                 .setDestinationUri(Uri.fromFile(target)),
         )
+        targets.edit(commit = true) { putString(model.fileName, version.toString()) }
         prefs.edit { putLong(model.fileName, id) }
         _downloads.update { it + (model.fileName to DownloadState.Running(0, waiting = false)) }
         watch()
     }
 
+    /** The version a download fetches. One that began before the app kept this is the version the app was made with. */
+    private fun target(fileName: String): ModelVersion? =
+        ModelVersion.parse(targets.getString(fileName, null)) ?: ModelCatalog.byFile(fileName)?.tested
+
     fun cancelDownload(model: CatalogModel) {
         val id = prefs.getLong(model.fileName, -1)
         prefs.edit(commit = true) { remove(model.fileName) }
         if (id >= 0) manager.remove(id)
-        partial(model.fileName).delete()
+        files.partial(model.fileName).delete()
         _downloads.update { it - model.fileName }
     }
 
@@ -108,7 +127,7 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
                 DownloadManager.STATUS_FAILED ->
                     value(DownloadManager.COLUMN_REASON).let { fail(fileName, UserException("Error $it", R.string.models_failed_code, it)) }
                 else -> {
-                    val size = ModelCatalog.byFile(fileName)?.bytes ?: return
+                    val size = target(fileName)?.bytes ?: return
                     val percent = (value(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR).coerceAtLeast(0) * 100 / size).toInt()
                     val waiting = value(DownloadManager.COLUMN_STATUS).toInt() == DownloadManager.STATUS_PAUSED
                     if (fileName in prefs.all) _downloads.update { all -> all + (fileName to DownloadState.Running(percent, waiting)) }
@@ -119,16 +138,16 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
 
     private fun finish(fileName: String) {
         _downloads.update { it + (fileName to DownloadState.Checking) }
-        val file = partial(fileName)
-        if (sha256(file) != ModelCatalog.byFile(fileName)?.sha256) {
-            return fail(fileName, UserException("Damaged", R.string.models_damaged))
-        }
-        if (!file.renameTo(File(folder, fileName))) return fail(fileName, UserException("Not saved", R.string.models_not_saved))
+        val sha256 = ModelFiles.checksum(files.partial(fileName))
+        if (sha256 != target(fileName)?.sha256) return fail(fileName, UserException("Damaged", R.string.models_damaged))
+        val isUpdate = files.file(fileName).exists()
+        if (!files.install(fileName, sha256)) return fail(fileName, UserException("Not saved", R.string.models_not_saved))
         val id = prefs.getLong(fileName, -1)
         prefs.edit(commit = true) { remove(fileName) }
         manager.remove(id) // Forgets the record. The file has a new name by now, so it stays.
         _downloads.update { it - fileName }
         refresh()
+        if (isUpdate) _replaced.tryEmit(files.file(fileName))
     }
 
     private fun fail(fileName: String, reason: UserException) {
@@ -136,7 +155,7 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
         val id = prefs.getLong(fileName, -1)
         prefs.edit(commit = true) { remove(fileName) }
         manager.remove(id)
-        partial(fileName).delete()
+        files.partial(fileName).delete()
         _downloads.update { it + (fileName to DownloadState.Failed(reason)) }
     }
 
@@ -148,11 +167,11 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
             it.getString(it.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) to
                 it.getLong(it.getColumnIndexOrThrow(OpenableColumns.SIZE))
         } ?: throw UserException("Unreadable", R.string.problem_unreadable)
-        if (!name.endsWith(EXTENSION)) throw UserException("Not a model", R.string.problem_not_model, name, EXTENSION)
-        if (size + SPARE_STORAGE > folder.usableSpace) throw noStorage()
+        if (!name.endsWith(ModelFiles.EXTENSION)) throw UserException("Not a model", R.string.problem_not_model, name, ModelFiles.EXTENSION)
+        if (size + SPARE_STORAGE > files.usableSpace) throw noStorage()
 
         // Copied under a temporary name so an interrupted import never looks like a usable model.
-        val partial = File(folder, "import.partial")
+        val partial = files.partial("import")
         try {
             val input = resolver.openInputStream(source) ?: throw UserException("Unreadable", R.string.problem_unreadable)
             input.use { from ->
@@ -169,7 +188,8 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             }
-            if (!partial.renameTo(File(folder, File(name).name))) throw UserException("Not saved", R.string.models_not_saved)
+            if (!partial.renameTo(files.file(File(name).name))) throw UserException("Not saved", R.string.models_not_saved)
+            files.forgetPrepared(File(name).name)
         } finally {
             partial.delete()
         }
@@ -177,33 +197,15 @@ class ModelStore(private val context: Context, private val scope: CoroutineScope
     }
 
     suspend fun delete(model: File) = withContext(Dispatchers.IO) {
-        model.delete()
+        ModelCatalog.byFile(model.name)?.let(::cancelDownload)
+        files.delete(model.name)
         refresh()
     }
 
     private fun noStorage() = UserException("Too little storage", R.string.models_no_storage)
 
-    private fun partial(fileName: String) = File(folder, "$fileName.partial")
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(1 shl 20)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
-
-    private fun list(): List<File> =
-        folder.listFiles { file -> file.name.endsWith(EXTENSION) }.orEmpty().sortedBy { it.name }
-
     private companion object {
         const val TAG = "ModelStore"
-        const val EXTENSION = ".litertlm"
 
         /** Left free so the phone keeps working normally. */
         const val SPARE_STORAGE = 500_000_000L

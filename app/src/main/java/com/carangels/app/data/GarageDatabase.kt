@@ -272,10 +272,11 @@ abstract class GarageDao {
     protected abstract suspend fun insertMessageLinks(links: List<MessageLink>)
 
     @Transaction
-    open suspend fun addMessage(message: ChatMessage, pages: List<FoundPage>, web: List<WebPage>) {
+    open suspend fun addMessage(message: ChatMessage, pages: List<FoundPage>, web: List<WebPage>): Long {
         val id = insertMessage(message)
         insertMessagePages(pages.mapIndexed { index, it -> MessagePage(id, index + 1, it.document.id, it.page.number) })
         insertMessageLinks(web.mapIndexed { index, it -> MessageLink(id, pages.size + index + 1, it.title, it.url) })
         touchConversation(message.conversationId, message.sentAt)
+        return id
     }
 }

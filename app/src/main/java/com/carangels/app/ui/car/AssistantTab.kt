@@ -17,7 +17,17 @@ import androidx.compose.ui.semantics.semantics
 import com.carangels.app.ui.IconBadge
 import com.carangels.app.ui.theme.Accent
 import com.carangels.app.web.BrowserSearch
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.carangels.app.ui.UpdateReminder
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -105,7 +115,7 @@ import com.carangels.app.ui.rememberPage
 fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit, onOpenStore: () -> Unit, onOpenNotes: () -> Unit) {
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     when (val state = engine) {
-        is EngineState.Ready -> Conversation(viewModel, carName, onOpenStore, onOpenNotes)
+        is EngineState.Ready -> Conversation(viewModel, carName, onOpenModels, onOpenStore, onOpenNotes)
 
         is EngineState.Loading -> Column(
             Modifier.fillMaxSize(),
@@ -127,7 +137,7 @@ fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> U
 }
 
 @Composable
-private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: () -> Unit, onOpenNotes: () -> Unit) {
+private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels: () -> Unit, onOpenStore: () -> Unit, onOpenNotes: () -> Unit) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val draft = viewModel.draft
     val pages by viewModel.shownPages.collectAsStateWithLifecycle()
@@ -147,6 +157,28 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
     // The list keeps its place when something is added, which would hide the new question, answer or pictures.
     LaunchedEffect(conversation?.id, messages.size, draft != null, pages.size, links.size) { list.scrollToItem(0) }
 
+    val hearing by viewModel.hearing.collectAsStateWithLifecycle()
+    val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    val reading by viewModel.reading.collectAsStateWithLifecycle()
+    val speakerProblem by viewModel.speakerProblem.collectAsStateWithLifecycle()
+    val reminder by viewModel.modelReminder.collectAsStateWithLifecycle()
+    var microphoneBlocked by rememberSaveable { mutableStateOf(false) }
+    val askHeard = { heard: String -> viewModel.ask("${question.trim()} $heard".trim()); question = "" }
+    val microphone = rememberLauncherForActivityResult(RequestPermission()) { allowed ->
+        microphoneBlocked = !allowed
+        if (allowed) viewModel.listen(askHeard)
+    }
+    // The microphone is never on behind another screen.
+    DisposableEffect(Unit) { onDispose(viewModel::cancelListening) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.cancelListening() }
+    // With dirty hands, nobody wants to wake the screen while waiting for a spoken answer.
+    val view = LocalView.current
+    val handsFree = hearing != null || reading != null || (readAloud && draft != null)
+    DisposableEffect(handsFree) {
+        view.keepScreenOn = handsFree
+        onDispose { view.keepScreenOn = false }
+    }
+
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).clickable { choosing = true }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -159,11 +191,15 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 )
                 Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.conversation_choose))
             }
+            IconToggleButton(readAloud, viewModel::setReadAloud) {
+                Icon(painterResource(if (readAloud) R.drawable.ic_volume_up else R.drawable.ic_volume_off), stringResource(R.string.speak_toggle))
+            }
             IconButton(viewModel::startNewConversation, enabled = conversation != null) {
                 Icon(Icons.Default.Add, stringResource(R.string.conversation_new))
             }
         }
         HorizontalDivider()
+        reminder?.let { UpdateReminder(it, onOpenModels, viewModel::remindLater, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
         // Newest first with a reversed layout keeps the latest text in view while it is being written.
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
@@ -201,6 +237,16 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
             items(messages.asReversed(), key = { it.id }) { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bubble(message.text, message.role == ChatRole.OWNER)
+                    if (message.role == ChatRole.ASSISTANT) {
+                        val current = reading == message.id
+                        IconButton({ if (current) viewModel.stopReading() else viewModel.read(message) }) {
+                            Icon(
+                                painterResource(if (current) R.drawable.ic_stop_circle else R.drawable.ic_volume_up),
+                                stringResource(if (current) R.string.speak_stop else R.string.speak_answer),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
                     linksByMessage[message.id]?.let { links ->
                         WebLinks(links)
@@ -231,6 +277,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
         }
         val writing = viewModel.noteState == CarViewModel.NoteState.Writing
         viewModel.noteState?.let { NoteStatus(it, onStop = viewModel::stopNote, onOpenNotes) }
+        VoiceStatus(viewModel, reading != null, speakerProblem, microphoneBlocked, onAllowOnline = { viewModel.allowOnline(askHeard) })
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = useWeb,
@@ -254,14 +301,29 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(
-                value = question,
+                value = hearing?.let { "${question.trim()} ${it.text}".trim() } ?: question,
                 onValueChange = { question = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(stringResource(R.string.assistant_input)) },
+                readOnly = hearing != null,
+                placeholder = { Text(stringResource(if (hearing != null) R.string.voice_listening else R.string.assistant_input)) },
+                trailingIcon = {
+                    MicrophoneButton(
+                        hearing,
+                        enabled = draft == null && !full && !writing,
+                        onStart = {
+                            microphoneBlocked = false
+                            if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) viewModel.listen(askHeard)
+                            else microphone.launch(Manifest.permission.RECORD_AUDIO)
+                        },
+                        onFinish = viewModel::finishListening,
+                    )
+                },
                 maxLines = 5,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
-            if (draft != null) {
+            if (hearing != null) {
+                FilledIconButton(viewModel::cancelListening) { Icon(Icons.Default.Close, stringResource(R.string.cancel)) }
+            } else if (draft != null) {
                 FilledIconButton(viewModel::stop) { Icon(Icons.Default.Close, stringResource(R.string.assistant_stop)) }
             } else {
                 FilledIconButton(
