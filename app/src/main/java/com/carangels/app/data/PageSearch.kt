@@ -37,6 +37,9 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
             .map { it.first }
     }
 
+    /** How many concepts of the question are in [text]. */
+    fun matches(text: String): Int = words(text).let { words -> concepts.count { stems -> words.any { word -> stems.any { it.hits(word) } } } }
+
     /** The part of [text] that mentions the question most. */
     fun excerpt(text: String, length: Int = 900): String {
         if (concepts.isEmpty()) return text.trim().take(length)
@@ -121,6 +124,7 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
         private val SYNONYMS = listOf(
             "oil huile aceite olio ol. oel motorol getriebeol olwechsel olstand olfilter",
             "brake frein freno freni brems",
+            "bleed purg sangrad sangrar spurg spurgar entluft",
             "fluid liquide liquido flussigkeit bremsflussigkeit",
             "engine motor moteur",
             "gearbox transmission boite caja transmision cambio trasmissione getriebe",

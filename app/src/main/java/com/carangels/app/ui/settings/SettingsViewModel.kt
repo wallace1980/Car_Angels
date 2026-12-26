@@ -12,6 +12,7 @@ import com.carangels.app.ai.CatalogModel
 import com.carangels.app.ai.EngineState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
@@ -40,7 +41,10 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
         private set
 
     val language = container.language
+    val theme = container.theme
     val store = container.store
+    val billing = container.billing
+    val carCount = container.garage.observeCars().map { it.size }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     val documentCount = container.garage.observeDocumentCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 

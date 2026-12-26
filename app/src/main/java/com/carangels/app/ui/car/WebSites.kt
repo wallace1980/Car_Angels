@@ -1,5 +1,7 @@
 package com.carangels.app.ui.car
 
+import com.carangels.app.ui.IconBadge
+import com.carangels.app.ui.theme.Accent
 import android.text.format.Formatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +75,8 @@ fun WebSiteRow(site: WebSite, viewModel: CarViewModel, onOpenStore: () -> Unit) 
         colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest),
     ) {
         Column(Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 12.dp), Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(R.drawable.ic_language, Accent.BUTTER)
                 Column(Modifier.weight(1f).clickable { context.openLink(site.url) }) {
                     Text(site.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(

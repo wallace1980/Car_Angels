@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -23,7 +24,8 @@ class CarIsolationTest {
     private val database = Room.inMemoryDatabaseBuilder(context, GarageDatabase::class.java).build()
     private var limit = 50
     private var conversationLimit = 5
-    private val garage = GarageRepository(database.dao(), GarageFiles(context), documentLimit = { limit }, conversationLimit = { conversationLimit })
+    private var carLimit = 2
+    private val garage = GarageRepository(database.dao(), GarageFiles(context), carLimit = { carLimit }, documentLimit = { limit }, conversationLimit = { conversationLimit })
 
     // The file provider only serves the garage folder, so the file to import has to sit there.
     private val source = File(context.filesDir, "garage/isolation-test.pdf").apply {
@@ -37,6 +39,22 @@ class CarIsolationTest {
         garage.deleteCar("test-b")
         source.delete()
         database.close()
+    }
+
+    @Test fun aFullGarageRefusesANewCarButKeepsAndEditsTheOthers() = runBlocking {
+        carLimit = 1
+        val car = Car(id = "test-a", name = "A", createdAt = 0)
+        garage.saveCar(car, emptyList(), newPhoto = null)
+        try {
+            garage.saveCar(Car(id = "test-b", name = "B", createdAt = 0), emptyList(), newPhoto = null)
+            fail("The garage was full")
+        } catch (_: CarLimitException) {
+        }
+        assertEquals(null, garage.car("test-b"))
+        // After a refund there can be more cars than the plan allows. They all stay usable.
+        carLimit = 0
+        garage.saveCar(car.copy(name = "New name"), emptyList(), newPhoto = null)
+        assertEquals("New name", garage.car("test-a")?.name)
     }
 
     @Test fun deletingOneCarLeavesTheOtherUntouched() = runBlocking {

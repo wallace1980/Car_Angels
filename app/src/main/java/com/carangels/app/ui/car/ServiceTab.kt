@@ -1,5 +1,15 @@
 package com.carangels.app.ui.car
 
+import androidx.annotation.DrawableRes
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.text.style.TextOverflow
+import com.carangels.app.ui.IconBadge
+import com.carangels.app.ui.car.service.Dial
+import com.carangels.app.ui.car.service.color
+import com.carangels.app.ui.theme.Accent
+import java.text.NumberFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
@@ -32,9 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -92,9 +100,12 @@ fun ServiceTab(viewModel: ServiceViewModel, onEditCar: () -> Unit, onOpenModels:
     val state = viewModel.state.collectAsStateWithLifecycle().value ?: return
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        SecondaryTabRow(tab) {
-            listOf(R.string.service_tab_overview, R.string.service_tab_services, R.string.service_tab_inspection).forEachIndexed { index, title ->
-                Tab(tab == index, { tab = index }, text = { Text(stringResource(title)) })
+        val pages = listOf(R.string.service_tab_overview, R.string.service_tab_services, R.string.service_tab_inspection)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            pages.forEachIndexed { index, title ->
+                SegmentedButton(tab == index, { tab = index }, SegmentedButtonDefaults.itemShape(index, pages.size), icon = {}) {
+                    Text(stringResource(title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         Column(
@@ -121,10 +132,11 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     var deleting by remember { mutableStateOf<OdometerReading?>(null) }
     val inspection = stringResource(R.string.inspection_generic)
 
+    NextServiceDial(state.plan.filter { it.state != DueState.NEVER_LOGGED }, unit, onServices)
     Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
-        Tile(R.string.edit_mileage, state.car.odometerKm?.let { unit.format(it) } ?: "–", stringResource(R.string.odometer_update)) { updating = true }
+        Tile(R.drawable.ic_speed, Accent.SKY, R.string.edit_mileage, state.car.odometerKm?.let { unit.format(it) } ?: "–", stringResource(R.string.odometer_update)) { updating = true }
         val overdue = state.plan.count { it.state == DueState.OVERDUE }
-        Tile(R.string.overview_overdue, overdue.toString(), stringResource(R.string.overview_see_services), onServices)
+        Tile(R.drawable.ic_event, if (overdue > 0) Accent.ROSE else Accent.SAGE, R.string.overview_overdue, overdue.toString(), stringResource(R.string.overview_see_services), onServices)
     }
     InspectionTile(state, onInspection)
 
@@ -197,6 +209,28 @@ private fun Overview(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     if (updating) OdometerForm(unit, state.car.odometerKm, viewModel::addReading, onDismiss = { updating = false })
 }
 
+/** The service that comes first, as an instrument in the car would show it. */
+@Composable
+private fun NextServiceDial(known: List<Due>, unit: DistanceUnit, onClick: () -> Unit) {
+    val next = known.maxByOrNull { it.used } ?: return
+    val accent = when (next.state) {
+        DueState.OVERDUE -> Accent.ROSE
+        DueState.SOON -> Accent.BUTTER
+        else -> Accent.SAGE
+    }.colors
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(accent.container, accent.ink)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Dial(next.used, next.state.color, NumberFormat.getPercentInstance().format(next.used.toDouble()))
+            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.overview_first), style = MaterialTheme.typography.bodyMedium)
+                Text(next.service.item.title, style = MaterialTheme.typography.titleLarge)
+                StateLabel(next.state)
+                Text(dueText(next, unit), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
 /** @param inspection what an official inspection is called in general */
 private fun events(state: ServiceViewModel.State, day: LocalDate, inspection: String): List<String> =
     state.plan.filter { due -> due.service.records.any { it.doneOn == day } }.map { it.service.item.title } +
@@ -210,6 +244,7 @@ private fun InspectionTile(state: ServiceViewModel.State, onClick: () -> Unit) {
     val alarm = last?.inspection?.result == InspectionResult.FAILED || (next != null && next.isBefore(today))
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            IconBadge(R.drawable.ic_checklist, Accent.LAVENDER)
             Column(Modifier.weight(1f)) {
                 Text(state.rule?.name ?: stringResource(R.string.inspection_generic), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(inspectionStatus(state, today), style = MaterialTheme.typography.titleMedium)
@@ -235,9 +270,10 @@ private fun inspectionStatus(state: ServiceViewModel.State, today: LocalDate): S
 }
 
 @Composable
-private fun RowScope.Tile(@StringRes label: Int, value: String, action: String, onClick: () -> Unit) {
+private fun RowScope.Tile(@DrawableRes icon: Int, accent: Accent, @StringRes label: Int, value: String, action: String, onClick: () -> Unit) {
     Card(Modifier.weight(1f).fillMaxHeight(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp)) {
+            IconBadge(icon, accent, Modifier.padding(bottom = 10.dp))
             Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.headlineSmall)
         }

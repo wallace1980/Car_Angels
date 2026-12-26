@@ -1,6 +1,10 @@
 package com.carangels.app.notes
 
+import android.content.Context
 import android.content.res.Resources
+import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
+import androidx.core.graphics.drawable.toBitmap
 import com.carangels.app.LanguageSetting
 import com.carangels.app.R
 import com.carangels.app.UserException
@@ -15,6 +19,7 @@ import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.MessageLink
 import com.carangels.app.data.Note
 import com.carangels.app.data.PagePictures
+import com.carangels.app.data.PageSearch
 import com.carangels.app.data.ServiceDao
 import com.carangels.app.data.ShownPage
 import com.carangels.app.service.InspectionRules
@@ -27,9 +32,11 @@ import java.time.format.FormatStyle
 
 /** Turns a conversation into a PDF of at most two pages and stores it with the car's generated notes. */
 class NoteWriter(
+    private val app: Context,
     private val garage: GarageRepository,
     private val service: ServiceDao,
     private val pictures: PagePictures,
+    private val pageFigures: PageFigures,
     private val llm: LlmEngine,
     private val language: LanguageSetting,
 ) {
@@ -41,15 +48,18 @@ class NoteWriter(
         val (source, complete) = NoteText.conversation(messages)
         val text = NoteText.parse(
             llm.answer(NoteText.instructions(language.current), NoteText.question(car.identity, source, knownTitles(car), language.current)),
-        )
+        ).withoutCar(listOf(car.make, car.model, car.name))
         if (text.parts.isEmpty()) throw nothingToWrite()
 
-        val pages = cited(messages, garage.observeShownPages(conversation.id).first(), ShownPage::messageId, ShownPage::position)
+        val shown = garage.observeShownPages(conversation.id).first()
+        val pages = cited(messages, shown, ShownPage::messageId, ShownPage::position)
             .distinctBy { it.document.id to it.page }
         val links = cited(messages, garage.observeLinks(conversation.id).first(), MessageLink::messageId, MessageLink::position)
             .distinctBy { it.url }
         val title = text.title.ifEmpty { conversation.title }
-        val content = content(car, title, text, source, complete, pages, links)
+        val manual = ManualValues(pages.map { garage.textOf(it) })
+        val job = PageSearch.forQuestion((listOf(title) + messages.filter { it.role == ChatRole.OWNER }.map { it.text } + text.steps.map { it.text }).joinToString(" "))
+        val content = content(car, title, text, source, complete, pages, links, manual, manual.rows(MAX_VALUES, job::matches))
         return garage.addNote(carId, title) { NotePdf.write(content, it) }
     }
 
@@ -68,28 +78,14 @@ class NoteWriter(
 
     private suspend fun content(
         car: Car, title: String, text: NoteText, source: String, complete: Boolean, pages: List<ShownPage>, links: List<MessageLink>,
+        manual: ManualValues, manualRows: List<NoteRow>,
     ): NoteContent = withContext(Dispatchers.IO) {
         val words = language.resources()
         val locale = words.configuration.locales[0]
         val figures = NoteText.unsupportedFigures(text, source)
-        val sections = NotePart.entries.mapNotNull { part ->
-            text.parts[part]?.let { lines ->
-                val style = when (part) {
-                    NotePart.SUMMARY -> NoteContent.Style.TEXT
-                    NotePart.STEPS -> NoteContent.Style.NUMBERS
-                    else -> NoteContent.Style.BULLETS
-                }
-                NoteContent.Section(words.getString(part.heading), lines, style)
-            }
-        } + listOfNotNull(
-            figures.takeIf { it.isNotEmpty() }?.let {
-                NoteContent.Section(words.getString(R.string.note_figures), listOf(words.getString(R.string.note_figures_body, it.joinToString("; "))), NoteContent.Style.TEXT, fixed = true)
-            },
-            sources(words, pages, links).takeIf { it.isNotEmpty() }?.let {
-                NoteContent.Section(words.getString(R.string.note_sources), it, NoteContent.Style.BULLETS, fixed = true)
-            },
-            words.getString(R.string.note_incomplete).takeUnless { complete }?.let { NoteContent.Section("", listOf(it), NoteContent.Style.TEXT, fixed = true) },
-        )
+        // What the manual calls a value. A torque that is on none of its pages can still come from a web page.
+        fun origin(value: String): String = manual.nameOf(value)?.let { words.getString(R.string.note_manual, it) }
+            ?: words.getString(R.string.note_manual_missing).takeIf { manual.rows.isNotEmpty() && links.isEmpty() && NoteRow("", value).torque != null }.orEmpty()
         NoteContent(
             title = title,
             facts = listOfNotNull(
@@ -97,15 +93,56 @@ class NoteWriter(
                 DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(LocalDate.now()),
                 car.odometerKm?.let { "${words.getString(R.string.edit_mileage)}: ${car.unit.format(it, locale)}" },
             ),
-            sections = sections,
-            pictures = pages.filter { it.document.kind != DocumentKind.VIDEO }.take(2).mapNotNull { shown ->
-                pictures.load(shown.document, shown.page, PICTURE_WIDTH)?.let { NoteContent.Picture(caption(words, shown), it) }
+            photo = garage.photoFile(car)?.let { pictures.load(it, DocumentKind.IMAGE, page = 1, width = PHOTO_WIDTH) },
+            goal = text.goal,
+            steps = text.steps.map { step ->
+                val torques = NoteText.MEASURE.findAll(step.text).map { it.value }.filter { NoteRow("", it).torque != null }
+                step.copy(details = step.details + torques.map(::origin).filter { it.isNotEmpty() }.distinct())
             },
-            warning = words.getString(R.string.note_warning),
-            pageNumber = { page, all -> words.getString(R.string.page_of, page, all) },
-            shortened = words.getString(R.string.note_shortened),
+            parts = text.rows(NotePart.PARTS),
+            tools = text.tools,
+            manualValues = manualRows,
+            values = text.values { words.getString(R.string.note_step, it) }.filter { manual.nameOf(it.value) == null }.map { it.copy(remark = origin(it.value)) },
+            safety = text.safety,
+            figures = figures(words, pages),
+            remarks = listOfNotNull(
+                figures.takeIf { it.isNotEmpty() }?.let {
+                    NoteContent.Remark(words.getString(R.string.note_figures), listOf(words.getString(R.string.note_figures_body, it.joinToString("; "))))
+                },
+                sources(words, pages, links).takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_sources), it) },
+                words.getString(R.string.note_incomplete).takeUnless { complete }?.let { NoteContent.Remark("", listOf(it)) },
+            ),
+            words = NoteContent.Words(
+                goal = words.getString(R.string.note_goal),
+                steps = words.getString(R.string.note_steps),
+                parts = words.getString(R.string.note_parts),
+                tools = words.getString(R.string.note_tools),
+                manualValues = words.getString(R.string.note_values_manual),
+                values = words.getString(R.string.note_values),
+                safety = words.getString(R.string.note_safety),
+                warning = words.getString(R.string.note_warning),
+                pageNumber = { page, all -> words.getString(R.string.page_of, page, all) },
+                shortened = words.getString(R.string.note_shortened),
+            ),
+            icon = StepAction.entries.associateWith { icon(it.icon) }::getValue,
+            warningIcon = icon(R.drawable.ic_warning),
+            titleFont = app.resources.getFont(R.font.jost),
         )
     }
+
+    /** The drawings on the cited pages, and photos as they are. A whole page only when no drawing could be cut out. */
+    private fun figures(words: Resources, pages: List<ShownPage>): List<NoteContent.Figure> {
+        val shown = pages.filter { it.document.kind != DocumentKind.VIDEO }.take(MAX_PAGES)
+            .mapNotNull { page -> pictures.load(page.document, page.page, PICTURE_WIDTH)?.let { page to it } }
+        val cut = shown.flatMap { (page, picture) ->
+            val parts = if (page.document.kind == DocumentKind.PDF) pageFigures.of(picture) else listOf(picture)
+            parts.map { NoteContent.Figure(caption(words, page), it) }
+        }
+        return cut.take(MAX_FIGURES).ifEmpty { shown.take(1).map { (page, picture) -> NoteContent.Figure(caption(words, page), picture) } }
+    }
+
+    /** Large enough to stay sharp when the note is printed. */
+    private fun icon(@DrawableRes id: Int): Bitmap = checkNotNull(app.getDrawable(id)).toBitmap(ICON_SIZE, ICON_SIZE)
 
     private fun sources(words: Resources, pages: List<ShownPage>, links: List<MessageLink>): List<String> =
         pages.take(MAX_SOURCES).map { caption(words, it) } + links.take(MAX_SOURCES).map { "${it.title}: ${it.url.take(MAX_URL)}" }
@@ -117,7 +154,12 @@ class NoteWriter(
         const val MAX_TITLES = 25
         const val MAX_SOURCES = 6
         const val MAX_URL = 160
-        const val PICTURE_WIDTH = 900
+        const val MAX_PAGES = 4
+        const val MAX_VALUES = 10
+        const val MAX_FIGURES = 4
+        const val PICTURE_WIDTH = 1300
+        const val PHOTO_WIDTH = 600
+        const val ICON_SIZE = 96
         val NUMBER = Regex("\\d+")
     }
 }

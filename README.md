@@ -2,29 +2,38 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
+- **Install it:** `deliverables/CarAngels-0.5.0-arm64.apk`, for phones with Android 12 or newer
+- **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
+- **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
+- **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
 ## What works today
 
 - **Garage dashboard:** one stamp per car, with a real photo of the model or the owner's own picture, and the flag of the car's home country.
+- **Light or dark:** pastel colours in both. Switch with the sun or moon button in the garage, or let the app follow the phone.
 - **Five languages:** English, French, Spanish, Italian and German, for the menus, the assistant's answers and the notes.
 - **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads PDF text, and uses text recognition on scanned pages and pictures.
 - **Assistant:** answers from the pages of the car's own documents, cites them, and shows the pages with their drawings under the answer. Tap a page to zoom.
 - **Conversations:** each question can start a new conversation or continue a stored one.
-- **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. A button repeats the search on Google in the browser.
+- **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. Buttons repeat the search on Qwant or Google in the browser.
 - **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
-- **Generated notes:** turns a conversation into a PDF of one or two pages, named after the job it is about.
+- **Generated notes:** turns a conversation into a job card of one or two pages, with steps to tick off, tables, torques and drawings from the car's manuals.
 - **Service:** the services the car needs, found by the assistant in the documents or on the web and checked by the owner. It shows what is due, the distance driven, and the history.
 - **Official inspection:** the rule in the car's home country, the next date, and the faults found at each inspection.
 - **Kilometres or miles:** set by the car's home country, and can be changed.
 - **ID card:** a trading card with the car's specifications for ordering parts, shared as a picture and text. Chassis, engine and gearbox numbers are hidden unless the owner shows them.
 - **Models:** a list of free models for phones, with their size. Download, load, import or delete them in **Settings > Models**.
-- **Store:** see the table below. Limits count all cars together.
+- **Store:** larger limits, paid once through Google Play. Limits count all cars together. Scans are used up, and "+" adds to those left.
 
-| | Included | Paid options |
-| --- | --- | --- |
-| Reference documents | 50 | 100 or 200 |
-| Stored conversations | 5 | 10 or 20 |
-| Website scans | 1 | 1 or 5 more |
+| | Free | Option 1 | Option 2 |
+| --- | --- | --- | --- |
+| Cars in the garage | 2 | 10 for €9.99 | Unlimited for €19.99 |
+| Reference documents | 50 | 100 for €4.99 | 200 for €8.99 |
+| Stored conversations | 5 | 10 for €1.99 | 20 for €3.49 |
+| Website scans | 1 | +1 for €0.99 | +5 for €3.99 |
+
+Owners who already have option 1 pay only the difference for option 2. The [report](ANALYSIS_REPORT.md#prices) explains the prices.
 
 ## How the main features work
 
@@ -51,10 +60,10 @@ The app uses only search engines that are free, need no account and allow progra
 ```text
 DuckDuckGo                       # Asked first
 DuckDuckGo Lite                  # Asked when the first one is busy or finds nothing
-Google                           # Only opens in the browser, when the owner taps "Search this on Google"
+Qwant and Google                 # Only open in the browser, when the owner taps their button
 ```
 
-Google cannot be read by the app itself. Its [search service for programs](https://developers.google.com/custom-search/v1/overview?hl=en) is closed to new customers and ends on 1 January 2027, and the [robots.txt of google.com](https://www.google.com/robots.txt) does not allow programs on its result pages. The assistant therefore does not see what Google finds.
+Google cannot be read by the app itself. Its [search service for programs](https://developers.google.com/custom-search/v1/overview?hl=en) is closed to new customers and ends on 1 January 2027, and the [robots.txt of google.com](https://www.google.com/robots.txt) does not allow programs on its result pages. Qwant is free for people, but its [robots.txt](https://www.qwant.com/robots.txt) does not allow programs to search either. The assistant therefore does not see what these two find.
 
 ### Website scan
 
@@ -76,24 +85,32 @@ The list is kept with the website, so more files can be imported later. Scanning
 In a conversation with at least one answer, tap **Make a PDF note**. The assistant writes the note, and the app puts it in the car's **Generated notes** tab, where it can be opened, shared, renamed or deleted.
 
 ```text
-Title                            # The maintenance, inspection or service, such as "Front brake pad replacement"
-Car, date, odometer              # Filled in by the app, not by the assistant
-Summary, parts, steps, safety    # Written by the assistant from the conversation
-Figures to check                 # Values in the note that the conversation does not contain
-Sources and pictures             # The pages the conversation cited
+Goal                             # One sentence
+Parts, tools                     # A table, and a list to tick off
+Torques and settings             # Copied from the cited pages without the AI, in the manual's own words
+Safety                           # Printed before the steps
+Steps                            # One action each, with a symbol and a box to tick
+Drawings                         # Cut out of the cited pages and placed beside the steps
+Figures to check                 # Values that the conversation does not contain
+Sources                          # The pages and websites used
 ```
 
-A note never has more than two pages. If the text is too long, the letters get smaller first. Then the end of the longest section is left out, and the note says so.
+A torque in a step is followed by the name the manual gives it. When the two do not match, the assistant mixed up two bolts, and the manual is right.
+
+A note never has more than two pages. If it is too long, the letters get smaller first, then the drawings go, and then the last steps. The note says so when something was left out.
 
 ## Limits to know about
 
-- **Payments are not connected.** The store screen works, but nothing can be bought until products exist in Google Play Console. Debug builds treat the user as premium. Release builds have only what is included.
+- **Purchases are not tested yet.** The code is complete, but the products must first exist in the developer's Play Console account. Until then, the buy buttons say that Google Play cannot sell. Debug builds unlock everything.
+- **Bought website scans stay on the phone.** They are lost when the app is removed. The other options come back with **Restore my purchases**.
+- **There is no backup.** When the phone is lost, so is the garage.
 - **Videos are found by title only.** The assistant does not watch them.
 - **Search matches words**, with common workshop synonyms in the five languages. A question worded very differently from the manual can miss the right page.
 - **Found services need checking.** The app only accepts an interval that is printed on the page, but a web page can be about another version of the car. Web results are therefore not ticked in advance.
 - **Inspection rules cover 12 countries** and were noted in December 2026. Some rest on secondary sources, and the screen links to each one. For other countries, and for US states, the owner enters the date on the certificate.
 - **A website scan needs the app to stay open.** It reads up to 80 pages of the site and follows its `robots.txt`. A scan that finds nothing is not counted.
 - **Answers and notes can be wrong.** Always check torque values and safety steps on the page shown.
+- **Scans added before version 0.5.0 keep their old text.** Add them again, so that torque tables are read row by row.
 - **A note can mix languages** when the app's language was changed after the conversation. Small models leave some words untranslated.
 - **The translations have not been reviewed by native speakers.**
 - **Android 12 is not tested.** It uses separate code for the language choice, because Android only handles this itself from version 13.
@@ -105,7 +122,8 @@ Documents, photos, conversations and notes stay on the phone. The app goes onlin
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
 - Downloading models from Hugging Face.
 - Web search, when the owner turns it on in a conversation. DuckDuckGo receives the make, model, year and the question. The app then opens the pages found.
-- Opening the same search on Google, when the owner taps the button. The browser then sends it to Google.
+- Opening the same search on Qwant or Google, when the owner taps the button. The browser then sends it.
+- Prices and purchases, which the Google Play app on the phone handles.
 - Looking for services on the web, when the owner asks. The search contains the make, model and year.
 - Scanning a website the owner added and importing the chosen files, when they ask.
 
@@ -137,9 +155,20 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 | `run.ps1 -Target Virtual` or `Usb` | Build, install and open the app on the chosen phone |
 | `check-phone.ps1` | Check that a USB phone is connected and ready |
 | `gradle.ps1 :app:testDebugUnitTest` | Unit tests |
+| `release.ps1` | Build the signed APK and AAB into `deliverables`. Needs the [upload key](docs/GOOGLE_PLAY.md#the-upload-key) |
 | `device-tests.ps1` | Tests on the virtual phone. **Removes the app and its data from it** |
 | `push-model.ps1 <file> -Target Virtual` or `Usb` | Copy a model file from the PC into the app |
 | `logs.ps1 -Target Virtual` or `Usb` | Live app log |
+
+### Files to deliver
+
+```text
+deliverables/CarAngels-0.5.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-0.5.0.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/SHA256SUMS.txt              # Checksums of both
+```
+
+Android refuses to install the APK over a version from Android Studio or from Google Play, because these are signed with other keys. Removing that version first also deletes its garage.
 
 ### Virtual phone
 

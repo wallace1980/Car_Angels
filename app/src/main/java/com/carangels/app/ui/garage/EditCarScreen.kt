@@ -69,7 +69,7 @@ import com.carangels.app.ui.ConfirmDelete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: () -> Unit) {
+fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: () -> Unit, onOpenStore: () -> Unit) {
     LaunchedEffect(viewModel.finished) { if (viewModel.finished) onDone() }
     LaunchedEffect(viewModel.deleted) { if (viewModel.deleted) onDeleted() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -160,6 +160,7 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
         }
     }
 
+    viewModel.fullAt?.let { GarageFull(it, onOpenStore, viewModel::closeFull) }
     if (confirmDelete) {
         ConfirmDelete(
             title = stringResource(R.string.edit_delete_title, car.name),

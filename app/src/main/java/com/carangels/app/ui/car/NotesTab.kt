@@ -1,6 +1,26 @@
 package com.carangels.app.ui.car
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.carangels.app.data.PagePictures
+import com.carangels.app.ui.pressable
+import com.carangels.app.ui.rememberPage
+import com.carangels.app.ui.theme.Accent
+import java.io.File
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,11 +31,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +40,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,18 +79,17 @@ fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
             onAction = onOpenAssistant,
         )
     } else {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp)) {
             items(notes, key = { it.id }) { note ->
                 val file = viewModel.file(note)
                 NoteRow(
-                    note,
+                    note, file, viewModel.pictures, Modifier.animateItem(),
                     onOpen = { viewing = note },
                     onShare = { context.shareFile(file, "${note.title}.pdf", PDF) },
                     onOpenElsewhere = { context.openFile(file, "${note.title}.pdf", PDF) },
                     onRename = { renaming = note },
                     onDelete = { deleting = note },
                 )
-                HorizontalDivider()
             }
         }
     }
@@ -102,27 +117,45 @@ fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
 }
 
 @Composable
-private fun NoteRow(note: Note, onOpen: () -> Unit, onShare: () -> Unit, onOpenElsewhere: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun NoteRow(
+    note: Note, file: File, pictures: PagePictures, modifier: Modifier,
+    onOpen: () -> Unit, onShare: () -> Unit, onOpenElsewhere: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     val written = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(note.createdAt).atZone(ZoneId.systemDefault()))
-    ListItem(
-        modifier = Modifier.clickable(onClick = onOpen),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        supportingContent = { Text("$written, ${pluralStringResource(R.plurals.notes_pages, note.pageCount, note.pageCount)}") },
-        trailingContent = {
-            Row {
-                IconButton(onShare) { Icon(Icons.Default.Share, stringResource(R.string.notes_share, note.title)) }
-                Box {
-                    IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.notes_more, note.title)) }
-                    DropdownMenu(menu, { menu = false }) {
-                        DropdownMenuItem({ Text(stringResource(R.string.notes_open_elsewhere)) }, { menu = false; onOpenElsewhere() })
-                        DropdownMenuItem({ Text(stringResource(R.string.documents_rename)) }, { menu = false; onRename() })
-                        DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { menu = false; onDelete() })
-                    }
-                }
-            }
-        },
+    val accent = Accent.PEACH.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .pressable(MaterialTheme.shapes.medium, onOpen)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
     ) {
-        Text(note.title, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.size(width = 60.dp, height = 78.dp).clip(MaterialTheme.shapes.small).background(accent.container).border(1.dp, accent.container, MaterialTheme.shapes.small), Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_checklist), contentDescription = null, tint = accent.ink)
+            rememberPage(pictures, file, DocumentKind.PDF, page = 1, width = 180)?.let {
+                Image(it.asImageBitmap(), contentDescription = null, Modifier.fillMaxSize(), alignment = Alignment.TopCenter, contentScale = ContentScale.Crop)
+            }
+        }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(note.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(
+                "$written, ${pluralStringResource(R.plurals.notes_pages, note.pageCount, note.pageCount)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onShare) { Icon(Icons.Default.Share, stringResource(R.string.notes_share, note.title)) }
+        Box {
+            IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.notes_more, note.title)) }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem({ Text(stringResource(R.string.notes_open_elsewhere)) }, { menu = false; onOpenElsewhere() })
+                DropdownMenuItem({ Text(stringResource(R.string.documents_rename)) }, { menu = false; onRename() })
+                DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { menu = false; onDelete() })
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.carangels.app.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -107,8 +108,13 @@ class DocumentReader(
         resources.xObjectNames.any(resources::isImageXObject)
     }.getOrDefault(false)
 
-    private fun recognize(bitmap: Bitmap): String =
-        Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
+    private fun recognize(bitmap: Bitmap): String {
+        val found = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)))
+        return PageRows.text(found.textBlocks.flatMap { it.lines }.map { line ->
+            val box = line.boundingBox ?: Rect()
+            TextLine(line.text, box.left, box.top, box.right, box.bottom)
+        })
+    }
 
     private fun CarDocument.page(number: Int, text: String, hasPicture: Boolean) =
         DocumentPage(documentId = id, carId = carId, number = number, text = text, hasPicture = hasPicture)

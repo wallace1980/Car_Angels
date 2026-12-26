@@ -86,14 +86,24 @@ abstract class GarageDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     protected abstract suspend fun insertReading(reading: OdometerReading)
 
-    /** Notes the odometer in the car's history when it changed. */
+    @Query("SELECT COUNT(*) FROM cars")
+    protected abstract suspend fun carCount(): Int
+
+    /**
+     * Notes the odometer in the car's history when it changed.
+     *
+     * @return false, with nothing saved, when the car is new and the garage already holds [limit] cars
+     */
     @Transaction
-    open suspend fun saveCar(car: Car, specs: List<CarSpec>, today: LocalDate = LocalDate.now()) {
-        val before = car(car.id)?.odometerKm
+    open suspend fun saveCar(car: Car, specs: List<CarSpec>, limit: Int = UNLIMITED, today: LocalDate = LocalDate.now()): Boolean {
+        val old = car(car.id)
+        if (old == null && carCount() >= limit) return false
+        val before = old?.odometerKm
         upsertCar(car)
         if (car.odometerKm != null && car.odometerKm != before) insertReading(OdometerReading(car.id, today, car.odometerKm))
         deleteSpecs(car.id)
         addSpecs(specs)
+        return true
     }
 
     @Query("SELECT * FROM documents WHERE carId = :carId ORDER BY addedAt DESC")
@@ -242,6 +252,9 @@ abstract class GarageDao {
             "ORDER BY message_pages.position",
     )
     abstract fun observeShownPages(conversationId: Long): Flow<List<ShownPage>>
+
+    @Query("SELECT text FROM pages WHERE documentId = :documentId AND number = :number LIMIT 1")
+    abstract suspend fun pageText(documentId: String, number: Int): String?
 
     @Query(
         "SELECT message_links.* FROM message_links JOIN messages ON messages.id = message_links.messageId " +

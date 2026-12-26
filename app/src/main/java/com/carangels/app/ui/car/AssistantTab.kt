@@ -1,5 +1,22 @@
 package com.carangels.app.ui.car
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.carangels.app.ui.IconBadge
+import com.carangels.app.ui.theme.Accent
+import com.carangels.app.web.BrowserSearch
 import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
@@ -27,7 +44,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -156,6 +172,15 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
         ) {
+            // In the list, so the input field keeps its height when the keyboard is open.
+            if (full) {
+                item {
+                    Column {
+                        Text(stringResource(R.string.conversation_limit, count, limit), color = MaterialTheme.colorScheme.error)
+                        TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
+                    }
+                }
+            }
             viewModel.chatError?.let {
                 item { Text(stringResource(R.string.assistant_failed, explain(it)), color = MaterialTheme.colorScheme.error) }
             }
@@ -163,14 +188,14 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 item {
                     Column {
                         Text(stringResource(R.string.web_failed), color = MaterialTheme.colorScheme.error)
-                        messages.lastOrNull { it.role == ChatRole.OWNER }?.let { GoogleButton(viewModel, it.text) }
+                        messages.lastOrNull { it.role == ChatRole.OWNER }?.let { BrowserButtons(viewModel, it.text) }
                     }
                 }
             }
             if (draft != null) {
                 item {
                     val waiting = if (viewModel.searchingWeb) R.string.web_searching else R.string.assistant_thinking
-                    Bubble(draft.ifBlank { stringResource(waiting) }, fromOwner = false)
+                    if (draft.isBlank()) Waiting(stringResource(waiting)) else Bubble(draft, fromOwner = false)
                 }
             }
             items(messages.asReversed(), key = { it.id }) { message ->
@@ -179,13 +204,14 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                     pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
                     linksByMessage[message.id]?.let { links ->
                         WebLinks(links)
-                        messages.lastOrNull { it.role == ChatRole.OWNER && it.id < message.id }?.let { GoogleButton(viewModel, it.text) }
+                        messages.lastOrNull { it.role == ChatRole.OWNER && it.id < message.id }?.let { BrowserButtons(viewModel, it.text) }
                     }
                 }
             }
             item {
                 Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(4.dp)) {
                     if (messages.isEmpty()) {
+                        IconBadge(R.drawable.ic_forum, Accent.LAVENDER, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp), size = 72.dp)
                         Text(
                             stringResource(R.string.assistant_empty, carName),
                             style = MaterialTheme.typography.titleLarge,
@@ -203,12 +229,6 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 }
             }
         }
-        if (full) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text(stringResource(R.string.conversation_limit, count, limit), color = MaterialTheme.colorScheme.error)
-                TextButton(onOpenStore) { Text(stringResource(R.string.documents_limit_action)) }
-            }
-        }
         val writing = viewModel.noteState == CarViewModel.NoteState.Writing
         viewModel.noteState?.let { NoteStatus(it, onStop = viewModel::stopNote, onOpenNotes) }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
@@ -217,10 +237,15 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
                 onClick = { viewModel.setUseWeb(!useWeb) },
                 enabled = draft == null,
                 label = { Text(stringResource(if (useWeb) R.string.web_on else R.string.web_off)) },
-                leadingIcon = if (useWeb) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
+                leadingIcon = { Icon(if (useWeb) painterResource(R.drawable.ic_language) else painterResource(R.drawable.ic_travel_explore), contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
             )
             if (messages.any { it.role == ChatRole.ASSISTANT }) {
-                AssistChip(viewModel::writeNote, label = { Text(stringResource(R.string.note_make)) }, enabled = draft == null && !writing)
+                AssistChip(
+                    viewModel::writeNote,
+                    label = { Text(stringResource(R.string.note_make)) },
+                    enabled = draft == null && !writing,
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_checklist), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
+                )
             }
         }
         Row(
@@ -259,12 +284,23 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenStore: 
     }
 }
 
-/** Opens the same search in the browser. The app cannot read Google's results itself. */
+/** Opens the same search in the browser. The app cannot read these engines itself. */
 @Composable
-private fun GoogleButton(viewModel: CarViewModel, question: String) {
+private fun BrowserButtons(viewModel: CarViewModel, question: String) {
     val context = LocalContext.current
-    TextButton({ context.openLink(viewModel.googleAddress(question)) }, contentPadding = PaddingValues(0.dp)) {
-        Text(stringResource(R.string.web_google))
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(stringResource(R.string.web_more), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BrowserSearch.entries.forEach { engine ->
+                val label = stringResource(R.string.web_search_on, engine.label)
+                AssistChip(
+                    { context.openLink(viewModel.searchAddress(engine, question)) },
+                    label = { Text(engine.label) },
+                    modifier = Modifier.semantics { contentDescription = label },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_travel_explore), contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
+                )
+            }
+        }
     }
 }
 
@@ -413,27 +449,48 @@ private fun PageStrip(pages: List<ShownPage>, pictures: PagePictures, onOpen: (S
 
 @Composable
 private fun Bubble(text: String, fromOwner: Boolean) {
-    val colors = MaterialTheme.colorScheme
+    val accent = Accent.LAVENDER.colors
+    // The corner next to the writer is sharp, as in a speech bubble.
+    val round = 20.dp
+    val shape = if (fromOwner) RoundedCornerShape(round, round, 4.dp, round) else RoundedCornerShape(round, round, round, 4.dp)
     Box(Modifier.fillMaxWidth(), if (fromOwner) Alignment.CenterEnd else Alignment.CenterStart) {
         SelectionContainer {
             Text(
                 if (fromOwner) AnnotatedString(text) else boldMarkdown(text),
-                color = if (fromOwner) colors.onPrimaryContainer else colors.onSurface,
+                color = if (fromOwner) accent.ink else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
-                    .widthIn(max = 320.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(if (fromOwner) colors.primaryContainer else colors.surfaceContainerLowest)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .widthIn(max = 340.dp)
+                    .clip(shape)
+                    .background(if (fromOwner) accent.container else MaterialTheme.colorScheme.surfaceContainerLowest)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }
     }
 }
 
-/** Models mark key terms as **bold**. Shows them that way instead of printing the asterisks. */
+/** Shown until the first words of an answer arrive. */
+@Composable
+private fun Waiting(text: String) {
+    val pulse = rememberInfiniteTransition(label = "waiting")
+    Row(
+        Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(horizontal = 16.dp, vertical = 12.dp),
+        Arrangement.spacedBy(6.dp),
+        Alignment.CenterVertically,
+    ) {
+        repeat(3) { dot ->
+            val alpha by pulse.animateFloat(0.25f, 1f, infiniteRepeatable(tween(500, delayMillis = dot * 160), RepeatMode.Reverse), label = "dot")
+            Box(Modifier.size(8.dp).graphicsLayer { this.alpha = alpha }.clip(CircleShape).background(Accent.LAVENDER.colors.strong))
+        }
+        Text(text, Modifier.padding(start = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Models mark key terms as **bold**. Shows them that way instead of printing the asterisks, and leaves out "[N/A]" sources. */
 private fun boldMarkdown(text: String): AnnotatedString = buildAnnotatedString {
-    text.replace(BULLET, "$1\u2022 ").split("**").forEachIndexed { index, part ->
+    text.replace(EMPTY_SOURCE, "").replace(BULLET, "$1\u2022 ").split("**").forEachIndexed { index, part ->
         if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
     }
 }
 
 private val BULLET = Regex("""(?m)^(\s*)[*-]\s+""")
+private val EMPTY_SOURCE = Regex("""\s?\[N/?A\]""", RegexOption.IGNORE_CASE)

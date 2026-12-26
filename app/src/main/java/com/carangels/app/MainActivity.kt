@@ -5,11 +5,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -34,22 +41,36 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = (application as CarAngelsApp).container
         setContent { CarAngelsTheme { CarAngelsNavigation(container) } }
     }
+
+    override fun onResume() {
+        super.onResume()
+        container.billing.refresh()
+    }
+
+    private val container get() = (application as CarAngelsApp).container
 }
 
 @Composable
 private fun CarAngelsNavigation(container: AppContainer) {
     val nav = rememberNavController()
     LanguageQuestion(container.language)
-    NavHost(nav, startDestination = "garage") {
-        composable("garage") {
+    NavHost(
+        nav,
+        startDestination = "garage",
+        enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(280)) { it / 8 } },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(240)) { it / 8 } },
+    ) {
+        composable("garage") { entry ->
             GarageScreen(
-                viewModel = viewModelOf { GarageViewModel(container.garage) },
-                onOpenCar = { nav.navigate("car/$it") },
-                onAddCar = { nav.navigate("edit") },
-                onOpenSettings = { nav.navigate("settings/${SettingsTab.MODELS}") },
+                viewModel = viewModelOf { GarageViewModel(container.garage, container.store, container.theme) },
+                onOpenCar = { nav.from(entry) { navigate("car/$it") } },
+                onAddCar = { nav.from(entry) { navigate("edit") } },
+                onOpenSettings = { nav.from(entry) { navigate("settings/${SettingsTab.MODELS}") } },
+                onOpenStore = { nav.from(entry) { navigate("settings/${SettingsTab.STORE}") } },
             )
         }
         composable("car/{carId}") { entry ->
@@ -57,37 +78,46 @@ private fun CarAngelsNavigation(container: AppContainer) {
             CarScreen(
                 viewModel = viewModelOf { CarViewModel(carId, container) },
                 serviceViewModel = viewModelOf { ServiceViewModel(carId, container) },
-                onBack = { nav.popBackStack() },
-                onEdit = { nav.navigate("edit?carId=$carId") },
-                onOpenCard = { nav.navigate("card/$carId") },
-                onOpenModels = { nav.navigate("settings/${SettingsTab.MODELS}") },
-                onOpenStore = { nav.navigate("settings/${SettingsTab.STORE}") },
+                onBack = { nav.from(entry) { popBackStack() } },
+                onEdit = { nav.from(entry) { navigate("edit?carId=$carId") } },
+                onOpenCard = { nav.from(entry) { navigate("card/$carId") } },
+                onOpenModels = { nav.from(entry) { navigate("settings/${SettingsTab.MODELS}") } },
+                onOpenStore = { nav.from(entry) { navigate("settings/${SettingsTab.STORE}") } },
             )
         }
         composable("card/{carId}") { entry ->
             val carId = checkNotNull(entry.arguments?.getString("carId"))
             CardScreen(
                 viewModel = viewModelOf { CardViewModel(carId, container.garage) },
-                onBack = { nav.popBackStack() },
-                onEdit = { nav.navigate("edit?carId=$carId") },
+                onBack = { nav.from(entry) { popBackStack() } },
+                onEdit = { nav.from(entry) { navigate("edit?carId=$carId") } },
             )
         }
         composable("edit?carId={carId}") { entry ->
             val carId = entry.arguments?.getString("carId")
             EditCarScreen(
                 viewModel = viewModelOf { EditCarViewModel(carId, container.garage, container.photoFinder, container.language.phoneCountry) },
-                onDone = { nav.popBackStack() },
-                onDeleted = { nav.popBackStack("garage", inclusive = false) },
+                onDone = { nav.from(entry) { popBackStack() } },
+                onDeleted = { nav.from(entry) { popBackStack("garage", inclusive = false) } },
+                onOpenStore = { nav.from(entry) { navigate("settings/${SettingsTab.STORE}") } },
             )
         }
         composable("settings/{tab}") { entry ->
             SettingsScreen(
                 viewModel = viewModelOf { SettingsViewModel(container) },
                 startTab = SettingsTab.valueOf(checkNotNull(entry.arguments?.getString("tab"))),
-                onBack = { nav.popBackStack() },
+                onBack = { nav.from(entry) { popBackStack() } },
             )
         }
     }
+}
+
+/**
+ * Runs [action] only when [entry] is still the current screen. During the change to another screen a second quick tap
+ * would otherwise go back twice, past the garage to an empty app, or open the next screen twice.
+ */
+private inline fun NavController.from(entry: NavBackStackEntry, action: NavController.() -> Unit) {
+    if (currentBackStackEntry?.id == entry.id) action()
 }
 
 @Composable

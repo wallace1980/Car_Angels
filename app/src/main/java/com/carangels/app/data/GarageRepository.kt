@@ -7,6 +7,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
+class CarLimitException : Exception()
+
 class DocumentLimitException : Exception()
 
 class ConversationLimitException : Exception()
@@ -20,9 +22,12 @@ sealed interface NewPhoto {
 class GarageRepository(
     private val dao: GarageDao,
     private val files: GarageFiles,
+    private val carLimit: () -> Int,
     private val documentLimit: () -> Int,
     private val conversationLimit: () -> Int,
 ) {
+    val maxCars get() = carLimit()
+
     fun observeCars(): Flow<List<CarWithCount>> = dao.observeCars()
     fun observeCar(carId: String): Flow<Car?> = dao.observeCar(carId)
     fun observeSpecs(carId: String): Flow<List<CarSpec>> = dao.observeSpecs(carId)
@@ -43,7 +48,11 @@ class GarageRepository(
     fun documentFile(document: CarDocument): File = files.document(document)
     fun noteFile(note: Note): File = files.note(note)
 
-    /** Saves the car with exactly these [specs]. When [newPhoto] is given it replaces the current photo. */
+    /**
+     * Saves the car with exactly these [specs]. When [newPhoto] is given it replaces the current photo.
+     *
+     * @throws CarLimitException when the car is new and the garage is full
+     */
     suspend fun saveCar(car: Car, specs: List<CarSpec>, newPhoto: NewPhoto?) = withContext(Dispatchers.IO) {
         val updated = when (newPhoto) {
             null -> car
@@ -51,7 +60,13 @@ class GarageRepository(
             is NewPhoto.Found ->
                 car.copy(photo = files.savePhoto(car.id, newPhoto.photo.jpeg), photoCredit = newPhoto.photo.credit)
         }
-        dao.saveCar(updated, specs)
+        var saved = false
+        try {
+            saved = dao.saveCar(updated, specs, carLimit())
+            if (!saved) throw CarLimitException()
+        } finally {
+            if (!saved && newPhoto != null) updated.photo?.let { files.deletePhoto(car.id, it) }
+        }
         if (newPhoto != null) car.photo?.let { files.deletePhoto(car.id, it) }
     }
 
@@ -109,6 +124,9 @@ class GarageRepository(
                 dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, excerpt)) }
             }
         }
+
+    /** The text of a page shown under an answer. */
+    suspend fun textOf(shown: ShownPage): String = dao.pageText(shown.document.id, shown.page).orEmpty()
 
     suspend fun addWebSite(carId: String, url: String) =
         dao.addWebSite(WebSite(UUID.randomUUID().toString(), carId, url, System.currentTimeMillis()))

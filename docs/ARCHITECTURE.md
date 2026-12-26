@@ -1,15 +1,16 @@
 # Architecture
 
-One Gradle module, `app`, in six packages under `com.carangels.app`:
+One Gradle module, `app`, in seven packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
-| `data` | Room database, files on disk, document reading and search, car photos, store plan |
+| `data` | Room database, files on disk, document reading and search, car photos, store limits |
+| `billing` | Products and prices, and Google Play Billing |
 | `web` | Page reader, web search, website scanner |
-| `notes` | Writing a note from a conversation, and printing it as a PDF |
+| `notes` | Writing a job card from a conversation, finding values and drawings in the manual, and printing the PDF |
 | `service` | Due dates, inspection rules, finding services in text |
 | `ai` | Hardware probe, accelerator choice, model catalog and downloads, LLM engine, per-car prompt |
-| `ui` | Compose screens: `garage`, `car`, `card`, `settings` |
+| `ui` | Compose screens: `garage`, `car`, `card`, `settings`. Colours in `theme`, shared shapes in `Look.kt` |
 
 `AppContainer` in `CarAngelsApp.kt` creates the shared objects. There is no dependency injection framework.
 
@@ -38,6 +39,12 @@ Models are shared because each one can weigh gigabytes. Only one is in memory at
 - A failure the owner sees is a `UserException` with a text id, not a text. It therefore appears in the current language, even if that changes later.
 - Prompts are in English, which small models follow best. They name the language to write in.
 - Work outside a screen, such as a note, takes its texts from `LanguageSetting.resources()`.
+
+## Colours
+
+`Accent` holds six pastels, each with a light and a dark version. A car keeps its colour from its stamp to the bar above its screens. `ThemeSetting` stores the choice of light, dark or same as the phone, and Android applies it, so dialogs and system bars follow.
+
+The font is Jost ([SIL Open Font License](licenses/Jost-OFL.txt)). The icons are Google's Material Symbols (Apache 2.0).
 
 ## Using the phone's hardware
 
@@ -68,7 +75,7 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 
 ## From a manual to an illustrated answer
 
-1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed.
+1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed. Text recognition returns the columns of a table one after the other, so `PageRows` puts each value back beside its name.
 2. **Store:** each page is a row in `pages`, with a full-text index.
 3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common workshop synonyms in the five languages, so a question in one language finds a manual in another.
 4. **Prompt:** `CarPrompt` adds the best three pages as numbered excerpts, and asks the model to cite them.
@@ -101,7 +108,12 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 
 1. `NoteWriter` gives the model the conversation, shortened to fit, and the names of the car's services. It asks for a title and fixed sections.
 2. `NoteText` reads the reply. It also lists the figures that are not in the conversation, because small models invent values. The note prints them as figures to check.
-3. `NotePdf` prints it with Android's own PDF classes. It tries smaller letters first and then cuts the longest section, so the result never exceeds two pages. Pictures are added only where a readable size fits.
+3. `ManualValues` reads the torques and other values from the text of the cited pages. They go into the note without passing through the model. It also finds the manual's name for each torque in a step.
+4. `PageFigures` cuts the drawings out of the cited pages. `FigureFinder` looks for areas that hold lines and little text.
+5. `StepAction` picks the symbol of a step from its verb, in five languages.
+6. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds two pages.
+
+**Never let the model be the only source of a safety value.** An earlier version printed the torque of the wheel nuts for a brake hose.
 
 ## Changing the database
 
@@ -119,10 +131,19 @@ To add a model, add an entry to `ModelCatalog` with a fixed revision, its size a
 
 ## Store
 
-`Store` holds the document and conversation plans and the number of website scans left. These are kept on the phone only, so reinstalling the app gives the free scan again. `BuildConfig.PREMIUM_TEST_USER` unlocks everything in debug builds. To sell the plans, create the products in Google Play Console, add the Play Billing library, and set the plans and scans from the purchases Google Play returns.
+`Product` lists what is for sale. `PlayBilling` asks Google Play what the account owns each time the app comes to the front, and passes the answer to `Store`, which holds the limits. The last answer stays valid without a connection. A refunded purchase closes again at the next answer.
+
+- **Limits** are permanent purchases, so they follow the Google account.
+- **Website scans** are used up. The number left is only kept on the phone, so a reinstall loses bought scans and gives the free one again.
+- **Signature:** `PurchaseSignature` checks each purchase with the app's licence key. Without a key in the build, nothing is checked. There is no server, so a modified phone can still unlock limits.
+- **Debug builds** set `BuildConfig.PREMIUM_TEST_USER` and unlock everything.
+
+A garage that is over a limit keeps all its cars and documents. Only adding more is blocked. [GOOGLE_PLAY.md](GOOGLE_PLAY.md) explains the setup in Play Console.
 
 ## Possible next steps
 
+- Export and import of the garage, as there is no backup.
+- A button to report an answer, which Google Play requires for AI apps.
 - Search by meaning with an on-device embedding model, for questions worded differently from the manual.
 - Send page pictures to a model that accepts images, through LiteRT-LM's `visionBackend`.
 - Extract key frames and speech from videos.

@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -80,11 +79,11 @@ class CardViewModel(carId: String, private val garage: GarageRepository) : ViewM
 }
 
 // The card is a printed object: it keeps its own paper colours in dark mode and when shared.
-private val Paper = Color(0xFFFFFDF7)
-private val Ink = Color(0xFF1D211E)
-private val Faded = Color(0xFF5A5F57)
-private val Green = Color(0xFF1F4D3A)
-private val Brass = Color(0xFFD9B45B)
+private val Paper = Color(0xFFFFFFFF)
+private val Ink = Color(0xFF1E2428)
+private val Faded = Color(0xFF525D66)
+private val Green = Color(0xFF2E6E62)
+private val Brass = Color(0xFFF1D98F)
 private val CardShape = RoundedCornerShape(16.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -224,8 +223,7 @@ private fun CardBack(car: Car, groups: List<Pair<String, List<Pair<String, Strin
                 Text(
                     title,
                     color = Ink,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 HorizontalDivider(color = Brass)
@@ -254,7 +252,7 @@ private fun saveCard(context: Context, sides: List<Bitmap>): File {
     val width = sides.maxOf { it.width } + 2 * gap
     val picture = Bitmap.createBitmap(width, sides.sumOf { it.height + gap } + gap, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(picture)
-    canvas.drawColor(AndroidColor.rgb(0xE6, 0xDF, 0xCC))
+    canvas.drawColor(AndroidColor.rgb(0xDF, 0xE5, 0xEA))
     var y = gap.toFloat()
     for (side in sides) {
         canvas.drawBitmap(side.copy(Bitmap.Config.ARGB_8888, false), gap.toFloat(), y, null)

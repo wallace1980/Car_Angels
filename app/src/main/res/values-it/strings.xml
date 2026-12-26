@@ -151,10 +151,8 @@
     <string name="store_used">%1$d di %2$d usati</string>
     <string name="store_plan">%d documenti</string>
     <string name="store_included">Incluso gratis</string>
-    <string name="store_paid">Opzione a pagamento</string>
     <string name="store_in_use">In uso</string>
     <string name="store_use">Usa</string>
-    <string name="store_soon">Non ancora in vendita</string>
     <string name="engine_run_on_body">Auto prova prima la parte più veloce del telefono. La modifica vale dal prossimo caricamento di un modello.</string>
     <string name="privacy_title">Privacy</string>
     <string name="privacy_body">Documenti, foto, conversazioni e note restano su questo telefono. L\'app va online solo per questo: scaricare modelli da Hugging Face; cercare foto su Wikimedia Commons con marca, modello e anno; analizzare un sito web e importarne file quando lo chiedi; e la ricerca web quando la attivi, che invia marca, modello, anno e la tua domanda al motore di ricerca DuckDuckGo e apre le pagine trovate. Una ricerca Google si apre nel browser solo quando la tocchi. Il testo delle scansioni viene letto sul telefono da Google ML Kit, che può inviare a Google dati tecnici di utilizzo ma non i tuoi documenti.</string>
@@ -261,15 +259,13 @@
     <string name="web_on">Web attivo</string>
     <string name="web_searching">Ricerca sul web</string>
     <string name="web_failed">Impossibile cercare sul web. Questa risposta usa solo i tuoi documenti.</string>
-    <string name="web_google">Cerca su Google</string>
 
     <string name="note_make">Crea una nota PDF</string>
     <string name="note_writing">Scrittura della nota</string>
     <string name="note_saved">Nota salvata: %s</string>
     <string name="note_open">Vedi le note</string>
     <string name="note_failed">Nota non creata: %s</string>
-    <string name="note_summary">Riassunto</string>
-    <string name="note_parts">Ricambi, attrezzi e valori</string>
+    <string name="note_parts">Ricambi e liquidi</string>
     <string name="note_steps">Passaggi</string>
     <string name="note_safety">Sicurezza</string>
     <string name="note_figures">Controlla questi valori</string>
@@ -279,7 +275,7 @@
     <string name="note_shortened">Questa nota è stata accorciata per stare in due pagine. La risposta completa è nella conversazione.</string>
     <string name="note_warning">Scritto da un assistente IA in Car Angels. Può sbagliare. Controlla ogni valore e procedura nel manuale.</string>
     <string name="notes_empty_title">Ancora nessuna nota</string>
-    <string name="notes_empty_body">Chiedi all\'assistente di una riparazione, poi tocca “Crea una nota PDF”. La soluzione viene riassunta in una o due pagine e conservata qui.</string>
+    <string name="notes_empty_body">Chiedi all’assistente di una riparazione, poi tocca “Crea una nota PDF”. Ottieni una scheda di lavoro con passi brevi, tabelle e disegni, conservata qui.</string>
     <string name="notes_open_assistant">Chiedi all\'assistente</string>
     <string name="notes_delete_body">Il PDF viene eliminato da questo telefono. La conversazione resta.</string>
     <string name="notes_share">Condividi %s</string>
@@ -527,4 +523,50 @@
     <string name="problem_model_npu">la NPU richiede un modello creato per %s</string>
     <string name="problem_model_accelerator">questo modello non può funzionare sulla %s</string>
     <string name="problem_model_crashed">l\'ultima volta ha chiuso l\'app. In Impostazioni, Questo telefono, scegli la %s e carica di nuovo per riprovare</string>
+
+    <!-- Appearance, garage plans, payments and job cards -->
+    <string name="settings_appearance">Tema</string>
+    <string name="theme_title">Chiaro o scuro</string>
+    <string name="theme_phone">Come il telefono</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_body">Puoi cambiare anche con il pulsante del sole o della luna nel tuo garage.</string>
+    <string name="theme_to_light">Passa alla modalità chiara</string>
+    <string name="theme_to_dark">Passa alla modalità scura</string>
+    <string name="garage_places">%1$d auto su %2$d</string>
+    <string name="garage_full_title">Il tuo garage è pieno</string>
+    <string name="overview_first">Prossimo intervento</string>
+    <string name="web_more">Cerca nel browser</string>
+    <string name="web_search_on">Cerca su %s</string>
+    <string name="store_intro">Paghi una volta e resta tuo. Non c’è abbonamento. Google Play incassa il pagamento.</string>
+    <string name="store_cars">Auto nel garage</string>
+    <string name="store_cars_body">Quante auto puoi tenere, ognuna con i suoi documenti e il suo assistente.</string>
+    <string name="store_cars_unlimited">Auto illimitate</string>
+    <string name="store_once">Pagamento unico</string>
+    <string name="store_difference">Paghi solo la differenza</string>
+    <string name="store_used_up">Ogni scansione si usa una volta</string>
+    <string name="store_buy">Acquista %1$s per %2$s</string>
+    <string name="store_restore">Ripristina i miei acquisti</string>
+    <string name="store_terms">Google Play mostra il prezzo finale nella tua valuta prima del pagamento. Le tue opzioni seguono il tuo account Google su un nuovo telefono. Le scansioni dei siti restano su questo telefono.</string>
+    <string name="billing_thanks">Grazie. Il tuo acquisto è attivo.</string>
+    <string name="billing_pending">Il pagamento non è ancora concluso. L’opzione si attiverà da sola quando Google lo conferma.</string>
+    <string name="billing_unavailable">Google Play non può venderlo in questo momento. Controlla la connessione e l’account Google, poi riprova.</string>
+    <string name="billing_failed">L’acquisto non è riuscito. Questa app non ti ha addebitato nulla.</string>
+    <string name="note_goal">Obiettivo</string>
+    <string name="note_tools">Attrezzi</string>
+    <string name="note_values_manual">Coppie e regolazioni, come stampate nel manuale</string>
+    <string name="note_values">Altri valori dell\'assistente</string>
+    <string name="note_step">Passo %d</string>
+    <string name="note_manual">Manuale: %s</string>
+    <string name="note_manual_missing">Non è nelle pagine del manuale usate qui</string>
+    <plurals name="garage_cars">
+        <item quantity="one">%d auto</item>
+        <item quantity="many">%d auto</item>
+        <item quantity="other">%d auto</item>
+    </plurals>
+    <plurals name="garage_full_body">
+        <item quantity="one">Il tuo piano ha posto per %d auto. Un piano superiore ne accetta di più.</item>
+        <item quantity="many">Il tuo piano ha posto per %d auto. Un piano superiore ne accetta di più.</item>
+        <item quantity="other">Il tuo piano ha posto per %d auto. Un piano superiore ne accetta di più.</item>
+    </plurals>
 </resources>

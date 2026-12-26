@@ -1,5 +1,8 @@
 package com.carangels.app.ui.car
 
+import androidx.compose.ui.res.painterResource
+import com.carangels.app.ui.pressable
+import com.carangels.app.ui.theme.Accent
 import android.content.Context
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -7,7 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDoc
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +30,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -42,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -107,7 +107,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
                 )
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 item {
                     // The names are long in some languages, so the second button can move to its own line.
                     FlowRow(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp)) {
@@ -118,7 +118,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
                 items(webSites, key = { it.id }) { WebSiteRow(it, viewModel, onOpenStore) }
                 items(documents, key = { it.id }) { document ->
                     val file = viewModel.file(document)
-                    DocumentRow(document, file, viewModel.pictures, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document })
+                    DocumentRow(document, file, viewModel.pictures, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document }, modifier = Modifier.animateItem())
                 }
             }
         }
@@ -160,6 +160,20 @@ val DocumentKind.label: Int
         DocumentKind.VIDEO -> R.string.kind_video
     }
 
+val DocumentKind.icon: Int
+    get() = when (this) {
+        DocumentKind.PDF -> R.drawable.ic_picture_as_pdf
+        DocumentKind.IMAGE -> R.drawable.ic_image
+        DocumentKind.VIDEO -> R.drawable.ic_videocam
+    }
+
+val DocumentKind.accent: Accent
+    get() = when (this) {
+        DocumentKind.PDF -> Accent.SKY
+        DocumentKind.IMAGE -> Accent.SAGE
+        DocumentKind.VIDEO -> Accent.ROSE
+    }
+
 @Composable
 private fun DocumentRow(
     document: CarDocument,
@@ -168,44 +182,45 @@ private fun DocumentRow(
     onOpen: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val kind = stringResource(document.kind.label)
-    ListItem(
-        modifier = Modifier.clickable(onClick = onOpen),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = {
-            Box(
-                Modifier
-                    .size(52.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                Alignment.Center,
-            ) {
-                val first = if (document.kind == DocumentKind.IMAGE) null else rememberPage(pictures, document, page = 1, width = 160)
-                if (document.kind == DocumentKind.IMAGE) {
-                    AsyncImage(file, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else if (first != null) {
-                    Image(first.asImageBitmap(), contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    Text(
-                        kind,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
+    val accent = document.kind.accent.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .pressable(MaterialTheme.shapes.medium, onOpen)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(width = 60.dp, height = 72.dp).clip(MaterialTheme.shapes.small).background(accent.container).border(1.dp, accent.container, MaterialTheme.shapes.small), Alignment.Center) {
+            Icon(painterResource(document.kind.icon), contentDescription = null, tint = accent.ink)
+            if (document.kind == DocumentKind.IMAGE) {
+                AsyncImage(file, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                rememberPage(pictures, document, page = 1, width = 180)?.let {
+                    Image(it.asImageBitmap(), contentDescription = null, Modifier.fillMaxSize(), alignment = Alignment.TopCenter, contentScale = ContentScale.Crop)
                 }
             }
-        },
-        supportingContent = {
-            Text("$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}\n${readStatus(document)}")
-        },
-        trailingContent = {
-            Row {
-                IconButton(onRename) { Icon(Icons.Default.Edit, stringResource(R.string.documents_rename)) }
-                IconButton(onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.documents_delete_action)) }
+        }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                "$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}\n${readStatus(document)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (document.readState == ReadState.WAITING && document.pageCount > 0) {
+                LinearProgressIndicator({ document.pagesRead.toFloat() / document.pageCount }, Modifier.fillMaxWidth().padding(top = 4.dp, end = 12.dp))
             }
-        },
-    ) {
-        Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Column {
+            IconButton(onRename) { Icon(Icons.Default.Edit, stringResource(R.string.documents_rename)) }
+            IconButton(onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.documents_delete_action)) }
+        }
     }
 }
 

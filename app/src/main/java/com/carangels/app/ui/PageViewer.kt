@@ -65,6 +65,12 @@ fun rememberPage(pictures: PagePictures, document: CarDocument, page: Int, width
     return bitmap
 }
 
+@Composable
+fun rememberPage(pictures: PagePictures, file: File, kind: DocumentKind, page: Int, width: Int): Bitmap? {
+    val bitmap by produceState<Bitmap?>(null, file, page, width) { value = withContext(Dispatchers.IO) { pictures.load(file, kind, page, width) } }
+    return bitmap
+}
+
 /** Anything [PageViewer] can show: a document of a car, or a generated note. */
 data class ViewedFile(val title: String, val file: File, val kind: DocumentKind, val pageCount: Int)
 

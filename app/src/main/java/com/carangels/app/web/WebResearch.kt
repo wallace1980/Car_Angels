@@ -14,6 +14,7 @@ import org.jsoup.nodes.Document
 import java.io.IOException
 import java.net.URI
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 data class WebHit(val title: String, val url: String)
 
@@ -67,13 +68,20 @@ class WebResearch(private val fetcher: WebFetcher) {
     companion object {
         private const val TAG = "WebResearch"
         private const val MIN_TEXT = 120
-
-        /**
-         * A Google search for the owner's browser. The app cannot read Google itself: its rules do not allow programs,
-         * and its search service for programs takes no new customers.
-         */
-        fun googleAddress(query: String): String = "https://www.google.com/search?q=${Uri.encode(query)}"
     }
+}
+
+/**
+ * Free search engines that only open in the owner's browser. Both forbid programs on their result pages: see
+ * google.com/robots.txt and qwant.com/robots.txt. Qwant's own interface also refuses other apps with code 403, and
+ * Google's search service for programs takes no new customers.
+ */
+enum class BrowserSearch(val label: String, private val start: String) {
+    QWANT("Qwant", "https://www.qwant.com/?t=web&q="),
+    GOOGLE("Google", "https://www.google.com/search?q="),
+    ;
+
+    fun address(query: String): String = start + URLEncoder.encode(query, "UTF-8")
 }
 
 /**

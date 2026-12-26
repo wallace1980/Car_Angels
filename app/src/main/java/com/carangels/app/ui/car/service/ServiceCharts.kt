@@ -1,9 +1,18 @@
 package com.carangels.app.ui.car.service
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.carangels.app.ui.theme.isDark
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,12 +139,51 @@ fun StateLabel(state: DueState) {
     }
 }
 
+/** Grows from zero when it appears. */
+@Composable
+private fun grown(value: Float): Float {
+    var shown by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(value) { shown = value }
+    return animateFloatAsState(shown, tween(900, easing = FastOutSlowInEasing), label = "grow").value
+}
+
+/**
+ * How much of an interval has passed, as a round instrument.
+ *
+ * @param text the same value in words, in the middle
+ */
+@Composable
+fun Dial(used: Float, color: Color, text: String) {
+    val sweep = grown(used.coerceIn(0f, 1f)) * DIAL
+    val track = MaterialTheme.colorScheme.surfaceContainerLowest
+    val marks = MaterialTheme.colorScheme.outlineVariant
+    Box(Modifier.size(112.dp), Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val width = 11.dp.toPx()
+            val start = 90f + (360 - DIAL) / 2
+            val box = Size(size.width - width, size.height - width)
+            val stroke = Stroke(width, cap = StrokeCap.Round)
+            drawArc(track, start, DIAL, false, Offset(width / 2, width / 2), box, style = stroke)
+            if (sweep > 0.5f) drawArc(color, start, sweep, false, Offset(width / 2, width / 2), box, style = stroke)
+            for (tick in 0..10) {
+                rotate(start + 90 + DIAL * tick / 10) {
+                    drawLine(marks, Offset(center.x, width * 1.5f), Offset(center.x, width * 1.5f + 4.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round)
+                }
+            }
+        }
+        Text(text, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+private const val DIAL = 270f
+
 /** How much of an interval has passed. */
 @Composable
 fun Meter(state: DueState, used: Float) {
     val shape = RoundedCornerShape(4.dp)
+    val shown = grown(used.coerceIn(0f, 1f))
     Box(Modifier.fillMaxWidth().height(8.dp).clip(shape).background(state.color.copy(alpha = 0.2f))) {
-        Box(Modifier.fillMaxWidth(used.coerceIn(0f, 1f)).fillMaxHeight().clip(shape).background(state.color))
+        Box(Modifier.fillMaxWidth(shown).fillMaxHeight().clip(shape).background(state.color))
     }
 }
 
@@ -148,7 +196,8 @@ fun Meter(state: DueState, used: Float) {
 @Composable
 fun OdometerChart(readings: List<OdometerReading>, unit: DistanceUnit, dueAt: Pair<String, Int>?, events: (LocalDate) -> String?) {
     var selected by remember(readings) { mutableIntStateOf(readings.lastIndex) }
-    val line = if (isSystemInDarkTheme()) Color(0xFF4FA57C) else Color(0xFF1F7A55)
+    val line = if (isDark) Color(0xFF6FB6A4) else Color(0xFF2E7F70)
+    val drawn = grown(1f)
     val surface = MaterialTheme.colorScheme.surfaceContainerLowest
     val ink = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,11 +251,16 @@ fun OdometerChart(readings: List<OdometerReading>, unit: DistanceUnit, dueAt: Pa
             }
             val points = readings.indices.map { Offset(plot.x(readings, it), y(values[it])) }
             val path = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
-            drawPath(path, line, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            points.forEachIndexed { i, p ->
-                val radius = if (i == selected) 6.dp else 4.dp
-                drawCircle(surface, (radius + 2.dp).toPx(), p)
-                drawCircle(line, radius.toPx(), p)
+            val area = Path().apply { addPath(path); lineTo(points.last().x, plot.bottom); lineTo(points.first().x, plot.bottom); close() }
+            // The line is drawn from left to right when the chart appears.
+            clipRect(right = plot.left + (size.width - plot.left) * drawn) {
+                drawPath(area, Brush.verticalGradient(listOf(line.copy(alpha = 0.28f), line.copy(alpha = 0.02f)), plot.top, plot.bottom))
+                drawPath(path, line, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                points.forEachIndexed { i, p ->
+                    val radius = if (i == selected) 6.dp else 4.dp
+                    drawCircle(surface, (radius + 2.dp).toPx(), p)
+                    drawCircle(line, radius.toPx(), p)
+                }
             }
         }
         dueAt?.let { Text(stringResource(R.string.chart_next_name, it.first), style = MaterialTheme.typography.bodyMedium, color = muted) }

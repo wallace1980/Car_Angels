@@ -6,6 +6,7 @@ import com.carangels.app.ai.DeviceProbe
 import com.carangels.app.ai.LiteRtLlmEngine
 import com.carangels.app.ai.LlmEngine
 import com.carangels.app.ai.ModelStore
+import com.carangels.app.billing.PlayBilling
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.DocumentReader
 import com.carangels.app.data.GarageDatabase
@@ -14,6 +15,7 @@ import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.Store
 import com.carangels.app.notes.NoteWriter
+import com.carangels.app.notes.PageFigures
 import com.carangels.app.service.ServiceFinder
 import com.carangels.app.web.SiteScanner
 import com.carangels.app.web.WebFetcher
@@ -39,8 +41,15 @@ class AppContainer(app: Application) {
     private val files = GarageFiles(app)
 
     val language = LanguageSetting(app)
+    val theme = ThemeSetting(app)
     val store = Store(app)
-    val garage = GarageRepository(dao, files, documentLimit = { store.documents.active.value.limit }, conversationLimit = { store.conversations.active.value.limit })
+    val billing = PlayBilling(app, store)
+    val garage = GarageRepository(
+        dao, files,
+        carLimit = { store.cars.active.value.limit },
+        documentLimit = { store.documents.active.value.limit },
+        conversationLimit = { store.conversations.active.value.limit },
+    )
     val service = database.service()
     val pictures = PagePictures(files)
     val photoFinder = CarPhotoFinder()
@@ -53,7 +62,7 @@ class AppContainer(app: Application) {
     val web = WebResearch(fetcher)
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
     val serviceFinder = ServiceFinder(garage, web, llm) { language.current }
-    val notes = NoteWriter(garage, service, pictures, llm, language)
+    val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language)
 
     init {
         DocumentReader(app, dao, files, pictures).start(scope)

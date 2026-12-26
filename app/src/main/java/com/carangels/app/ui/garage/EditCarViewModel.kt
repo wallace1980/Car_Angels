@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carangels.app.data.Car
+import com.carangels.app.data.CarLimitException
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.CarSpec
 import com.carangels.app.data.DistanceUnit
@@ -59,6 +60,14 @@ class EditCarViewModel(
     var error by mutableStateOf<Throwable?>(null)
         private set
     private var busy by mutableStateOf(!isNew)
+
+    /** The number of cars allowed, when it stopped this one from being saved. */
+    var fullAt by mutableStateOf<Int?>(null)
+        private set
+
+    fun closeFull() {
+        fullAt = null
+    }
 
     val canSave get() = car.name.isNotBlank() && !busy
     val savedPhoto: File? get() = garage.photoFile(car)
@@ -148,6 +157,9 @@ class EditCarViewModel(
                 finished = true
             } catch (e: IOException) {
                 error = e
+                busy = false
+            } catch (_: CarLimitException) {
+                fullAt = garage.maxCars
                 busy = false
             }
         }

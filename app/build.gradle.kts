@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// The key that signs the app for Google Play stays outside the project, so it can never be pushed. See docs/GOOGLE_PLAY.md.
+val signing = Properties().apply {
+    val file = File(System.getProperty("user.home"), ".carangels/signing.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+// Google Play splits a bundle itself, and the build tools refuse to do both at once (issuetracker.google.com/402800800).
+val buildsBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 
 android {
     namespace = "com.carangels.app"
@@ -15,9 +26,24 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
+        // Every phone this app can run on has this processor type. Only emulators and some Chromebooks need x86_64.
+        if (buildsBundle) ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The public key of the app in Play Console. Purchases are checked with it.
+        buildConfigField("String", "PLAY_LICENSE_KEY", "\"${signing.getProperty("playLicenseKey", "")}\"")
+    }
+
+    signingConfigs {
+        if (signing.containsKey("storeFile")) {
+            create("release") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
     }
 
     buildFeatures {
@@ -38,7 +64,7 @@ android {
     // One APK for phones (with the large Qualcomm NPU libraries) and a light one for the emulator.
     splits {
         abi {
-            isEnable = true
+            isEnable = !buildsBundle
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = false
@@ -66,6 +92,8 @@ android {
         }
         release {
             buildConfigField("boolean", "PREMIUM_TEST_USER", "false")
+            // Without the key the build still works, but the result is not signed.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -110,6 +138,9 @@ dependencies {
 
     // Reads web pages for web research and website scans.
     implementation(libs.jsoup)
+
+    // Payments. Google takes the money and tells the app what was bought.
+    implementation(libs.billing)
 
     // On-device LLM runtime (CPU and GPU), plus the Qualcomm NPU libraries (arm64 only).
     implementation(libs.litertlm)

@@ -28,7 +28,7 @@ class DocumentReaderTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val database = Room.inMemoryDatabaseBuilder(context, GarageDatabase::class.java).build()
     private val files = GarageFiles(context)
-    private val garage = GarageRepository(database.dao(), files, documentLimit = { 50 }, conversationLimit = { 5 })
+    private val garage = GarageRepository(database.dao(), files, carLimit = { 2 }, documentLimit = { 50 }, conversationLimit = { 5 })
     private val scope = CoroutineScope(Job())
     private val source = File(context.filesDir, "garage/reader-test.pdf")
 
@@ -57,6 +57,8 @@ class DocumentReaderTest {
         val scanned = garage.findPages("reader-a", "Schéma du carburateur").first().page
         assertEquals(2, scanned.number)
         assertTrue(scanned.hasPicture)
+        // Every bolt keeps its own torque, although OCR reads the two columns apart.
+        assertTrue(scanned.text, "Wheel nuts 130 Nm" in scanned.text && "Hose union 14 Nm" in scanned.text)
         assertTrue(garage.findPages("reader-b", "How do I bleed the brakes?").isEmpty())
     }
 
@@ -71,6 +73,11 @@ class DocumentReaderTest {
         Canvas(scan).apply {
             drawColor(Color.WHITE)
             drawText("CARBURETTOR EXPLODED VIEW", 100f, 200f, Paint().apply { textSize = 60f })
+            val table = Paint().apply { textSize = 34f }
+            listOf("Caliper bolts" to "70 Nm", "Wheel nuts" to "130 Nm", "Hose union" to "14 Nm", "Bleed nipple" to "5 Nm").forEachIndexed { row, (name, torque) ->
+                drawText(name, 100f, 900f + row * 60, table)
+                drawText(torque, 700f, 900f + row * 60, table)
+            }
         }
         pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 2).create()).let {
             it.canvas.drawBitmap(scan, null, android.graphics.Rect(0, 0, 595, 842), null)

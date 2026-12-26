@@ -50,6 +50,80 @@ class NoteTextTest {
         assertEquals(setOf(NotePart.SUMMARY, NotePart.SAFETY), note.parts.keys)
     }
 
+    @Test fun `parts and values become table rows, however the model writes them`() {
+        val note = NoteText.parse(
+            "GOAL: Fit new pads. Check the discs. Third sentence here.\nPARTS:\n- Brake pads | 4\n- Brake fluid: DOT 4\n- Grease\nTOOLS:\n- 17 mm socket.\n- Jack\n" +
+                "VALUES:\n- Caliper bolts | 50 Nm\n- Wheel nuts – 70 lb ft\n- Disc thickness (12.5 mm)\n- Bleed screw | not given\nSTEPS:\n1. Tighten the hub nut to 200 Nm.\n2. Tighten the caliper bolts to 50 Nm.",
+        )
+        assertEquals("Fit new pads. Check the discs.", note.goal)
+        assertEquals(listOf(NoteRow("Brake pads", "4"), NoteRow("Brake fluid", "DOT 4"), NoteRow("Grease", "")), note.rows(NotePart.PARTS))
+        assertEquals(listOf("17 mm socket", "Jack"), note.tools)
+        // The hub nut only stands in a step, so it is added. The caliper bolts are already there.
+        assertEquals(
+            listOf(NoteRow("Caliper bolts", "50 Nm"), NoteRow("Wheel nuts", "70 lb ft"), NoteRow("Disc thickness", "12.5 mm"), NoteRow("Step 1", "200 Nm")),
+            note.values { "Step $it" },
+        )
+    }
+
+    @Test fun `a part is not listed again as a tool`() {
+        val note = NoteText.parse("PARTS:\n- Copper washer | new\n- Oil filter | EX-123\n- Drain plug | A\nTOOLS:\n- New copper washer\n- Oil filter (EX-123)\n- Wrench for the drain plug\n- Container")
+        assertEquals(listOf("Wrench for the drain plug", "Container"), note.tools)
+    }
+
+    @Test fun `torques in different units can be compared`() {
+        fun torque(value: String) = NoteRow("", value).torque
+        assertEquals(50.0, torque("50 Nm")!!, 0.01)
+        assertEquals(50.0, torque("50 N·m")!!, 0.01)
+        assertEquals(94.9, torque("70 lb ft")!!, 0.1)
+        assertEquals(94.9, torque("70 ft-lbs")!!, 0.1)
+        assertEquals(98.1, torque("10 kgm")!!, 0.1)
+        assertEquals(12.5, torque("12,5 Nm")!!, 0.01)
+        assertEquals(null, torque("12.5 mm"))
+        assertEquals(null, torque("DOT 4"))
+    }
+
+    @Test fun `long steps become one instruction with details`() {
+        val step = NoteText.parse("STEPS:\n1. Loosen the bolts, max. 5 mm. Hold the caliper with a wire. Do not stretch the hose!").steps.single()
+        assertEquals(NoteStep("Loosen the bolts, max. 5 mm.", listOf("Hold the caliper with a wire.", "Do not stretch the hose!")), step)
+        assertEquals(StepAction.LOOSEN, step.action)
+        // Short words with a full stop do not end a sentence.
+        assertEquals(1, NoteText.sentences("Use oil acc. Nr. Zwei for it.").size)
+    }
+
+    @Test fun `numbered lines without any heading are the steps`() {
+        val note = NoteText.parse("Here is the note.\n1. Lift the car.\n2. Remove the wheel.")
+        assertEquals(listOf("Lift the car.", "Remove the wheel."), note.steps.map { it.text })
+        assertEquals("Here is the note.", note.goal)
+    }
+
+    @Test fun `the picture of a step follows its first verb in every language`() {
+        val expected = mapOf(
+            "Loosen the wheel nuts, then lift the car." to StepAction.LOOSEN,
+            "Torque the bolts to 50 Nm" to StepAction.TIGHTEN,
+            "Desserrer les écrous de roue" to StepAction.LOOSEN,
+            "Serrer les écrous à 80 Nm" to StepAction.TIGHTEN,
+            "Déposer la roue" to StepAction.REMOVE,
+            "Vidanger l'huile" to StepAction.DRAIN,
+            "Afloja las tuercas" to StepAction.LOOSEN,
+            "Aprieta las tuercas" to StepAction.TIGHTEN,
+            "Quita la rueda" to StepAction.REMOVE,
+            "Svitare i dadi" to StepAction.LOOSEN,
+            "Pulire il disco" to StepAction.CLEAN,
+            "Sostituire il filtro" to StepAction.REPLACE,
+            "Radmuttern lösen" to StepAction.LOOSEN,
+            "Öl ablassen" to StepAction.DRAIN,
+            "Bremsflüssigkeit prüfen" to StepAction.CHECK,
+            "Bremsscheibe messen" to StepAction.MEASURE,
+            "The quick fox" to StepAction.OTHER,
+        )
+        for ((step, action) in expected) assertEquals(step, action, StepAction.of(step))
+    }
+
+    @Test fun `values with units are found for bold print`() {
+        val found = NoteText.MEASURE.findAll("Tighten to 50 Nm, gap 0.3–0.4 mm, 8,5 litres at 80 °C, 4 bolts, 3 large nuts").map { it.value }.toList()
+        assertEquals(listOf("50 Nm", "0.3–0.4 mm", "8,5 litres", "80 °C"), found)
+    }
+
     @Test fun `an answer without the form is kept as the summary`() {
         val note = NoteText.parse("Change the oil.\nUse a new filter.")
         assertEquals("", note.title)
@@ -75,5 +149,13 @@ class NoteTextTest {
         assertFalse(complete)
         assertTrue(text.length < 6_100)
         assertTrue(text.substringAfterLast("Assistant: ").startsWith("10 10"))
+    }
+
+    @Test fun `the title does not repeat the car`() {
+        fun title(text: String) = NoteText(text, emptyMap()).withoutCar(listOf("Porsche", "911 T", "Greta")).title
+        assertEquals("Remplacement des plaquettes de frein", title("Remplacement des plaquettes de frein Porsche 911 T"))
+        assertEquals("Oil change", title("Oil change for the 1970 Porsche 911 T"))
+        assertEquals("Vidange d'huile moteur", title("Vidange d'huile moteur de la Porsche"))
+        assertEquals("Porsche oil change", title("Porsche oil change"))
     }
 }

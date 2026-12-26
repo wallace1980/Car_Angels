@@ -1,5 +1,6 @@
 package com.carangels.app.ui.car
 
+import com.carangels.app.web.BrowserSearch
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -20,7 +21,6 @@ import com.carangels.app.data.SiteFile
 import com.carangels.app.data.WebPage
 import com.carangels.app.data.WebSite
 import com.carangels.app.web.WebFetcher
-import com.carangels.app.web.WebResearch
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -52,6 +52,9 @@ class CarViewModel(
 
     private val sharing = SharingStarted.WhileSubscribed(5_000)
     val car = garage.observeCar(carId).stateIn(viewModelScope, sharing, null)
+
+    /** The car's place in the garage, which decides its colour. */
+    val place = garage.observeCars().map { cars -> cars.indexOfFirst { it.car.id == carId }.takeIf { it >= 0 } }.stateIn(viewModelScope, sharing, null)
     val documents = garage.observeDocuments(carId).stateIn(viewModelScope, sharing, null)
     val pictures = container.pictures
     val engine = llm.state
@@ -134,6 +137,8 @@ class CarViewModel(
             viewModelScope.launch { llm.load(last, container.aiSettings.choice) }
         }
     }
+
+    fun photo(car: Car): File? = garage.photoFile(car)
 
     fun file(document: CarDocument): File = garage.documentFile(document)
 
@@ -221,7 +226,7 @@ class CarViewModel(
     /** What a web search receives: the make, model and year of the car, and the question. */
     private fun webQuery(car: Car?, question: String) = "${car?.identity.orEmpty()} $question".trim()
 
-    fun googleAddress(question: String): String = WebResearch.googleAddress(webQuery(car.value, question))
+    fun searchAddress(engine: BrowserSearch, question: String): String = engine.address(webQuery(car.value, question))
 
     fun startNewConversation() {
         stop()

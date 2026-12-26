@@ -128,4 +128,9 @@ class WebTest {
         )
         assertEquals(listOf(WebHit("Oil", "https://a.org/oil/")), SearchEngine.DUCKDUCKGO_LITE.hits(page))
     }
+
+    @Test fun `the browser search carries the whole question`() {
+        assertEquals("https://www.qwant.com/?t=web&q=1967+Jaguar+E-Type+%C3%B6l+%26+filter%3F", BrowserSearch.QWANT.address("1967 Jaguar E-Type öl & filter?"))
+        assertTrue(BrowserSearch.GOOGLE.address("oil").endsWith("?q=oil"))
+    }
 }

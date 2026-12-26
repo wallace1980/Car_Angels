@@ -45,6 +45,12 @@ class PageSearchTest {
         assertTrue("Rad is not a radiator", find("Rad").isEmpty())
     }
 
+    @Test fun `bleeding the brakes is known in every language`() {
+        for (question in listOf("Comment purger les freins ?", "Cómo purgar los frenos", "Come spurgare i freni", "Bremsen entlüften")) {
+            assertTrue(question, "bleed*" in PageSearch.forQuestion(question).matchQuery.split(" OR "))
+        }
+    }
+
     @Test fun `accents and word endings do not matter`() = assertEquals(listOf(5), find("reglage carburateurs"))
 
     @Test fun `unrelated questions find nothing`() {
