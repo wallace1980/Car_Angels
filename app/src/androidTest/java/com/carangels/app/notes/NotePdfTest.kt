@@ -28,7 +28,7 @@ class NotePdfTest {
 
     private val icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
 
-    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList()) = NoteContent(
+    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList(), sketches: List<Sketch> = emptyList()) = NoteContent(
         title = "Front brake pad replacement",
         facts = listOf("Scarlett · 1967 Jaguar E-Type", "25 December 2026"),
         photo = Bitmap.createBitmap(600, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) },
@@ -40,11 +40,13 @@ class NotePdfTest {
         values = others,
         safety = listOf("Support the car on stands."),
         figures = List(pictures) { NoteContent.Figure("Workshop manual, page $it", Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.LTGRAY) }) },
+        sketches = sketches,
         remarks = listOf(NoteContent.Remark("Sources", listOf("Workshop manual, page 12"))),
         words = NoteContent.Words(
             "Goal", "Steps", "Parts and fluids", "Tools", "Torques in the manual", "Other torques", "Safety",
             warning = "Check every figure.", pageNumber = { page, pages -> "Page $page of $pages" }, shortened = "This note was shortened.",
         ),
+        sketchWords = SketchWords("Tightening torques", "Tighten crosswise", "Tyre pressures", "Gaps", "Quantities", "Front", "Rear", "Drawn by the app"),
         icon = { icon },
         warningIcon = icon,
         titleFont = context.resources.getFont(R.font.jost),
@@ -78,6 +80,20 @@ class NotePdfTest {
         assertTrue(text, text.indexOf("Torques in the manual") < text.indexOf("Wheel nuts") && text.indexOf("Wheel nuts") < text.indexOf("Other torques"))
         assertTrue(text, text.indexOf("Other torques") < text.indexOf("Bleed screw") && "Not in the manual" in text)
         assertFalse("No empty table", "Other torques" in print(note(steps(3))).second)
+    }
+
+    @Test fun drawingsAreMadeFromTheValues() {
+        val sketches = listOf(
+            Sketch.WheelNuts(listOf(0, 2, 4, 1, 3), "95 Nm"),
+            Sketch.Torques(listOf(NoteRow("Caliper bolts", "50 Nm"), NoteRow("Wheel nuts", "95 Nm"))),
+            Sketch.TyrePressures("2.1 bar", "2.3 bar"),
+            Sketch.Gaps(listOf(NoteRow("Spark plug gap", "0.6 mm"))),
+            Sketch.Fluids(listOf(NoteRow("Engine oil", "8.5 l"), NoteRow("Coolant", "18 l"))),
+        )
+        val (pages, text) = print(note(steps(6), pictures = 1, sketches = sketches))
+        assertTrue(pages <= 2)
+        for (part in listOf("Tighten crosswise", "2.1 bar", "Rear", "0.6 mm", "Coolant", "Drawn by the app")) assertTrue(part, part in text)
+        assertFalse("The table of torques already has bars", "Tightening torques" in text)
     }
 
     @Test fun aLongNoteUsesTwoPagesAndLosesNoStep() {

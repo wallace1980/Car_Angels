@@ -1,12 +1,13 @@
-# Car Angels 0.6.0: analysis report
+# Car Angels 0.7.0: analysis report
 
-26 December 2026. Written for version 0.5.0 and updated for 0.6.0, which adds model updates and voice. It covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages that day, unless noted.
+27 December 2026. This version makes the assistant work like a mechanic, understands videos, builds a service timetable and offers ten models. The report covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages on 26 and 27 December 2026, unless noted.
 
 ## Summary
 
-- **The app is ready for a closed test, not yet for a public release.** All automatic tests pass and the signed release build works on virtual phones. It has never run on a real phone, and no real purchase has been made.
-- **Its place in the market is clear.** Garage apps store records but do not explain repairs. AI repair services explain repairs but run online and are mostly subscriptions. We found no product that does both on the phone itself, from the owner's own manuals.
+- **The app is ready for a closed test, not yet for a public release.** All automatic tests pass and the signed release build works on virtual phones. Version 0.6.0 was installed and opened on a real Galaxy Z Fold 3, but nobody has measured the assistant there. No real purchase has been made.
+- **Its place in the market is clear.** Garage apps store records but do not explain repairs. AI repair services explain repairs but run online and are mostly subscriptions. We found no product that does both on the phone itself, from the owner's own manuals. One new app comes close: Fixwright sells offline repair help for a one-time price, though not for collector cars.
 - **One-time prices fit**, because the app has no running costs. The full set of limits costs €32.47 once, about as much as three to four months of the closest garage app.
+- **Wrong values are now visible.** The app compares each value in an answer with its sources and marks what it cannot find. This lowers the largest risk but does not remove it.
 - **Income will be modest at first.** With 10,000 installs and a typical 2.1% of paying users, about €2,200 remains after tax and Google's fee.
 - **Test on real phones first.** Speed, heat and battery use on a phone decide whether owners keep the app, and nobody has measured them.
 
@@ -14,12 +15,15 @@
 
 ### How it is built
 
-One Android app in Kotlin with Jetpack Compose: 84 source files and about 12,900 lines. There is no server.
+One Android app in Kotlin with Jetpack Compose: 102 source files and about 16,200 lines. There is no server.
 
 | Part | Choice | Consequence |
 | --- | --- | --- |
-| Assistant | LiteRT-LM with free models of 0.6 to 3.5 GB | Private and free to run. Answers are weaker than those of large online models |
-| Documents | PDF text, or text recognition for scans, in a full-text index | Works offline. A question worded very differently can miss a page |
+| Assistant | LiteRT-LM with ten free models of 0.6 to 3.9 GB, from six makers | Private and free to run. Answers are weaker than those of large online models |
+| Processor | The app chooses NPU, graphics chip or CPU, measures the speed, and corrects itself | Nothing to set. The choice rests on rules that only a real phone can confirm |
+| Documents | PDF text or text recognition, with columns and tables kept in order, in a full-text index | Works offline. A question worded very differently can miss a page |
+| Videos | A model that sees and hears describes up to 60 moments of each video | The assistant can use them. Needs Gemma 4, and time in the background |
+| Service intervals | Read from charts, lists and sentences by fixed rules, and only then by the model | Faster and more exact than the model alone. Unusual charts can be missed |
 | Web search | DuckDuckGo, only when the owner turns it on | Free. Depends on a page that can change |
 | Model updates | Daily check at Hugging Face. The old version stays until the new one has started once | Owners get improvements early. Nobody tests a new version in this app first |
 | Voice | The phone's own speech recognition and voices | Nothing to download with the app. Quality depends on the phone |
@@ -30,20 +34,39 @@ One Android app in Kotlin with Jetpack Compose: 84 source files and about 12,900
 
 | Test | Result |
 | --- | --- |
-| Unit tests | 106 of 106 pass |
-| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store, voice | 26 of 26 pass. A simulated recogniser stands in for a person speaking |
+| Unit tests | 167 of 167 pass |
+| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store, voice | 28 of 28 pass. A simulated recogniser stands in for a person speaking |
+| Update from 0.6.0 with a garage in it | Cars, documents, conversations and services are kept |
+| Assistant with Gemma 4 E2B: a job, a value, a fault, a web question, in English and French | Works. In one French answer, steps of a second job on the same page crept in |
+| Assistant with Ministral 3 3B | Works, but took 2 to 3 minutes per answer on the virtual phone. It invented values, which the app marked |
+| A test video with three scenes and a spoken text | All scenes and the speech were understood, and a question was answered from them |
+| Service search in a test manual with a chart, and on the web for a 1970 Porsche 911 T | Four of four jobs found in the chart. Oil, valves, plugs and filters found on the web |
+| Look-up of car details for the same Porsche | Engine size, power and engine type correct |
 | Model update: an older Qwen 3 0.6B replaced by the real newer version | Works. The app loads the new version by itself |
 | Model update with a damaged file | The app closes once, then returns to the old version by itself |
 | Reading aloud in English and French, with voices stored on the phone | Works |
-| Android lint | 0 errors, 40 warnings. Most are style hints or newer library versions |
+| Android lint | 0 errors, 44 warnings. Most are style hints or newer library versions |
 | All main screens, light and dark, on a Galaxy S25 size | Checked by eye |
 | Garage, car, edit and store screens on an unfolded Galaxy Fold size | Checked by eye |
-| Texts in all five languages | Complete. Store and settings checked by eye |
+| Texts in all five languages | Complete. The new screens were checked by eye in English and French only |
 | Signed release: first start, two-car limit, store, PDF import, text recognition | Works |
-| Release code: loading a model, answer, PDF note | Works, in a copy signed with a test key |
+| Release code: loading a model, answer, PDF note, service search on the web | Works, in a copy signed with a test key |
 | Purchase without a Play account | Ends with a clear message |
 
-Time measured with Gemma 4 E2B on the virtual phone, which uses six cores of a PC and no graphics chip: 29 to 48 seconds for an answer, 17 to 31 seconds for a note. **These figures say nothing about a real phone.**
+The model updates, reading aloud and the unfolded Galaxy Fold size were tested with 0.6.0 and not repeated.
+
+Time measured with Gemma 4 E2B on the virtual phone, which uses the processor of a PC and no graphics chip: 15 to 30 seconds for an answer, 5 to 15 seconds for a service search on the web, and 76 seconds for the car details. **These figures say nothing about a real phone.**
+
+### Faults found and fixed in 0.7.0
+
+| Fault | Consequence | Fix |
+| --- | --- | --- |
+| The service search relied on the model alone | Often no result | Fixed rules read charts and lists first. The web fills the gaps |
+| Pages with two columns were read across both | Sentences of two jobs were mixed | Columns and tables are recognised by their position |
+| Videos were only known by their title | The assistant ignored them | A model watches them and writes down what happens |
+| Models invent torques, whatever they are told | **A wrong torque looks like a right one** | Values without a source are marked, and kept out of drawings and notes |
+| A question about one value got the long instructions for a job | Gemma once answered with the single word "Repair" | Such questions get short instructions, and an empty answer is asked again |
+| Some models repeat themselves without end | An endless answer that drains the battery | Two barriers stop it. The app's own has only met simulated circles so far |
 
 ### Faults found and fixed in 0.6.0
 
@@ -68,10 +91,11 @@ The brake hose torque matters most. It shows that a small model must never be th
 
 ### What has not been tested
 
-- Any real phone, and so the graphics chip, the Qualcomm NPU, heat and battery use.
+- The assistant on a real phone, and so the graphics chip, the Qualcomm NPU, heat, battery use, and the automatic choice between them.
+- Seven of the ten models: Gemma 4 E4B, Phi-4 mini, Granite 4.2, SmolLM3, Qwen 3.5 2B, Qwen 3 1.7B and Qwen 2.5.
 - Speech recognition with a person speaking, and in a noisy garage.
 - A real purchase, a refund, and restoring purchases. They need the Play Console account.
-- Android 12 to 15.
+- Android 12 to 15, except for one start on the Fold 3 with Android 15.
 - Large garages: hundreds of documents, or manuals of a thousand pages.
 - Translations by native speakers.
 
@@ -79,10 +103,10 @@ The brake hose torque matters most. It shows that a small model must never be th
 
 | Risk | Weight | Advice |
 | --- | --- | --- |
-| A wrong value or step causes damage or injury | High | Keep the manual's own table and page in every note. Have a mechanic check 30 to 50 answers |
+| A wrong value or step causes damage or injury | High | Values without a source are marked. A real value beside the wrong part is not noticed. Keep the manual's own table and page in every note, and have a mechanic check 30 to 50 answers |
 | The phone is lost, and all data with it. There is no backup | High | Add an export and import of the garage |
 | Slow or impossible on phones with little memory | High | Measure on three phones. Show the need before the download |
-| DuckDuckGo changes or blocks its page | Medium | The app then answers from the documents. Watch it, or pay for a search service later |
+| DuckDuckGo changes or blocks its page | Medium | The assistant, service search and car details then only use the documents. Watch it, or pay for a search service later |
 | Purchases are checked on the phone only | Low | A hacked phone can unlock limits. A server would cost more than it saves at this size |
 | Website scans are counted on the phone | Low | Reinstalling gives the free scan again, and bought scans are lost |
 
@@ -96,6 +120,8 @@ The brake hose torque matters most. It shows that a small model must never be th
 | [Car Collector Studio](https://carcollectorstudio.com/) | 14-day trial | €19 a month for 5 cars, €99 for 15, €149 unlimited | About value and insurance, not repair |
 | [CarCollectorz](https://carcollectorz.com/features) | Trial with a code | $199 a year | Records for collectors, on the web |
 | [Classic Curator](https://apps.apple.com/us/app/classic-curator/id6762052400) | Yes | $1.99 | iPhone |
+| [Clubsport Mobile](https://apps.apple.com/app/id6764646194) | One month | $4.99 to $39.99 a month, or once at similar prices | iPhone. Collector cars, costs and records, with an assistant for these records |
+| [Proper Miles](https://apps.apple.com/ca/app/proper-miles/id6741582105) | Yes | $12.99 to $129.99 in the Canadian store | iPhone. Checks repair quotes and values, with an "AI pocket mechanic". Two apps like this show that the market is moving |
 | [Fuelio](https://play.google.com/store/apps/details?id=com.kajda.fuelio&hl=en) | Yes | In-app purchases | Fuel and costs of everyday cars. More than 5 million downloads |
 
 ### AI repair assistants
@@ -104,6 +130,7 @@ The brake hose torque matters most. It shows that a small model must never be th
 | --- | --- | --- | --- |
 | [iFixit FixBot](https://www.ifixit.com/go/fixbot) | Limited | $8.99 a month or $79.99 a year | The strongest one: reads uploaded manuals, has voice and a known brand. Not made for collector cars |
 | [Classic Car AI](https://www.classiccarai.com/pricing) | 5 questions a day | £9 a month, announced | The closest idea: workshop manuals for classic cars, on the web |
+| [Fixwright](https://play.google.com/store/apps/details?id=com.fixwright.app) | 3-day trial | Once. No price found | **The closest in technology:** offline repair AI for Android with over 700 manuals. For repairs in general, and it sends brake work to a professional. Known to us only from a search result, as its page did not open |
 | [emanuals.ai](https://emanuals.ai/) | A few questions | Subscription. No price found | Its own library of factory manuals, with the page cited |
 
 General assistants such as ChatGPT, Gemini and Claude can also read a manual, and many owners already have one. They are the real alternative for most people.
@@ -112,14 +139,16 @@ General assistants such as ChatGPT, Gemini and Claude can also read a manual, an
 
 | Stronger | Weaker |
 | --- | --- |
-| Works in a garage without a connection | Small models make more mistakes |
+| Works in a garage without a connection | Small models make more mistakes, even if invented values are marked |
 | Manuals, photos and chassis numbers stay on the phone | No backup and no use on a second device |
-| Notes made for the workshop, with drawings and torques from the manual | The owner must supply the manuals |
+| Notes made for the workshop, with drawings and torques from the manual | The owner must supply the manuals. Fixwright brings its own |
+| Understands the owner's own videos and photos | Only with Gemma 4, and slowly in the background |
+| A service timetable from the car's own manual | Intervals need the owner's check |
 | No subscription | No brand, no reviews, Android only |
 | Five languages, and inspection rules for 12 countries | Voice not yet tested in a real garage |
-| Garage, service plan and assistant in one app | Needs a recent phone and up to 3.5 GB of storage |
+| Garage, service plan and assistant in one app | Needs a recent phone and up to 3.9 GB of storage |
 
-**The best position:** the private workshop assistant that works offline, for owners who already have the manuals of an older car. Competing on answer quality with online services would fail.
+**The best position:** the private workshop assistant that works offline, for owners who already have the manuals of an older car. "Offline" alone no longer sets the app apart, so its message should start with the owner's own car: its manuals, its service timetable, its notes. Competing on answer quality with online services would fail.
 
 ## 3. Business analysis
 
@@ -145,6 +174,8 @@ Why these prices:
 3. **Documents come second**, because they make the assistant useful. Conversations are cheap, because deleting an old one is an easy way around the limit.
 4. **Nobody pays twice.** Owners who move up from option 1 pay only the difference, and never more in total than for option 2 at once.
 5. **Google converts the prices.** They can be changed in Play Console without a new version.
+
+Version 0.7.0 does not change these prices. The new functions run on the phone too, so they cost nothing after the sale, and they stay free. They are what convinces an owner during the first two cars and 50 documents. Two of them could support a higher price later, once they have proved themselves on real phones: the timetable and the look-up of car details.
 
 ### What remains of a sale
 
@@ -186,9 +217,10 @@ To keep €10,000 in a year, the app needs about 940 paying owners. At 2.1%, tha
 
 ## 4. Recommended order of work
 
-1. Test on a Galaxy Fold 3 and on a phone with a Snapdragon 8 Gen 2 or newer. Measure speed, heat and battery use.
+1. Test the assistant on the Galaxy Z Fold 3 and on a phone with a Snapdragon 8 Gen 2 or newer. Measure speed, heat and battery use, and compare the automatic choice with the other processors.
 2. Create the Play Console products and make a test purchase. See [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md).
 3. Add an export and import of the garage, and a button to report an answer.
-4. Ask a mechanic to check 30 to 50 answers and notes from real manuals.
-5. Run the closed test through one or two owners' clubs. Google asks new personal accounts for [12 testers during 14 days](https://support.google.com/googleplay/android-developer/answer/14151465).
-6. Decide about the free limit and a backup subscription from what those testers do.
+4. Try Fixwright, the closest competitor, on the same questions.
+5. Ask a mechanic to check 30 to 50 answers and notes from real manuals.
+6. Run the closed test through one or two owners' clubs. Google asks new personal accounts for [12 testers during 14 days](https://support.google.com/googleplay/android-developer/answer/14151465).
+7. Decide about the free limit and a backup subscription from what those testers do.

@@ -1,17 +1,10 @@
 package com.carangels.app.data
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Rect
 import android.util.Log
-import com.google.android.gms.tasks.Tasks
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
-import com.tom_roush.pdfbox.text.PDFTextStripper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +14,8 @@ import java.io.File
 
 /**
  * Reads every document once, in the background and on the phone, so its pages can be searched.
- * Text comes from the PDF itself when it has any, and from OCR for scanned pages and photos.
+ * Text comes from the PDF itself when it has any, and from text recognition for scanned pages, photos, the labels in
+ * drawings and the pictures of a video. [DocumentStudy] later adds what the model sees and hears.
  */
 class DocumentReader(
     private val context: Context,
@@ -29,11 +23,13 @@ class DocumentReader(
     private val files: GarageFiles,
     private val pictures: PagePictures,
 ) {
-    private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val ocr = PageOcr()
 
     fun start(scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) {
             PDFBoxResourceLoader.init(context)
+            // Documents that an older version of the app read less well. Their pages stay usable until they are replaced.
+            dao.readAgain(VERSION)
             dao.observeNextToRead().filterNotNull().collect { read(it.id) }
         }
     }
@@ -45,10 +41,10 @@ class DocumentReader(
             when (document.kind) {
                 DocumentKind.PDF -> readPdf(document)
                 DocumentKind.IMAGE -> {
-                    val text = pictures.load(document, page = 1, width = OCR_WIDTH)?.let(::recognize).orEmpty()
+                    val text = pictures.load(document, page = 1, width = OCR_WIDTH)?.let(ocr::text).orEmpty()
                     dao.addPage(document.page(1, "${document.title}\n$text", hasPicture = true))
                 }
-                DocumentKind.VIDEO -> dao.addPage(document.page(1, document.title, hasPicture = true))
+                DocumentKind.VIDEO -> readVideo(document)
             }
             ReadState.READY
         } catch (e: CancellationException) {
@@ -57,28 +53,60 @@ class DocumentReader(
             Log.w(TAG, "Could not read a ${document.kind}", e)
             ReadState.FAILED
         }
-        dao.setReadState(documentId, state)
+        dao.finishReading(documentId, state, VERSION)
     }
 
     private suspend fun readPdf(document: CarDocument) {
         val count = pictures.pageCount(document)
         openText(files.document(document)).use { pdf ->
+            val text = pdf?.let(::PdfText)
             for (number in document.pagesRead + 1..count) {
                 if (dao.document(document.id) == null) return // Deleted meanwhile.
                 // Noted before reading: if a damaged page crashes the app, the next launch continues after it.
                 dao.setProgress(document.id, count, number)
-                val printed = pdf?.let { textOf(it, number) }.orEmpty()
-                val scanned = printed.trim().length < MIN_PRINTED_TEXT
-                val text = if (scanned) {
-                    pictures.load(document, number, OCR_WIDTH)?.let(::recognize).orEmpty()
-                } else {
-                    printed
-                }
-                val hasPicture = text.length < SPARSE_TEXT || CAPTION.containsMatchIn(text) ||
-                    (!scanned && pdf != null && hasImage(pdf, number))
-                dao.addPage(document.page(number, text, hasPicture))
+                dao.addPage(pdfPage(document, text, number))
             }
         }
+    }
+
+    private fun pdfPage(document: CarDocument, pdf: PdfText?, number: Int): DocumentPage {
+        val printed = pdf?.page(number).orEmpty()
+        val scanned = printed.trim().length < MIN_PRINTED_TEXT
+        val hasImage = !scanned && pdf?.hasImage(number) == true
+        val text = when {
+            scanned -> pictures.load(document, number, OCR_WIDTH)?.let(ocr::text).orEmpty()
+            // Manuals often print the labels of a drawing, or a whole table, as part of a picture.
+            hasImage -> listOf(printed, pictures.load(document, number, OCR_WIDTH)?.let { inPictures(it, printed) }.orEmpty())
+                .filter { it.isNotBlank() }.joinToString("\n")
+            else -> printed
+        }
+        val hasPicture = hasImage || text.length < SPARSE_TEXT || CAPTION.containsMatchIn(text)
+        return document.page(number, listOfNotNull(pdf?.section(number), text).joinToString("\n"), hasPicture)
+    }
+
+    /** The text that is on the page but not in the PDF's own text. */
+    private fun inPictures(page: android.graphics.Bitmap, printed: String): String {
+        val known = words(printed).toSet()
+        return PageOcr.order(ocr.lines(page).filter { line -> words(line.text).let { words -> words.isNotEmpty() && words.count { it !in known } * 2 > words.size } })
+    }
+
+    private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+    private suspend fun readVideo(document: CarDocument) {
+        val video = VideoReader(files.document(document))
+        val seconds = video.seconds
+        val kept = mutableListOf<Int>()
+        video.moments(OCR_WIDTH / 2) { second, picture ->
+            if (dao.document(document.id) == null) return@moments false
+            dao.setProgress(document.id, VideoReader.page(seconds), VideoReader.page(second))
+            val number = VideoReader.page(second)
+            // The title on every moment, because it often is the only word about the job.
+            dao.addPage(document.page(number, "${document.title}\n${ocr.text(picture)}".trim(), hasPicture = true))
+            kept += number
+            true
+        }
+        if (kept.isEmpty()) dao.addPage(document.page(1, document.title, hasPicture = true)).also { kept += 1 }
+        dao.keepPages(document.id, kept)
     }
 
     /** Null when the PDF is too damaged or large for the text extractor. Its pages then go through OCR. */
@@ -92,39 +120,17 @@ class DocumentReader(
         null
     }
 
-    private fun textOf(pdf: PDDocument, number: Int): String = try {
-        PDFTextStripper().apply {
-            startPage = number
-            endPage = number
-            sortByPosition = true
-        }.getText(pdf)
-    } catch (e: Exception) {
-        Log.w(TAG, "Page $number has no usable text", e)
-        ""
-    }
-
-    private fun hasImage(pdf: PDDocument, number: Int): Boolean = runCatching {
-        val resources = pdf.getPage(number - 1).resources ?: return false
-        resources.xObjectNames.any(resources::isImageXObject)
-    }.getOrDefault(false)
-
-    private fun recognize(bitmap: Bitmap): String {
-        val found = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)))
-        return PageRows.text(found.textBlocks.flatMap { it.lines }.map { line ->
-            val box = line.boundingBox ?: Rect()
-            TextLine(line.text, box.left, box.top, box.right, box.bottom)
-        })
-    }
-
     private fun CarDocument.page(number: Int, text: String, hasPicture: Boolean) =
         DocumentPage(documentId = id, carId = carId, number = number, text = text, hasPicture = hasPicture)
 
-    private companion object {
-        const val TAG = "DocumentReader"
-        const val OCR_WIDTH = 1600
-        const val MIN_PRINTED_TEXT = 30
-        const val SPARSE_TEXT = 500
-        val CAPTION = Regex(
+    companion object {
+        /** Goes up when reading gets better, so documents already in the garage are read again. */
+        const val VERSION = 2
+        private const val TAG = "DocumentReader"
+        private const val OCR_WIDTH = 1600
+        private const val MIN_PRINTED_TEXT = 30
+        private const val SPARSE_TEXT = 500
+        private val CAPTION = Regex(
             """\b(fig(ure|\.)?\s*\d|diagram|schematic|exploded|wiring|illustration|sch[ée]ma|vue [ée]clat[ée]e|planche)""",
             RegexOption.IGNORE_CASE,
         )

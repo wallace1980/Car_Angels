@@ -1,6 +1,5 @@
 package com.carangels.app.ui.car
 
-import com.carangels.app.web.BrowserSearch
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -14,20 +13,29 @@ import com.carangels.app.ai.ChatRequest
 import com.carangels.app.ai.EngineState
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarDocument
+import com.carangels.app.data.CarSpec
 import com.carangels.app.data.ChatMessage
 import com.carangels.app.data.ChatRole
 import com.carangels.app.data.DocumentLimitException
+import com.carangels.app.data.DocumentStudy
+import com.carangels.app.data.FoundPage
+import com.carangels.app.data.MessagePicture
 import com.carangels.app.data.Note
 import com.carangels.app.data.SiteFile
 import com.carangels.app.data.WebPage
+import com.carangels.app.data.WebPicture
 import com.carangels.app.data.WebSite
+import com.carangels.app.notes.ValueCheck
 import com.carangels.app.voice.ListenProblem
 import com.carangels.app.voice.SentenceReader
 import com.carangels.app.voice.Speaker
+import com.carangels.app.web.BrowserSearch
 import com.carangels.app.web.WebFetcher
+import com.carangels.app.web.WebFindings
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +48,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Everything about a single car. The id is fixed for the life of the screen. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -108,6 +117,13 @@ class CarViewModel(
     val links = conversationId.flatMapLatest { if (it == null) flowOf(emptyList()) else garage.observeLinks(it) }
         .stateIn(viewModelScope, sharing, emptyList())
 
+    /** Drawings and photos from web pages, below the answers they came with. */
+    val webPictures = conversationId.flatMapLatest { if (it == null) flowOf(emptyList()) else garage.observePictures(it) }
+        .stateIn(viewModelScope, sharing, emptyList())
+
+    /** What the assistant is looking at or listening to in the background, or null. */
+    val study = container.study.progress
+
     /** The web switch of a conversation that is not stored yet. */
     var newUsesWeb by mutableStateOf(false)
         private set
@@ -155,13 +171,15 @@ class CarViewModel(
         // Bring back the model used last time.
         val last = container.models.models.value.find { it.name == container.aiSettings.lastModel }
         if (last != null && llm.state.value == EngineState.Idle) {
-            viewModelScope.launch { llm.load(last, container.aiSettings.choice) }
+            viewModelScope.launch { llm.load(last) }
         }
     }
 
     fun photo(car: Car): File? = garage.photoFile(car)
 
     fun file(document: CarDocument): File = garage.documentFile(document)
+
+    fun file(picture: MessagePicture): File = garage.pictureFile(carId, picture)
 
     fun addDocuments(sources: List<Uri>) {
         viewModelScope.launch {
@@ -271,7 +289,7 @@ class CarViewModel(
 
     fun deleteConversation(id: Long) {
         if (conversation.value?.id == id) stop()
-        viewModelScope.launch { garage.deleteConversation(id) }
+        viewModelScope.launch { garage.deleteConversation(carId, id) }
     }
 
     fun setUseWeb(on: Boolean) {
@@ -292,22 +310,35 @@ class CarViewModel(
                 val id = current?.id ?: garage.startConversation(carId, question.take(MAX_TITLE), useWeb).also { choice.value = it }
 
                 val car = checkNotNull(garage.car(carId))
-                // Web pages need room in the model's memory, so fewer old messages and document pages fit.
-                val history = CarPrompt.history(garage.observeMessages(id).first(), pairs = if (useWeb) 1 else 2)
+                val room = CarPrompt.room(checkNotNull(llm.state.value as? EngineState.Ready) { "no model is loaded" }, useWeb)
+                val history = CarPrompt.history(garage.observeMessages(id).first(), room.pairs)
                 val words = language.resources()
+                val specs = garage.observeSpecs(carId).first()
                 val instructions = CarPrompt.instructions(
                     car,
-                    garage.observeSpecs(carId).first(),
+                    specs,
                     garage.observeDocuments(carId).first(),
                     service.observeInspections(carId).first().firstOrNull()?.faults.orEmpty().filterNot { it.fixed }.map { it.description },
                     language.current,
+                    CarPrompt.asksForFact(question),
                 ) { words.getString(it.field.label) }
-                val pages = if (useWeb) garage.findPages(carId, question, forText = 2, extraPictures = 1) else garage.findPages(carId, question)
+                val pages = garage.findPages(carId, question, room.pages, room.pictures, room.excerpt)
                 garage.addMessage(id, ChatRole.OWNER, question)
-                val found = if (useWeb) searchWeb(car, question) else null
+                val found = if (useWeb) searchWeb(car, question, room) else null
+                val looksAt = withContext(Dispatchers.IO) {
+                    pages.withIndex().filter { it.value.page.hasPicture }.take(room.looksAt).mapNotNull { (index, it) ->
+                        pictures.load(it.document, it.page.number, LOOK_WIDTH)?.let { bitmap -> index + 1 to DocumentStudy.jpeg(bitmap) }
+                    }
+                }
                 val sentences = SentenceReader()
                 var aloud = false
-                llm.reply(ChatRequest(instructions, history, CarPrompt.question(question, pages, found))).collect {
+                val request = ChatRequest(
+                    instructions, history, CarPrompt.question(question, pages, found?.pages, looksAt.map { it.first }),
+                    pictures = looksAt.map { it.second }, limit = room.answer,
+                )
+                val check = ValueCheck(sources(car, specs, question, pages, found?.pages.orEmpty()))
+                suspend fun answer(request: ChatRequest) = llm.reply(request).collect { written ->
+                    val it = check.mark(written, finished = false)
                     draft = it
                     if (!aloud && voice.readAloud.value && it.isNotBlank()) {
                         aloud = true
@@ -315,8 +346,13 @@ class CarViewModel(
                     }
                     if (aloud) sentences.next(it, finished = false).forEach(speaker::add)
                 }
-                draft?.takeIf { it.isNotBlank() }?.let {
-                    val message = garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, found.orEmpty())
+                answer(request)
+                // The old messages are what distracts a small model most.
+                if (draft?.let(CarPrompt::saysNothing) == true) answer(request.copy(history = emptyList()))
+                draft?.takeIf { it.isNotBlank() }?.let(check::mark)?.let {
+                    val message = garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, found?.pages.orEmpty())
+                    // The number of a web page follows after those of the documents.
+                    if (found != null) garage.addPictures(carId, message, found.pictures.map { WebPicture(it.caption, it.pageUrl, it.jpeg, if (it.source > 0) pages.size + it.source else 0) })
                     if (aloud) {
                         sentences.next(it, finished = true).forEach(speaker::add)
                         speaker.rename(message)
@@ -336,15 +372,19 @@ class CarViewModel(
         }
     }
 
+    /** Everything a value in the answer may come from. */
+    private fun sources(car: Car, specs: List<CarSpec>, question: String, pages: List<FoundPage>, web: List<WebPage>): List<String> =
+        pages.map { it.excerpt } + web.map { it.excerpt } + specs.map { it.value } + car.engine + car.description + question
+
     /** Only the make, model, year and the question leave the phone. Without a connection the answer uses the documents. */
-    private suspend fun searchWeb(car: Car, question: String): List<WebPage> {
+    private suspend fun searchWeb(car: Car, question: String, room: CarPrompt.Room): WebFindings {
         searchingWeb = true
         return try {
-            web.read(query = webQuery(car, question), topic = question)
+            web.readWithPictures(query = webQuery(car, question), topic = question, pages = room.webPages, excerpt = room.webExcerpt)
         } catch (e: IOException) {
             Log.w("CarViewModel", "Web research failed", e)
             webFailed = true
-            emptyList()
+            WebFindings(emptyList(), emptyList())
         } finally {
             searchingWeb = false
         }
@@ -403,5 +443,8 @@ class CarViewModel(
     private companion object {
         const val NEW = 0L
         const val MAX_TITLE = 60
+
+        /** Enough to read the labels of a drawing. */
+        const val LOOK_WIDTH = 1024
     }
 }

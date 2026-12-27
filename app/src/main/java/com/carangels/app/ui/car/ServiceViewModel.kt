@@ -16,10 +16,14 @@ import com.carangels.app.data.OdometerReading
 import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ServiceRecord
 import com.carangels.app.service.Due
+import com.carangels.app.service.FindStep
 import com.carangels.app.service.FoundService
+import com.carangels.app.service.FoundServices
 import com.carangels.app.service.InspectionRule
 import com.carangels.app.service.InspectionRules
 import com.carangels.app.service.ServicePlan
+import com.carangels.app.service.ServiceText
+import com.carangels.app.service.Timetable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,12 +43,14 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
         val inspections: List<InspectionWithFaults>,
         val rule: InspectionRule?,
         val nextInspection: LocalDate?,
+        val byDistance: Timetable?,
+        val byDate: Timetable?,
     )
 
     /** What a search for services is doing. */
     sealed interface Search {
-        data class Running(val page: Int, val pages: Int) : Search
-        data class Found(val services: List<FoundService>) : Search
+        data class Running(val step: FindStep) : Search
+        data class Found(val result: FoundServices) : Search
         data class Failed(val reason: Throwable) : Search
     }
 
@@ -61,9 +67,11 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
         val today = LocalDate.now()
         val kmPerYear = ServicePlan.kmPerYear(readings)
         val rule = InspectionRules.forCar(car, today)
+        val plan = ServicePlan.of(services, car.odometerKm, kmPerYear, today)
         State(
-            car, ServicePlan.of(services, car.odometerKm, kmPerYear, today), readings, kmPerYear, inspections, rule,
+            car, plan, readings, kmPerYear, inspections, rule,
             InspectionRules.nextDue(inspections.firstOrNull()?.inspection, rule, today),
+            Timetable.byDistance(car, plan), Timetable.byDate(plan, kmPerYear, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -74,18 +82,19 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
         private set
     private var searching: Job? = null
 
-    fun findInDocuments() = find { car, progress -> finder.inDocuments(car, progress) }
+    /** Whether the web may complete what the documents say. */
+    var useWeb by mutableStateOf(true)
 
-    fun findOnWeb() = find { car, progress -> finder.onWeb(car, progress) }
-
-    private fun find(look: suspend (Car, (Int, Int) -> Unit) -> List<FoundService>) {
+    /** Builds the timetable from the documents, and from the web when [useWeb] is on. */
+    fun find() {
         if (search is Search.Running) return
-        search = Search.Running(0, 0)
+        search = Search.Running(FindStep.Choosing)
         searching = viewModelScope.launch {
             search = try {
                 val car = checkNotNull(garage.car(carId))
-                val known = state.value?.plan.orEmpty().map { it.service.item.title.lowercase() }.toSet()
-                Search.Found(look(car) { page, pages -> search = Search.Running(page, pages) }.filter { it.task.title.lowercase() !in known })
+                val known = state.value?.plan.orEmpty().map { ServiceText.key(it.service.item.title) }.toSet()
+                val result = finder.find(car, useWeb) { search = Search.Running(it) }
+                Search.Found(FoundServices(result.services.filter { ServiceText.key(it.task.title) !in known }, result.webFailed))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

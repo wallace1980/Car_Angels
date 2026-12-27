@@ -4,12 +4,12 @@ One Gradle module, `app`, in eight packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
-| `data` | Room database, files on disk, document reading and search, car photos, store limits |
+| `data` | Room database, files on disk, reading and searching documents and videos, lists for the car form, car photos, store limits |
 | `billing` | Products and prices, and Google Play Billing |
-| `web` | Page reader, web search, website scanner |
-| `notes` | Writing a job card from a conversation, finding values and drawings in the manual, and printing the PDF |
-| `service` | Due dates, inspection rules, finding services in text |
-| `ai` | Hardware probe, accelerator choice, model catalog, downloads and updates, LLM engine, per-car prompt |
+| `web` | Page reader, web search, pictures of web pages, website scanner |
+| `notes` | Everything made from an answer: its layout, drawings, checked values, and the job card as a PDF |
+| `service` | Due dates, timetable, inspection rules, finding services and car details in text |
+| `ai` | Hardware probe, automatic choice of the processor, model catalog, downloads and updates, LLM engine, loop protection, per-car prompt |
 | `voice` | Listening to a question, reading answers aloud |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings`. Colours in `theme`, shared shapes in `Look.kt` |
 
@@ -49,7 +49,7 @@ The font is Jost ([SIL Open Font License](licenses/Jost-OFL.txt)). The icons are
 
 ## Using the phone's hardware
 
-The runtime is [LiteRT-LM](https://developers.google.com/edge/litert-lm/android). `InferencePlanner` decides what to try:
+The runtime is [LiteRT-LM](https://developers.google.com/edge/litert-lm/android). `InferencePlanner` decides alone how a model runs. The owner has nothing to set:
 
 | Model file | Order |
 | --- | --- |
@@ -59,9 +59,12 @@ The runtime is [LiteRT-LM](https://developers.google.com/edge/litert-lm/android)
 
 - **NPU:** it only runs models compiled for its exact chip. The Galaxy S25 is `SM8750`. The arm64 APK includes the Qualcomm libraries for Snapdragon 8 Gen 2 and newer.
 - **GPU:** requires OpenCL, checked at run time.
-- **CPU:** uses up to six fast cores and leaves two for the interface.
-- **Memory:** a model larger than 60% of the phone's memory is refused.
-- **Crashes:** a driver fault can kill the app. Each attempt is recorded first, so automatic mode avoids an accelerator that crashed last time.
+- **CPU:** uses up to six fast cores and leaves two for the interface. A hot phone, or one in power saving mode, uses half of them, because a phone that has to cool down slows all cores.
+- **Speed:** `LiteRtLlmEngine` measures each longer answer. When a usual answer would take more than 90 seconds on the GPU, the next start tries the CPU once, and from then on the faster one is used.
+- **Memory:** a model larger than 60% of the phone's memory is refused. Phones that report at least 10 GB get a context of 8,192 tokens when the model allows it, others 4,096.
+- **Crashes:** a driver fault can kill the app. Each attempt is recorded first, so an accelerator that crashed last time is avoided.
+
+`LoadingProgress` estimates how long a start takes from the last start of the same model, or from its size. The runtime reports no progress.
 
 **The NPU and GPU paths have not been run on a real phone yet.** The emulator has neither.
 
@@ -76,15 +79,19 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 
 ## From a manual to an illustrated answer
 
-1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed. Text recognition returns the columns of a table one after the other, so `PageRows` puts each value back beside its name.
+1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed. `PageLayout` uses the position of each piece of text to read columns one after the other and tables row by row, with ` | ` between the cells. `PageRows` does this for text recognition.
 2. **Store:** each page is a row in `pages`, with a full-text index.
 3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common workshop synonyms in the five languages, so a question in one language finds a manual in another.
-4. **Prompt:** `CarPrompt` adds the best three pages as numbered excerpts, and asks the model to cite them.
-5. **Show:** the pages used, plus up to two pages that mostly hold drawings, appear under the answer. `PagePictures` draws them from the original document, so the model never invents a schematic.
+4. **Prompt:** `CarPrompt.room` decides how many pages fit the model's memory. `CarPrompt` adds them as numbered excerpts, and asks for a mechanic's guidance with citations. `asksForFact` recognises a question about one value and then leaves out the instructions for a job. With them, Gemma answered such questions with a word from the template.
+5. **Look:** a model that can see also gets one or two of the pages as pictures.
+6. **Protect:** `LoopGuard` stops an answer that goes in circles. The runtime's own rule against repetition is the first barrier. `ValueCheck` marks values that no source contains.
+7. **Show:** `AnswerBlocks` turns the answer into steps and tables. `Sketch` draws torques, tyre pressures, fluids and wheel nut orders from its values, never from marked ones. The pages used appear below. `PagePictures` draws them from the original document, so the model never invents a schematic.
 
-The model reads text only. It does not look at the drawings.
+## Videos and photos
 
-With web search on, `WebResearch` adds excerpts from up to three web pages after the document pages, with the next numbers. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree. `SearchEngine` lists the engines in the order they are tried. Before adding one, check that its `robots.txt` allows programs.
+`VideoReader` picks the moments of a video where the picture changes, at most 60, and takes the sound between them. `DocumentStudy` lets a model with `senses` describe each moment and write down what is said. The result is stored like a page, so any model can use it later. It runs in the background and stops as soon as the owner asks something.
+
+With web search on, `WebResearch` adds excerpts from up to four web pages after the document pages, with the next numbers. `PageImages` chooses pictures of these pages by the words around them. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree. `SearchEngine` lists the engines in the order they are tried. Before adding one, check that its `robots.txt` allows programs.
 
 ## Distances
 
@@ -101,7 +108,10 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 
 ## Service
 
-- `ServiceFinder` gives the model one page at a time and asks for lines like `job | number | unit`. `ServiceText.parse` drops every line whose number or unit is not printed on that page, because small models invent intervals. Web pages must also name the car's model.
+- `ScheduleReader` finds jobs and intervals without the model: in charts with a tick for each distance, in lists below "Every 6,000 miles", and in sentences. It runs first on the car's documents and on web pages.
+- `ServiceFinder` chooses the pages. Only pages where `ScheduleReader` finds little go to the model, one at a time, with the question for lines like `job | number | unit`. `ServiceText.parse` drops every line whose number or unit is not printed on that page, because small models invent intervals. Web pages must name the car's model, and its years when any page does.
+- `Timetable` puts the jobs into eight stops, by distance or by quarter. A job that was never logged belongs to the next stop.
+- `SpecFinder` fills in the car's details in the same way: the model copies, and a value that is not printed in the text is dropped. It never looks for chassis, engine or gearbox numbers.
 - `ServicePlan` works out what is due from the last time a job was done. Distance and time both count, and the one closest to its end decides.
 - `InspectionRules` is a table in code. When a law changes, update the rule, its note in `strings.xml`, and `CHECKED`. A date from the owner's certificate always wins over the rule.
 
@@ -112,7 +122,8 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 3. `ManualValues` reads the torques and other values from the text of the cited pages. They go into the note without passing through the model. It also finds the manual's name for each torque in a step.
 4. `PageFigures` cuts the drawings out of the cited pages. `FigureFinder` looks for areas that hold lines and little text.
 5. `StepAction` picks the symbol of a step from its verb, in five languages.
-6. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds two pages.
+6. `SketchDrawer` draws the same sketches as in the conversation.
+7. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds two pages.
 
 **Never let the model be the only source of a safety value.** An earlier version printed the torque of the wheel nuts for a brake hose.
 
@@ -163,5 +174,4 @@ A garage that is over a limit keeps all its cars and documents. Only adding more
 - Export and import of the garage, as there is no backup.
 - A button to report an answer, which Google Play requires for AI apps.
 - Search by meaning with an on-device embedding model, for questions worded differently from the manual.
-- Send page pictures to a model that accepts images, through LiteRT-LM's `visionBackend`.
-- Extract key frames and speech from videos.
+- Models compiled for the NPU of common phones, offered only to those phones.

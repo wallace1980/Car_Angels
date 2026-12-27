@@ -1,7 +1,9 @@
 package com.carangels.app.notes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ManualValuesTest {
@@ -33,6 +35,14 @@ class ManualValuesTest {
 
     @Test fun `a value in two units is one row`() =
         assertEquals(listOf(NoteRow("Sump plug", "40 Nm / 30 lb ft")), ManualValues(listOf("Sump plug 40 Nm (30 lb ft)")).rows)
+
+    @Test fun `a sentence over two lines keeps its value`() {
+        val page = ManualValues(listOf("Lower the car until the tyre touches the\nground, then tighten the five wheel nuts\ncrosswise in two passes to 80 Nm.\nTighten the hose union to 14 Nm and the\nbleed nipple to 9 Nm but not any more.\nit weighs 20 kg"))
+        assertEquals(listOf("Tighten the five wheel nuts crosswise in two passes", "Tighten the hose union", "Bleed nipple"), page.rows.map { it.name })
+        assertEquals("Bleed nipple", page.nameOf("9 Nm"))
+        assertTrue(page.contains("20 kg"))
+        assertFalse(page.contains("90 Nm"))
+    }
 
     @Test fun `does not know values that are not in the manual`() {
         assertNull(manual.nameOf("14 Nm"))

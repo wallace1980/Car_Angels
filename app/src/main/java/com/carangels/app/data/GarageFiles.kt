@@ -15,6 +15,7 @@ import java.util.UUID
  *     files/garage/<carId>/<photo>
  *     files/garage/<carId>/documents/<file>
  *     files/garage/<carId>/notes/<file>
+ *     files/garage/<carId>/web/<file>
  */
 class GarageFiles(private val context: Context) {
     private val root = File(context.filesDir, "garage")
@@ -26,6 +27,15 @@ class GarageFiles(private val context: Context) {
     fun document(document: CarDocument): File = File(carFolder(document.carId), "documents/${document.fileName}")
 
     fun note(note: Note): File = File(carFolder(note.carId), "notes/${note.fileName}")
+
+    fun picture(carId: String, fileName: String): File = File(carFolder(carId), "web/$fileName")
+
+    /** Keeps a picture from a web page. */
+    fun savePicture(carId: String, jpeg: ByteArray): String {
+        val name = "${UUID.randomUUID()}.jpg"
+        picture(carId, name).apply { parentFile?.mkdirs() }.writeBytes(jpeg)
+        return name
+    }
 
     /** Copies a photo in under a new name, so image caches never show the previous one. */
     fun importPhoto(carId: String, source: Uri): String {

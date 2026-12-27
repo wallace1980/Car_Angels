@@ -19,7 +19,7 @@ class PagePictures(private val files: GarageFiles) {
         when (kind) {
             DocumentKind.PDF -> pdfPage(file, page, width)
             DocumentKind.IMAGE -> photo(file, width)
-            DocumentKind.VIDEO -> videoFrame(file, width)
+            DocumentKind.VIDEO -> videoFrame(file, page, width)
         }
     } catch (e: Exception) { // Damaged files make these Android classes fail in many different ways.
         Log.w("PagePictures", "Could not show page $page of a $kind", e)
@@ -51,9 +51,10 @@ class PagePictures(private val files: GarageFiles) {
             }
         }
 
-    private fun videoFrame(file: File, width: Int): Bitmap? = MediaMetadataRetriever().use {
+    private fun videoFrame(file: File, page: Int, width: Int): Bitmap? = MediaMetadataRetriever().use {
         it.setDataSource(file.path)
-        it.getScaledFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, width, width)
+        // Many videos start with a black picture.
+        it.getScaledFrameAtTime(maxOf(500_000L, VideoReader.second(page) * 1_000_000L), MediaMetadataRetriever.OPTION_CLOSEST, width, width)
     }
 
     private fun <T> openPdf(file: File, block: (PdfRenderer) -> T): T =

@@ -110,7 +110,7 @@ class Speaker(private val app: Context, private val language: LanguageSetting) {
         val words = language.resources()
         val text = SpokenText.clean(
             sentence,
-            UnitWords(words.getString(R.string.speech_nm), words.getString(R.string.speech_ftlb), words.getString(R.string.speech_kgm), words.getString(R.string.speech_to)),
+            UnitWords(words.getString(R.string.speech_nm), words.getString(R.string.speech_ftlb), words.getString(R.string.speech_kgm), words.getString(R.string.speech_to), words.getString(R.string.speak_unchecked)),
         )
         if (text.none(Char::isLetterOrDigit)) return
         text.chunked(TextToSpeech.getMaxSpeechInputLength() - 1).forEach { if (ready) speak(it) else early += it }

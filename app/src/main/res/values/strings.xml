@@ -67,9 +67,7 @@
     <string name="engine_npu_available">Available with models built for %s</string>
     <string name="engine_npu_unavailable">Not supported on this chip</string>
     <string name="engine_storage">Free storage</string>
-    <string name="engine_run_on">Run on</string>
-    <string name="engine_auto">Auto</string>
-    <string name="engine_skipped">Auto skips the %s because the app closed while loading a model on it. Choose it above and load again to retry.</string>
+    <string name="engine_skipped">The app avoids the %s for now, because it closed while loading a model there.</string>
     <string name="engine_load">Load</string>
     <string name="engine_unload">Unload</string>
     <string name="engine_loading">Loading on %s</string>
@@ -152,9 +150,8 @@
     <string name="store_included">Included for free</string>
     <string name="store_in_use">In use</string>
     <string name="store_use">Use</string>
-    <string name="engine_run_on_body">Auto tries the fastest part of the phone first. A change applies the next time you load a model.</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Your documents, photos, conversations and notes stay on this phone. The app goes online only for these things: to download models from Hugging Face and look there for new versions; to search Wikimedia Commons for photos, using the make, model and year; to scan a website and import files from it when you ask for it; and for web research when you turn it on, which sends the make, model, year and your question to the search engine DuckDuckGo and opens the pages found. A search on Google or Qwant only opens in your browser when you tap it. Your voice is recognised on the phone when it can do that. If it cannot, the app asks you before its speech service may send your voice over the internet. Answers are read aloud without the internet. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
+    <string name="privacy_body">Your documents, photos, conversations and notes stay on this phone. The app goes online only for these things: to download models from Hugging Face and look there for new versions; to search Wikimedia Commons for photos, using the make, model and year; to scan a website and import files from it when you ask for it; for web research when you turn it on, which sends the make, model, year and your question to the search engine DuckDuckGo and opens the pages found, with their pictures; and to look up services or technical details on the web, which sends DuckDuckGo the make, model and year, but never the chassis, engine or gearbox number. A search on Google or Qwant only opens in your browser when you tap it. Your voice is recognised on the phone when it can do that. If it cannot, the app asks you before its speech service may send your voice over the internet. Answers are read aloud without the internet. Text in scans is read on the phone by Google ML Kit, which may send Google technical usage data but not your documents.</string>
     <string name="photo_own">Use my photo</string>
     <string name="photo_find">Find photos</string>
     <string name="photo_choose">Use photo %d</string>
@@ -397,13 +394,11 @@
     <string name="due_was">Was due on %s</string>
     <string name="due_expected">Expected around %s</string>
 
-    <string name="find_title">Service schedule</string>
-    <string name="find_body">The assistant looks for regular services and their intervals. You check each one before it is added.</string>
-    <string name="find_documents">In documents</string>
-    <string name="find_web">On the web</string>
+    <string name="find_title">Build the timetable</string>
+    <string name="find_body">The assistant reads the service charts and lists in this car\'s documents. You check each service before it is added.</string>
     <string name="find_no_model">Load an AI model to use this.</string>
     <string name="find_looking">Looking for the right pages</string>
-    <string name="find_reading">Reading page %1$d of %2$d</string>
+    <string name="find_reading">Reading page %1$d of %2$d: %3$s</string>
     <string name="find_nothing_title">No new services found</string>
     <string name="find_nothing_body">No page gave a clear interval that is not in your list yet. You can add a service yourself.</string>
     <string name="find_failed_title">The search stopped</string>
@@ -505,9 +500,7 @@
     <string name="problem_not_model">%1$s is not a %2$s file</string>
     <string name="problem_model_memory">this model is too large for the phone\'s memory</string>
     <string name="problem_model_chip">this model only runs on the %1$s NPU, and this phone has %2$s</string>
-    <string name="problem_model_npu">the NPU needs a model built for %s</string>
-    <string name="problem_model_accelerator">this model cannot run on the %s</string>
-    <string name="problem_model_crashed">it closed the app last time. Under Settings, This phone, choose the %s and load again to retry</string>
+    <string name="problem_model_crashed">it closed the app last time on the %s. Under Settings, This phone, tap Try it again</string>
 
     <!-- Appearance, garage plans, payments and job cards -->
     <string name="settings_appearance">Theme</string>
@@ -606,4 +599,201 @@
         <item quantity="one">Update %d model?</item>
         <item quantity="other">Update %d models?</item>
     </plurals>
+
+    <!-- Since version 0.7 -->
+    <string name="model_ministral3_3b">The French model, by Mistral AI. Strong in all five languages of the app.</string>
+    <string name="model_phi4_mini">Careful reasoning about faults. Needs a phone with a lot of memory.</string>
+    <string name="model_granite42_3b">Made for work with documents. Follows the text of a manual closely.</string>
+    <string name="model_smollm3_3b">Fully open model. Good in English and the other European languages.</string>
+    <string name="models_senses">Also looks at pictures and videos, and listens to them</string>
+    <string name="engine_loading_time">%1$s · %2$d s</string>
+    <string name="engine_loading_first">The first start takes longer, because the app prepares the model for this phone.</string>
+    <string name="engine_auto_title">Automatic power</string>
+    <string name="engine_auto_body">The app chooses the best part of the chip for each model by itself: the NPU for models built for it, else the GPU, else the CPU. It measures its own speed, uses fewer cores when the phone is hot or saves power, and there is nothing to set.</string>
+    <string name="engine_none">No model is loaded. The app decides when you load one.</string>
+    <string name="engine_why_npu">This model is built for your chip\'s NPU, which is the fastest and uses the least battery.</string>
+    <string name="engine_why_gpu">The GPU reads long manual pages much faster than the CPU.</string>
+    <string name="engine_why_cpu_only">This phone gives apps no access to its GPU, so the CPU does the work.</string>
+    <string name="engine_why_cpu_safe">The GPU closed the app before, so the CPU does the work.</string>
+    <string name="engine_why_cpu_faster">The CPU was the better choice for this model on this phone.</string>
+    <string name="engine_speed">Measured here: about %d s for a full answer</string>
+    <string name="engine_senses">It also looks at your photos and videos, and listens to them.</string>
+    <string name="engine_retry">Try it again</string>
+    <string name="engine_largest">Largest model</string>
+    <string name="engine_condition">Condition</string>
+    <string name="engine_normal">Cool, full power</string>
+    <string name="engine_hot">Hot, fewer cores in use</string>
+    <string name="engine_saving">Saving power, fewer cores in use</string>
+    <string name="sketch_torques">Tightening torques</string>
+    <string name="sketch_wheel_nuts">Tighten the wheel crosswise</string>
+    <string name="sketch_tyres">Tyre pressures</string>
+    <string name="sketch_gaps">Gaps and clearances</string>
+    <string name="sketch_fluids">Quantities</string>
+    <string name="sketch_front">Front</string>
+    <string name="sketch_rear">Rear</string>
+    <string name="sketch_origin">Drawn by the app from the values above. Not to scale.</string>
+    <string name="video_caption">%1$s, at %2$s</string>
+    <string name="documents_looking">The assistant is looking at it</string>
+    <string name="documents_watching">The assistant is watching: moment %1$d of %2$d</string>
+    <string name="documents_understood">Seen and understood by the assistant</string>
+    <string name="documents_needs_senses">Its words are ready. Load a Gemma 4 model once, and the assistant also looks and listens</string>
+    <string name="find_build">Find the services</string>
+    <string name="find_with_web">Complete with the web</string>
+    <string name="find_with_web_body">Fills gaps in your documents. Sends the make, model and year to DuckDuckGo.</string>
+    <string name="find_ordering">Putting the services in order</string>
+    <string name="found_documents">From your documents</string>
+    <string name="found_web">From the web</string>
+    <string name="found_all">Tick all</string>
+    <string name="found_none">Untick all</string>
+    <string name="found_web_failed">The web search did not work: %s</string>
+    <string name="timetable_title">Service timetable</string>
+    <string name="timetable_by_distance">By distance</string>
+    <string name="timetable_by_date">By date</string>
+    <string name="timetable_from">From</string>
+    <string name="timetable_jobs">Jobs</string>
+    <string name="timetable_due">Due</string>
+    <string name="timetable_late">Overdue</string>
+    <string name="timetable_unknown">Never logged, check now</string>
+    <string name="timetable_body">Tap a job to log it as done. The pictures show what to do: change, check, clean or lubricate.</string>
+    <string name="timetable_needs_odometer">Enter the odometer to see the services by distance too.</string>
+    <string name="fill_title">Fill in with the assistant</string>
+    <string name="fill_body">The assistant looks up the empty fields. You check every value before it goes into the form.</string>
+    <string name="fill_web">Also search the web, with the make, model and year</string>
+    <string name="fill_start">Look up the details</string>
+    <string name="fill_needs_model">Enter the make and model first.</string>
+    <string name="fill_running">%1$s: part %2$d of %3$d</string>
+    <string name="fill_found_title">Details found</string>
+    <string name="fill_found_body">Tick the values that are right for your car. Many cars changed during their production.</string>
+    <string name="fill_nothing_title">Nothing found</string>
+    <string name="fill_nothing_body">No page gave a clear value for the empty fields.</string>
+    <string-array name="options_body">
+        <item>2-door coupé</item>
+        <item>Convertible</item>
+        <item>Roadster</item>
+        <item>2-door saloon</item>
+        <item>4-door saloon</item>
+        <item>Fastback</item>
+        <item>Hatchback</item>
+        <item>Estate</item>
+        <item>Targa</item>
+        <item>Pickup</item>
+        <item>Van</item>
+        <item>Off-road vehicle</item>
+    </string-array>
+    <string-array name="options_steering">
+        <item>Left</item>
+        <item>Right</item>
+    </string-array>
+    <string-array name="options_fuel">
+        <item>Petrol, 98 octane</item>
+        <item>Petrol, 95 octane</item>
+        <item>Petrol with lead substitute</item>
+        <item>Diesel</item>
+        <item>LPG</item>
+        <item>Electric</item>
+    </string-array>
+    <string-array name="options_fuel_system">
+        <item>1 carburettor</item>
+        <item>2 carburettors</item>
+        <item>3 carburettors</item>
+        <item>SU carburettors</item>
+        <item>Weber carburettors</item>
+        <item>Solex carburettors</item>
+        <item>Zenith carburettors</item>
+        <item>Stromberg carburettors</item>
+        <item>Dell\'Orto carburettors</item>
+        <item>Holley carburettor</item>
+        <item>Mechanical injection</item>
+        <item>Bosch K-Jetronic</item>
+        <item>Bosch D-Jetronic</item>
+        <item>Bosch L-Jetronic</item>
+        <item>Electronic injection</item>
+    </string-array>
+    <string-array name="options_ignition">
+        <item>Points, Lucas distributor</item>
+        <item>Points, Bosch distributor</item>
+        <item>Points, Ducellier distributor</item>
+        <item>Points, Marelli distributor</item>
+        <item>Points, Delco distributor</item>
+        <item>Electronic ignition</item>
+        <item>Electronic conversion</item>
+        <item>Magneto</item>
+        <item>Twin spark</item>
+    </string-array>
+    <string-array name="options_gearbox">
+        <item>3-speed manual</item>
+        <item>4-speed manual</item>
+        <item>4-speed manual with overdrive</item>
+        <item>5-speed manual</item>
+        <item>6-speed manual</item>
+        <item>2-speed automatic</item>
+        <item>3-speed automatic</item>
+        <item>4-speed automatic</item>
+        <item>Semi-automatic</item>
+    </string-array>
+    <string-array name="options_driven">
+        <item>Rear</item>
+        <item>Front</item>
+        <item>All</item>
+    </string-array>
+    <string-array name="options_brakes">
+        <item>Discs</item>
+        <item>Ventilated discs</item>
+        <item>Drums</item>
+        <item>Discs, Dunlop calipers</item>
+        <item>Discs, Girling calipers</item>
+        <item>Discs, ATE calipers</item>
+        <item>Discs, Lockheed calipers</item>
+        <item>Discs, Bendix calipers</item>
+        <item>Inboard discs</item>
+    </string-array>
+    <string-array name="options_suspension">
+        <item>Coil springs</item>
+        <item>Leaf springs</item>
+        <item>Torsion bars</item>
+        <item>Leaf springs at the rear, coil springs at the front</item>
+        <item>Hydropneumatic</item>
+        <item>MacPherson struts</item>
+        <item>Koni dampers</item>
+        <item>Bilstein dampers</item>
+    </string-array>
+    <string-array name="options_wheels">
+        <item>Steel wheels</item>
+        <item>Wire wheels</item>
+        <item>Alloy wheels</item>
+        <item>Fuchs wheels</item>
+        <item>Minilite wheels</item>
+        <item>Campagnolo wheels</item>
+        <item>Cromodora wheels</item>
+        <item>Borrani wheels</item>
+    </string-array>
+    <string-array name="options_voltage">
+        <item>12 V, negative earth</item>
+        <item>12 V, positive earth</item>
+        <item>6 V, negative earth</item>
+        <item>6 V, positive earth</item>
+        <item>24 V</item>
+    </string-array>
+    <string-array name="options_charging">
+        <item>Alternator</item>
+        <item>Dynamo</item>
+        <item>Lucas alternator</item>
+        <item>Lucas dynamo</item>
+        <item>Bosch alternator</item>
+        <item>Bosch dynamo</item>
+        <item>Ducellier alternator</item>
+        <item>Ducellier dynamo</item>
+        <item>Marelli alternator</item>
+        <item>Marelli dynamo</item>
+        <item>Delco alternator</item>
+    </string-array>
+    <string-array name="options_coolant">
+        <item>Ethylene glycol antifreeze, 50%</item>
+        <item>Ethylene glycol antifreeze, 33%</item>
+        <item>Blue antifreeze for classic cars</item>
+        <item>Waterless coolant</item>
+        <item>Air-cooled, none</item>
+    </string-array>
+    <string name="assistant_unchecked">⚠ marks values that are not in your documents or the pages found. Do not use them before you have seen them in the manual.</string>
+    <string name="speak_unchecked">not in your documents</string>
 </resources>

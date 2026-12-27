@@ -58,7 +58,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
@@ -86,27 +85,30 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carangels.app.R
 import com.carangels.app.ai.EngineState
+import com.carangels.app.ai.ModelCatalog
 import com.carangels.app.data.ChatRole
 import com.carangels.app.data.Conversation
 import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.MessageLink
+import com.carangels.app.data.MessagePicture
+import coil3.compose.AsyncImage
+import androidx.compose.ui.platform.LocalResources
+import com.carangels.app.ui.ViewedFile
+import com.carangels.app.notes.caption
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ShownPage
 import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
+import com.carangels.app.ui.LoadingProgress
 import com.carangels.app.ui.PageViewer
 import com.carangels.app.ui.openLink
 import com.carangels.app.ui.rememberPage
@@ -118,12 +120,12 @@ fun AssistantTab(viewModel: CarViewModel, carName: String, onOpenModels: () -> U
         is EngineState.Ready -> Conversation(viewModel, carName, onOpenModels, onOpenStore, onOpenNotes)
 
         is EngineState.Loading -> Column(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize().padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            CircularProgressIndicator()
-            Text(stringResource(R.string.engine_loading, state.accelerator.name))
+            Text(ModelCatalog.byFile(state.model)?.name ?: state.model, style = MaterialTheme.typography.titleLarge)
+            LoadingProgress(state, Modifier.widthIn(max = 420.dp))
         }
 
         EngineState.Idle, is EngineState.Failed -> EmptyState(
@@ -144,6 +146,8 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
     val pagesByMessage = remember(pages) { pages.groupBy { it.messageId } }
     val links by viewModel.links.collectAsStateWithLifecycle()
     val linksByMessage = remember(links) { links.groupBy { it.messageId } }
+    val webPictures by viewModel.webPictures.collectAsStateWithLifecycle()
+    val picturesByMessage = remember(webPictures) { webPictures.groupBy { it.messageId } }
     val conversation by viewModel.conversation.collectAsStateWithLifecycle()
     val count by viewModel.conversationCount.collectAsStateWithLifecycle()
     val limit = viewModel.conversationLimit.collectAsStateWithLifecycle().value.limit
@@ -151,6 +155,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
     val useWeb = conversation?.useWeb ?: viewModel.newUsesWeb
     var choosing by rememberSaveable { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<ShownPage?>(null) }
+    var enlarged by remember { mutableStateOf<MessagePicture?>(null) }
     var question by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     val list = rememberLazyListState()
@@ -237,6 +242,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
             items(messages.asReversed(), key = { it.id }) { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bubble(message.text, message.role == ChatRole.OWNER)
+                    if (message.role == ChatRole.ASSISTANT) SketchList(message.text)
                     if (message.role == ChatRole.ASSISTANT) {
                         val current = reading == message.id
                         IconButton({ if (current) viewModel.stopReading() else viewModel.read(message) }) {
@@ -248,6 +254,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
                         }
                     }
                     pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
+                    picturesByMessage[message.id]?.let { WebPictureStrip(it, viewModel, onOpen = { picture -> enlarged = picture }) }
                     linksByMessage[message.id]?.let { links ->
                         WebLinks(links)
                         messages.lastOrNull { it.role == ChatRole.OWNER && it.id < message.id }?.let { BrowserButtons(viewModel, it.text) }
@@ -344,6 +351,42 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
             onClose = { viewing = null },
         )
     }
+    enlarged?.let { picture ->
+        PageViewer(
+            pictures = viewModel.pictures,
+            viewed = ViewedFile(picture.caption, viewModel.file(picture), DocumentKind.IMAGE, pageCount = 1),
+            startPage = 1,
+            onOpenFile = { context.openLink(picture.pageUrl) },
+            onClose = { enlarged = null },
+        )
+    }
+}
+
+/** Drawings and photos from web pages, each with the website it comes from. */
+@Composable
+private fun WebPictureStrip(pictures: List<MessagePicture>, viewModel: CarViewModel, onOpen: (MessagePicture) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+        pictures.forEach { picture ->
+            Column(Modifier.width(210.dp).clickable { onOpen(picture) }) {
+                Box(Modifier.fillMaxWidth().height(150.dp).clip(MaterialTheme.shapes.small).background(Color.White), Alignment.TopStart) {
+                    AsyncImage(viewModel.file(picture), contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    if (picture.source > 0) SourceNumber(picture.source)
+                }
+                Text(picture.caption, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(Uri.parse(picture.pageUrl).host.orEmpty().removePrefix("www."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceNumber(number: Int) {
+    Text(
+        "[$number]",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 6.dp, vertical = 2.dp),
+    )
 }
 
 /** Opens the same search in the browser. The app cannot read these engines itself. */
@@ -486,20 +529,14 @@ private fun PageStrip(pages: List<ShownPage>, pictures: PagePictures, onOpen: (S
                             it.asImageBitmap(),
                             contentDescription = null,
                             Modifier.fillMaxSize(),
-                            alignment = Alignment.TopCenter,
-                            contentScale = ContentScale.Crop,
+                            alignment = if (shown.document.kind == DocumentKind.PDF) Alignment.TopCenter else Alignment.Center,
+                            contentScale = if (shown.document.kind == DocumentKind.PDF) ContentScale.Crop else ContentScale.Fit,
                         )
                     }
-                    Text(
-                        "[${shown.position}]",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
+                    SourceNumber(shown.position)
                 }
                 Text(
-                    if (shown.document.kind == DocumentKind.PDF) stringResource(R.string.page_caption, shown.document.title, shown.page)
-                    else shown.document.title,
+                    shown.caption(LocalResources.current),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -516,17 +553,12 @@ private fun Bubble(text: String, fromOwner: Boolean) {
     val round = 20.dp
     val shape = if (fromOwner) RoundedCornerShape(round, round, 4.dp, round) else RoundedCornerShape(round, round, round, 4.dp)
     Box(Modifier.fillMaxWidth(), if (fromOwner) Alignment.CenterEnd else Alignment.CenterStart) {
-        SelectionContainer {
-            Text(
-                if (fromOwner) AnnotatedString(text) else boldMarkdown(text),
-                color = if (fromOwner) accent.ink else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .widthIn(max = 340.dp)
-                    .clip(shape)
-                    .background(if (fromOwner) accent.container else MaterialTheme.colorScheme.surfaceContainerLowest)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-        }
+        val bubble = Modifier
+            .widthIn(max = if (fromOwner) 340.dp else 560.dp)
+            .clip(shape)
+            .background(if (fromOwner) accent.container else MaterialTheme.colorScheme.surfaceContainerLowest)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+        if (fromOwner) SelectionContainer { Text(text, bubble, color = accent.ink) } else AnswerView(text, bubble)
     }
 }
 
@@ -546,13 +578,3 @@ private fun Waiting(text: String) {
         Text(text, Modifier.padding(start = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-/** Models mark key terms as **bold**. Shows them that way instead of printing the asterisks, and leaves out "[N/A]" sources. */
-private fun boldMarkdown(text: String): AnnotatedString = buildAnnotatedString {
-    text.replace(EMPTY_SOURCE, "").replace(BULLET, "$1\u2022 ").split("**").forEachIndexed { index, part ->
-        if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
-    }
-}
-
-private val BULLET = Regex("""(?m)^(\s*)[*-]\s+""")
-private val EMPTY_SOURCE = Regex("""\s?\[N/?A\]""", RegexOption.IGNORE_CASE)

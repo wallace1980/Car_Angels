@@ -120,10 +120,11 @@ private fun CarAngelsNavigation(container: AppContainer, openModels: Boolean, on
         composable("edit?carId={carId}") { entry ->
             val carId = entry.arguments?.getString("carId")
             EditCarScreen(
-                viewModel = viewModelOf { EditCarViewModel(carId, container.garage, container.photoFinder, container.language.phoneCountry) },
+                viewModel = viewModelOf { EditCarViewModel(carId, container) },
                 onDone = { nav.from(entry) { popBackStack() } },
                 onDeleted = { nav.from(entry) { popBackStack("garage", inclusive = false) } },
                 onOpenStore = { nav.from(entry) { navigate("settings/${SettingsTab.STORE}") } },
+                onOpenModels = { nav.from(entry) { navigate("settings/${SettingsTab.MODELS}") } },
             )
         }
         composable("settings/{tab}") { entry ->

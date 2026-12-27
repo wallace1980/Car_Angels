@@ -43,6 +43,34 @@ class CarPromptTest {
         assertTrue(text.endsWith("Question: How?"))
     }
 
+    @Test fun `questions for a fact are told from questions about a job`() {
+        for (question in listOf(
+            "What is the torque of the wheel nuts?", "Which oil does it need?", "How much coolant does the system hold?",
+            "Quel couple pour les vis du frein avant", "Quelle pression pour les pneus ?", "¿Cuánto aceite lleva el motor?", "¿Qué aceite lleva?",
+            "Quanto olio serve?", "Wie viel Öl braucht der Motor?", "Welches Öl braucht er?",
+        )) assertTrue(question, CarPrompt.asksForFact(question))
+        for (question in listOf(
+            "How do I set the fan belt?", "What should I do when the brakes squeal?", "Which steps are needed to bleed the brakes?", "The engine does not start", "What causes the smoke?",
+            "Comment régler la courroie ?", "Quelles sont les étapes de la vidange ?", "¿Qué hago si no arranca?", "Quali passaggi servono?", "Was muss ich tun, wenn er nicht anspringt?", "Bremsen entlüften",
+        )) assertFalse(question, CarPrompt.asksForFact(question))
+    }
+
+    @Test fun `a fact is asked for without the parts of a job`() {
+        val car = Car(id = "1", name = "Greta", createdAt = 0)
+        val fact = CarPrompt.instructions(car, emptyList(), emptyList(), fact = true) { it.field.name }
+        assertFalse("## Steps" in fact)
+        // "The torque is see the manual" is no sentence.
+        assertFalse("see the manual" in fact)
+        assertTrue("## Steps" in instructions(car))
+    }
+
+    @Test fun `an answer of one word says nothing`() {
+        assertTrue(CarPrompt.saysNothing("Repair"))
+        assertTrue(CarPrompt.saysNothing(""))
+        assertFalse(CarPrompt.saysNothing("80 Nm"))
+        assertFalse(CarPrompt.saysNothing("Schauen Sie ins Handbuch."))
+    }
+
     @Test fun `history keeps the last two answered questions only`() {
         val messages = (1L..5L).flatMap {
             listOf(message(it * 2, ChatRole.OWNER), message(it * 2 + 1, ChatRole.ASSISTANT))

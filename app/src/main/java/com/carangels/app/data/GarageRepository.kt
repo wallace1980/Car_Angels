@@ -3,6 +3,7 @@ package com.carangels.app.data
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -101,7 +102,7 @@ class GarageRepository(
     suspend fun renameDocument(document: CarDocument, title: String) {
         dao.renameDocument(document.id, title)
         // A photo or video is found by its title, so read it again under the new one.
-        if (document.kind != DocumentKind.PDF) dao.setReadState(document.id, ReadState.WAITING)
+        if (document.kind != DocumentKind.PDF) dao.readAgain(document.id)
     }
 
     suspend fun deleteDocument(document: CarDocument) = withContext(Dispatchers.IO) {
@@ -111,7 +112,7 @@ class GarageRepository(
 
     /**
      * Pages of this car's documents that match the question: the best [forText] for the assistant to read, plus up to
-     * [extraPictures] more that show a drawing or photo.
+     * [extraPictures] more that show a drawing, photo or moment of a video.
      */
     suspend fun findPages(carId: String, question: String, forText: Int = 3, extraPictures: Int = 2, excerpt: Int = 900): List<FoundPage> =
         withContext(Dispatchers.Default) {
@@ -120,10 +121,38 @@ class GarageRepository(
             // The same manual can be there twice, for example once added by hand and once from a website.
             val ranked = search.rank(dao.findPages(carId, search.matchQuery)).distinctBy { it.text }
             val best = ranked.take(forText)
-            (best + (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)).mapNotNull { page ->
-                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, excerpt)) }
+            val shown = (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)
+            best.mapNotNull { page ->
+                dao.document(page.documentId)?.let { FoundPage(it, page, withNextPage(it, page, search.excerpt(page.text, excerpt), excerpt, ranked)) }
+            } + shown.mapNotNull { page ->
+                // The owner sees these pages. The model only has to know what is on them.
+                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, minOf(excerpt, SHORT_EXCERPT))) }
             }
         }
+
+    /** A job often goes on over the page. When there is room left, the start of the next page follows. */
+    private suspend fun withNextPage(document: CarDocument, page: DocumentPage, excerpt: String, room: Int, found: List<DocumentPage>): String {
+        val left = room - excerpt.length
+        if (document.kind == DocumentKind.IMAGE || left < SHORT_EXCERPT || found.any { it.documentId == page.documentId && it.number > page.number && it.number <= page.number + 1 }) return excerpt
+        val next = dao.pagesAfter(page.documentId, page.number, 1).firstOrNull()?.text?.trim().orEmpty()
+        return if (next.isEmpty()) excerpt else "$excerpt\n(next page:) ${PageSearch.cut(next, left - 20)}"
+    }
+
+    /** Every page that holds one of the words in [query], a full-text search of SQLite. */
+    suspend fun pagesWith(carId: String, query: String): List<DocumentPage> = dao.findPages(carId, query)
+
+    suspend fun document(documentId: String): CarDocument? = dao.document(documentId)
+
+    fun observePictures(conversationId: Long): Flow<List<MessagePicture>> = dao.observePictures(conversationId)
+
+    fun pictureFile(carId: String, picture: MessagePicture): File = files.picture(carId, picture.fileName)
+
+    /** Keeps pictures from web pages with an answer. */
+    suspend fun addPictures(carId: String, messageId: Long, pictures: List<WebPicture>) = withContext(Dispatchers.IO) {
+        dao.insertMessagePictures(pictures.mapIndexed { index, it ->
+            MessagePicture(messageId, index, it.source, it.caption, it.pageUrl, files.savePicture(carId, it.jpeg))
+        })
+    }
 
     /** The text of a page shown under an answer. */
     suspend fun textOf(shown: ShownPage): String = dao.pageText(shown.document.id, shown.page).orEmpty()
@@ -164,7 +193,11 @@ class GarageRepository(
             conversationLimit(),
         ) ?: throw ConversationLimitException()
 
-    suspend fun deleteConversation(conversationId: Long) = dao.deleteConversation(conversationId)
+    suspend fun deleteConversation(carId: String, conversationId: Long) = withContext(Dispatchers.IO) {
+        val pictures = dao.observePictures(conversationId).first()
+        dao.deleteConversation(conversationId)
+        pictures.forEach { files.picture(carId, it.fileName).delete() }
+    }
 
     suspend fun setUseWeb(conversationId: Long, useWeb: Boolean) = dao.setUseWeb(conversationId, useWeb)
 
@@ -179,4 +212,8 @@ class GarageRepository(
         pages,
         web,
     )
+
+    private companion object {
+        const val SHORT_EXCERPT = 320
+    }
 }

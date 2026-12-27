@@ -7,17 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.carangels.app.AppContainer
+import com.carangels.app.ai.EngineState
 import com.carangels.app.data.Car
 import com.carangels.app.data.CarLimitException
-import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.CarSpec
 import com.carangels.app.data.DistanceUnit
 import com.carangels.app.data.FoundPhoto
-import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.NewPhoto
 import com.carangels.app.data.PhotosBusyException
 import com.carangels.app.data.SpecField
+import com.carangels.app.data.SpecGroup
+import com.carangels.app.service.FoundSpec
+import com.carangels.app.service.FoundSpecs
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -30,10 +33,15 @@ import org.json.JSONException
 
 class EditCarViewModel(
     carId: String?,
-    private val garage: GarageRepository,
-    private val finder: CarPhotoFinder,
-    private val phoneCountry: String?,
+    container: AppContainer,
 ) : ViewModel() {
+    private val garage = container.garage
+    private val finder = container.photoFinder
+    private val phoneCountry = container.language.phoneCountry
+    private val specFinder = container.specFinder
+    private val llm = container.llm
+    private val lastModel: File? = container.models.models.value.let { all -> all.find { it.name == container.aiSettings.lastModel } ?: all.firstOrNull() }
+
     val isNew = carId == null
     var car by mutableStateOf(newCar(carId ?: UUID.randomUUID().toString()))
         private set
@@ -142,6 +150,57 @@ class EditCarViewModel(
                 searching = false
             }
         }
+    }
+
+    /** What the assistant is doing to fill in the technical details. */
+    sealed interface Fill {
+        data object Loading : Fill
+        data class Running(val group: SpecGroup, val part: Int, val parts: Int) : Fill
+        data class Found(val result: FoundSpecs) : Fill
+        data class Failed(val reason: Throwable) : Fill
+    }
+
+    val engine = llm.state
+    val hasModel get() = lastModel != null
+    var fill by mutableStateOf<Fill?>(null)
+        private set
+    var fillFromWeb by mutableStateOf(true)
+    private var filling: Job? = null
+
+    /** The car has to be known before anything can be looked up. */
+    val canFill get() = car.make.isNotBlank() && car.model.isNotBlank()
+
+    /** Looks up the fields that are still empty. */
+    fun fillSpecs() {
+        if (fill is Fill.Running || fill == Fill.Loading) return
+        val model = lastModel ?: return
+        filling = viewModelScope.launch {
+            fill = try {
+                if (llm.state.value !is EngineState.Ready) {
+                    fill = Fill.Loading
+                    llm.load(model)
+                    (llm.state.value as? EngineState.Failed)?.let { throw it.reason }
+                }
+                val empty = SpecField.entries.filter { specs[it].isNullOrBlank() }.toSet()
+                Fill.Found(specFinder.find(car.trimmed(), empty, car.engine.isBlank(), fillFromWeb) { group, part, parts -> fill = Fill.Running(group, part, parts) })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // The model and websites can fail in many ways.
+                Log.w("EditCar", "Could not look up the details", e)
+                Fill.Failed(e)
+            }
+        }
+    }
+
+    fun closeFill() {
+        filling?.cancel()
+        fill = null
+    }
+
+    /** Puts the details the owner ticked into the form. They are only stored when the car is saved. */
+    fun accept(chosen: List<FoundSpec>) {
+        fill = null
+        for (spec in chosen) if (spec.field == null) car = car.copy(engine = spec.value) else specs[spec.field] = spec.value
     }
 
     fun usePhoto(photo: NewPhoto) {

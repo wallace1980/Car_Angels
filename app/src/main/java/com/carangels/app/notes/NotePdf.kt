@@ -41,6 +41,9 @@ class NoteContent(
     val safety: List<String>,
     /** Drawings from the car's documents that the conversation cited. */
     val figures: List<Figure>,
+    /** Charts and drawings the app makes from the values above. */
+    val sketches: List<Sketch>,
+    val sketchWords: SketchWords,
     /** Sources and warnings. Never left out. */
     val remarks: List<Remark>,
     val words: Words,
@@ -152,6 +155,7 @@ object NotePdf {
             needed()
             if (note.manualValues.isNotEmpty()) place(values(note.words.manualValues, note.manualValues.take(MAX_ROWS)))
             if (note.values.isNotEmpty()) place(values(note.words.values, note.values.take(MAX_ROWS)))
+            sketches(note.sketches)
             if (note.safety.isNotEmpty()) place(safety(note.safety.take(MAX_ROWS)))
             if (steps.isNotEmpty()) procedure(steps, figures) else pictures(figures.map(::figure))
             if (shortened) place(remark(NoteContent.Remark("", listOf(note.words.shortened))))
@@ -177,8 +181,10 @@ object NotePdf {
             val accent = Accent.SAGE.print
             val photo = note.photo
             val textWidth = if (photo == null) INNER else INNER - 150
-            val title = layout(note.title, heading(21f, accent.ink.toArgb(), note.titleFont), textWidth, maxLines = 2)
             val facts = layout(note.facts.joinToString("\n"), paint(9f, accent.ink.toArgb()), textWidth, maxLines = 4)
+            // A long title gets smaller letters, so it does not touch the edge of the page.
+            val titles = listOf(21f, 17f, 14f).map { size -> layout(note.title, heading(size, accent.ink.toArgb(), note.titleFont), textWidth, maxLines = 2) }
+            val title = titles.firstOrNull { it.height + facts.height + 6 <= HEADER - 20 } ?: titles.last()
             val top = (HEADER - title.height - facts.height - 6) / 2
             pages.last() += { canvas ->
                 canvas.drawRect(0f, 0f, WIDTH, HEADER, fill(accent.container.toArgb()))
@@ -219,6 +225,24 @@ object NotePdf {
             if (y + height > BOTTOM && y > MARGIN) newPage()
             blocks.forEachIndexed { index, block -> add(block, if (index == 0) MARGIN else MARGIN + left + GAP, y) }
             y += height + GAP * scale
+        }
+
+        /** Two in a row, each half as wide as the page. */
+        private fun sketches(sketches: List<Sketch>) {
+            val accent = Accent.SKY.print
+            val colors = SketchColors(Color.WHITE, INK, FADED, LINE, accent.container.toArgb(), accent.strong.toArgb())
+            val drawer = SketchDrawer(note.sketchWords, colors, 0.95f * scale)
+            // The table of the manual's values already compares its torques with bars.
+            val shown = sketches.filterNot { it is Sketch.Torques && maxOf(note.manualValues.count { row -> row.torque != null }, note.values.count { row -> row.torque != null }) >= 2 }
+            for (pair in shown.chunked(2)) {
+                val width = if (pair.size == 2) (INNER - GAP) / 2 else INNER * 0.6f
+                val height = pair.maxOf(drawer::height)
+                if (y + height > BOTTOM && y > MARGIN) newPage()
+                pair.forEachIndexed { index, sketch ->
+                    add(Block(height) { canvas, x, top -> drawer.draw(canvas, sketch, x, top, width) }, MARGIN + index * (width + GAP), y)
+                }
+                y += height + GAP * scale
+            }
         }
 
         private fun values(heading: String, rows: List<NoteRow>): Block = table(heading, rows, INNER, Accent.BUTTER, bars = rows.count { it.torque != null } >= 2)

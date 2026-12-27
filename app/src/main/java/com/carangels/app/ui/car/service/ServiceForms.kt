@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -51,7 +52,9 @@ import com.carangels.app.data.InspectionFault
 import com.carangels.app.data.InspectionResult
 import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ServiceRecord
+import com.carangels.app.explain
 import com.carangels.app.service.FoundService
+import com.carangels.app.service.FoundServices
 import com.carangels.app.service.InspectionRule
 import java.time.Instant
 import java.time.LocalDate
@@ -168,24 +171,41 @@ fun RecordForm(item: ServiceItem, unit: DistanceUnit, currentKm: Int?, onSave: (
     }
 }
 
+/** Shows what the assistant found as a small table, documents first. The owner chooses what goes into the timetable. */
 @Composable
-fun FoundForm(found: List<FoundService>, unit: DistanceUnit, onKeep: (List<FoundService>) -> Unit, onDismiss: () -> Unit) {
+fun FoundForm(result: FoundServices, unit: DistanceUnit, onKeep: (List<FoundService>) -> Unit, onDismiss: () -> Unit) {
+    val found = result.services
     // A web page can be about another model, so the owner has to pick those one by one.
     val chosen = remember { mutableStateListOf(*found.filter { it.url == null }.toTypedArray()) }
+    val (web, documents) = found.partition { it.url != null }
     FormDialog(stringResource(R.string.found_title), chosen.isNotEmpty(), { onKeep(chosen.toList()) }, onDismiss, R.string.found_keep) {
         Text(stringResource(R.string.found_body))
-        found.forEach { service ->
-            val toggle = { if (service in chosen) chosen.remove(service) else chosen.add(service); Unit }
-            Row(Modifier.fillMaxWidth().clickable(onClick = toggle), verticalAlignment = Alignment.Top) {
-                Checkbox(service in chosen, { toggle() })
-                Column(Modifier.weight(1f)) {
-                    Text(service.task.title)
-                    Text(intervalText(service.task.everyKm, service.task.everyMonths, unit), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        if (service.page != null) stringResource(R.string.page_caption, service.source, service.page) else service.source,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        result.webFailed?.let { Text(stringResource(R.string.found_web_failed, explain(it)), color = MaterialTheme.colorScheme.error) }
+        for ((title, services) in listOf(R.string.found_documents to documents, R.string.found_web to web)) {
+            if (services.isEmpty()) continue
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                val all = services.all { it in chosen }
+                TextButton({ if (all) chosen.removeAll(services) else chosen += services.filter { it !in chosen } }) {
+                    Text(stringResource(if (all) R.string.found_none else R.string.found_all))
+                }
+            }
+            services.forEach { service ->
+                val toggle = { if (service in chosen) chosen.remove(service) else chosen.add(service); Unit }
+                Row(Modifier.fillMaxWidth().clickable(onClick = toggle), verticalAlignment = Alignment.Top) {
+                    Checkbox(service in chosen, { toggle() })
+                    Column(Modifier.weight(1f).padding(top = 12.dp)) {
+                        Text(service.task.title, style = MaterialTheme.typography.titleSmall)
+                        Text(intervalText(service.task.everyKm, service.task.everyMonths, unit), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            listOfNotNull(
+                                service.original,
+                                if (service.page != null) stringResource(R.string.page_caption, service.source, service.page) else service.source,
+                            ).joinToString("\n"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

@@ -54,6 +54,7 @@ import coil3.compose.AsyncImage
 import com.carangels.app.R
 import com.carangels.app.data.CarDocument
 import com.carangels.app.data.DocumentKind
+import com.carangels.app.data.DocumentStudy
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ReadState
 import com.carangels.app.explain
@@ -73,6 +74,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(OpenMultipleDocuments(), viewModel::addDocuments)
     val webSites by viewModel.webSites.collectAsStateWithLifecycle()
+    val study by viewModel.study.collectAsStateWithLifecycle()
     var addingSite by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<CarDocument?>(null) }
     var renaming by remember { mutableStateOf<CarDocument?>(null) }
@@ -118,7 +120,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
                 items(webSites, key = { it.id }) { WebSiteRow(it, viewModel, onOpenStore) }
                 items(documents, key = { it.id }) { document ->
                     val file = viewModel.file(document)
-                    DocumentRow(document, file, viewModel.pictures, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document }, modifier = Modifier.animateItem())
+                    DocumentRow(document, file, viewModel.pictures, study?.takeIf { it.documentId == document.id }, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document }, modifier = Modifier.animateItem())
                 }
             }
         }
@@ -179,6 +181,7 @@ private fun DocumentRow(
     document: CarDocument,
     file: File,
     pictures: PagePictures,
+    study: DocumentStudy.Progress?,
     onOpen: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -209,10 +212,11 @@ private fun DocumentRow(
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                "$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}\n${readStatus(document)}",
+                "$kind, ${Formatter.formatShortFileSize(LocalContext.current, document.sizeBytes)}\n${readStatus(document, study)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (study != null) LinearProgressIndicator({ (study.done + 0.5f) / study.all.coerceAtLeast(1) }, Modifier.fillMaxWidth().padding(top = 4.dp, end = 12.dp))
             if (document.readState == ReadState.WAITING && document.pageCount > 0) {
                 LinearProgressIndicator({ document.pagesRead.toFloat() / document.pageCount }, Modifier.fillMaxWidth().padding(top = 4.dp, end = 12.dp))
             }
@@ -225,11 +229,17 @@ private fun DocumentRow(
 }
 
 @Composable
-private fun readStatus(document: CarDocument): String = when (document.readState) {
+private fun readStatus(document: CarDocument, study: DocumentStudy.Progress?): String = when (document.readState) {
     ReadState.WAITING ->
         if (document.pageCount == 0) stringResource(R.string.documents_waiting)
         else stringResource(R.string.documents_reading, document.pagesRead, document.pageCount)
-    ReadState.READY -> stringResource(R.string.documents_ready)
+    ReadState.READY -> when {
+        study != null -> stringResource(if (document.kind == DocumentKind.VIDEO) R.string.documents_watching else R.string.documents_looking, study.done + 1, study.all)
+        document.kind == DocumentKind.PDF -> stringResource(R.string.documents_ready)
+        document.studied -> stringResource(R.string.documents_understood)
+        // Without such a model a video is only found by its title and the words in its picture.
+        else -> stringResource(R.string.documents_needs_senses)
+    }
     ReadState.FAILED -> stringResource(R.string.documents_unreadable)
 }
 

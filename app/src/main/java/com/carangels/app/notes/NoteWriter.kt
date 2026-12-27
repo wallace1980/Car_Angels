@@ -3,6 +3,7 @@ package com.carangels.app.notes
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.drawable.toBitmap
 import com.carangels.app.LanguageSetting
@@ -17,12 +18,15 @@ import com.carangels.app.data.Conversation
 import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.MessageLink
+import com.carangels.app.data.MessagePicture
 import com.carangels.app.data.Note
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.PageSearch
 import com.carangels.app.data.ServiceDao
 import com.carangels.app.data.ShownPage
+import com.carangels.app.data.VideoReader
 import com.carangels.app.service.InspectionRules
+import com.carangels.app.ui.car.sketchWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -59,7 +63,8 @@ class NoteWriter(
         val title = text.title.ifEmpty { conversation.title }
         val manual = ManualValues(pages.map { garage.textOf(it) })
         val job = PageSearch.forQuestion((listOf(title) + messages.filter { it.role == ChatRole.OWNER }.map { it.text } + text.steps.map { it.text }).joinToString(" "))
-        val content = content(car, title, text, source, complete, pages, links, manual, manual.rows(MAX_VALUES, job::matches))
+        val drawings = garage.observePictures(conversation.id).first().filter { it.messageId in messages.map(ChatMessage::id) }
+        val content = content(car, title, text, source, complete, pages, links, manual, manual.rows(MAX_VALUES, job::matches), drawings)
         return garage.addNote(carId, title) { NotePdf.write(content, it) }
     }
 
@@ -78,14 +83,14 @@ class NoteWriter(
 
     private suspend fun content(
         car: Car, title: String, text: NoteText, source: String, complete: Boolean, pages: List<ShownPage>, links: List<MessageLink>,
-        manual: ManualValues, manualRows: List<NoteRow>,
+        manual: ManualValues, manualRows: List<NoteRow>, drawings: List<MessagePicture>,
     ): NoteContent = withContext(Dispatchers.IO) {
         val words = language.resources()
         val locale = words.configuration.locales[0]
         val figures = NoteText.unsupportedFigures(text, source)
         // What the manual calls a value. A torque that is on none of its pages can still come from a web page.
         fun origin(value: String): String = manual.nameOf(value)?.let { words.getString(R.string.note_manual, it) }
-            ?: words.getString(R.string.note_manual_missing).takeIf { manual.rows.isNotEmpty() && links.isEmpty() && NoteRow("", value).torque != null }.orEmpty()
+            ?: words.getString(R.string.note_manual_missing).takeIf { manual.rows.isNotEmpty() && !manual.contains(value) && links.isEmpty() && NoteRow("", value).torque != null }.orEmpty()
         NoteContent(
             title = title,
             facts = listOfNotNull(
@@ -104,7 +109,9 @@ class NoteWriter(
             manualValues = manualRows,
             values = text.values { words.getString(R.string.note_step, it) }.filter { manual.nameOf(it.value) == null }.map { it.copy(remark = origin(it.value)) },
             safety = text.safety,
-            figures = figures(words, pages),
+            figures = (figures(words, pages) + webFigures(car.id, drawings)).take(MAX_FIGURES),
+            sketches = Sketches.of(sketchText(text, manualRows)),
+            sketchWords = words.sketchWords(),
             remarks = listOfNotNull(
                 figures.takeIf { it.isNotEmpty() }?.let {
                     NoteContent.Remark(words.getString(R.string.note_figures), listOf(words.getString(R.string.note_figures_body, it.joinToString("; "))))
@@ -130,9 +137,22 @@ class NoteWriter(
         )
     }
 
-    /** The drawings on the cited pages, and photos as they are. A whole page only when no drawing could be cut out. */
+    /** Everything in the note that has a value, as text. The manual's own names come first and win. */
+    private fun sketchText(text: NoteText, manual: List<NoteRow>): String {
+        val rows = manual + text.rows(NotePart.VALUES) + text.rows(NotePart.PARTS)
+        return "| Part | Value |\n" + rows.filter { it.value.isNotEmpty() }.joinToString("") { "| ${it.name} | ${it.value} |\n" } + "\n" + text.steps.joinToString("\n") { "1. ${it.text}" }
+    }
+
+    /** Drawings and photos from the web pages of the conversation. The caption names the website. */
+    private fun webFigures(carId: String, drawings: List<MessagePicture>): List<NoteContent.Figure> = drawings.asReversed().take(2).mapNotNull { drawing ->
+        pictures.load(garage.pictureFile(carId, drawing), DocumentKind.IMAGE, page = 1, width = PICTURE_WIDTH)?.let {
+            NoteContent.Figure("${drawing.caption} (${Uri.parse(drawing.pageUrl).host.orEmpty().removePrefix("www.")})", it)
+        }
+    }
+
+    /** The drawings on the cited pages, photos and moments of videos as they are. A whole page only when no drawing could be cut out. */
     private fun figures(words: Resources, pages: List<ShownPage>): List<NoteContent.Figure> {
-        val shown = pages.filter { it.document.kind != DocumentKind.VIDEO }.take(MAX_PAGES)
+        val shown = pages.take(MAX_PAGES)
             .mapNotNull { page -> pictures.load(page.document, page.page, PICTURE_WIDTH)?.let { page to it } }
         val cut = shown.flatMap { (page, picture) ->
             val parts = if (page.document.kind == DocumentKind.PDF) pageFigures.of(picture) else listOf(picture)
@@ -147,8 +167,7 @@ class NoteWriter(
     private fun sources(words: Resources, pages: List<ShownPage>, links: List<MessageLink>): List<String> =
         pages.take(MAX_SOURCES).map { caption(words, it) } + links.take(MAX_SOURCES).map { "${it.title}: ${it.url.take(MAX_URL)}" }
 
-    private fun caption(words: Resources, shown: ShownPage) =
-        if (shown.document.kind == DocumentKind.PDF) words.getString(R.string.page_caption, shown.document.title, shown.page) else shown.document.title
+    private fun caption(words: Resources, shown: ShownPage) = shown.caption(words)
 
     private companion object {
         const val MAX_TITLES = 25
@@ -162,4 +181,11 @@ class NoteWriter(
         const val ICON_SIZE = 96
         val NUMBER = Regex("\\d+")
     }
+}
+
+/** The document, with the page of a PDF or the moment of a video. */
+fun ShownPage.caption(words: Resources): String = when (document.kind) {
+    DocumentKind.PDF -> words.getString(R.string.page_caption, document.title, page)
+    DocumentKind.VIDEO -> words.getString(R.string.video_caption, document.title, VideoReader.clock(page))
+    DocumentKind.IMAGE -> document.title
 }

@@ -6,10 +6,10 @@ import androidx.core.content.edit
 class AiSettings(context: Context) {
     private val prefs = context.getSharedPreferences("ai", Context.MODE_PRIVATE)
 
-    /** The accelerator the user picked, or null for automatic. */
-    var choice: Accelerator?
-        get() = prefs.getString("choice", null)?.let(Accelerator::valueOf)
-        set(value) = prefs.edit { putString("choice", value?.name) }
+    init {
+        // Until version 0.6 the owner could choose the accelerator.
+        if ("choice" in prefs) prefs.edit { remove("choice") }
+    }
 
     /** Name of the last model that loaded, so the assistant can bring it back. */
     var lastModel: String?
@@ -37,6 +37,26 @@ class AiSettings(context: Context) {
         crashed = emptySet()
         prefs.edit { remove("attempts") }
     }
+
+    /** How long [model] took to start on [accelerator] last time, or null. */
+    fun loadTime(model: String, accelerator: Accelerator): Long? =
+        prefs.getLong("load/$model/$accelerator", 0).takeIf { it > 0 }
+
+    fun setLoadTime(model: String, accelerator: Accelerator, ms: Long) = prefs.edit { putLong("load/$model/$accelerator", ms) }
+
+    /** What earlier answers of [model] measured. */
+    fun speeds(model: String): Map<Accelerator, Speed> = Accelerator.entries.mapNotNull { accelerator ->
+        val (read, write) = prefs.getString("speed/$model/$accelerator", null)?.split(' ')?.mapNotNull(String::toIntOrNull)?.takeIf { it.size == 2 } ?: return@mapNotNull null
+        accelerator to Speed(read, write)
+    }.toMap()
+
+    fun addSpeed(model: String, accelerator: Accelerator, measured: Speed) {
+        val speed = speeds(model)[accelerator]?.with(measured) ?: measured
+        prefs.edit { putString("speed/$model/$accelerator", "${speed.readMs} ${speed.writeMs}") }
+    }
+
+    /** A new version of a model can be faster or slower. */
+    fun forgetSpeed(model: String) = prefs.edit { Accelerator.entries.forEach { remove("speed/$model/$it"); remove("load/$model/$it") } }
 
     private fun Set<Accelerator>.names() = map { it.name }.toSet()
 }

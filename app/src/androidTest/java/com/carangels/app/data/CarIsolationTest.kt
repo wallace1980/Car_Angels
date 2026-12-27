@@ -111,7 +111,7 @@ class CarIsolationTest {
         assertThrows(ConversationLimitException::class.java) { runBlocking { garage.startConversation("test-a", "three", useWeb = false) } }
         assertTrue(garage.observeConversations("test-a").first().single().useWeb)
 
-        garage.deleteConversation(first)
+        garage.deleteConversation("test-a", first)
         garage.startConversation("test-a", "three", useWeb = false)
         assertEquals(2, garage.observeConversationCount().first())
     }

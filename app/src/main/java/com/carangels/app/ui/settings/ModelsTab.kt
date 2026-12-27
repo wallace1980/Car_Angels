@@ -71,6 +71,7 @@ import com.carangels.app.ai.ModelCatalog
 import com.carangels.app.ai.ModelOrder
 import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
+import com.carangels.app.ui.LoadingProgress
 import java.io.File
 
 @Composable
@@ -298,7 +299,7 @@ private fun InstalledModel(
     val size = size(storage)
     val state = when (engine) {
         is EngineState.Ready -> if (engine.model == model.name) stringResource(R.string.engine_ready, engine.accelerator.name) else null
-        is EngineState.Loading -> if (engine.model == model.name) stringResource(R.string.engine_loading, engine.accelerator.name) else null
+        is EngineState.Loading -> null // The bar below says it.
         is EngineState.Failed -> if (engine.model == model.name) stringResource(R.string.engine_failed, explain(engine.reason)) else null
         EngineState.Idle -> null
     }
@@ -334,6 +335,7 @@ private fun InstalledModel(
                 Icon(Icons.Default.Delete, stringResource(R.string.models_delete, model.title))
             }
         }
+        if (engine is EngineState.Loading && engine.model == model.name) LoadingProgress(engine)
         if (download != null) DownloadProgress(download, onCancelUpdate)
         val busy = download is DownloadState.Running || download == DownloadState.Checking
         if (!busy && status != null) UpdateOffer(model.title, status, onUpdate, onTryAgain)
@@ -398,6 +400,7 @@ private fun FreeModel(
             stringResource(R.string.models_facts, size(bytes), size(model.memory)),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (model.senses) Text(stringResource(R.string.models_senses), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         Text(
             stringResource(R.string.models_maker, model.maker, model.license),
             style = MaterialTheme.typography.bodySmall,

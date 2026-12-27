@@ -97,6 +97,26 @@ class Migration2To3Test {
         }
     }
 
+    /** From version 0.6. Documents stay usable while the app reads them again with the better reader. */
+    @Test fun version4KeepsDocumentsAndReadsThemAgain() = runBlocking {
+        helper.createDatabase(NAME, 4).use { db ->
+            db.execSQL("INSERT INTO cars (id, name, make, model, engine, unit, historic, chassisNumber, description, createdAt) VALUES ('a', 'A', '', '', '', 'KM', 0, '', '', 1)")
+            db.execSQL("INSERT INTO documents (id, carId, title, kind, mimeType, fileName, sizeBytes, addedAt, readState, pageCount, pagesRead) VALUES ('d', 'a', 'Manual', 'PDF', 'application/pdf', 'd.pdf', 9, 1, 'READY', 1, 1)")
+            db.execSQL("INSERT INTO pages VALUES (7, 'd', 'a', 1, 'valve clearance', 1)")
+        }
+        helper.runMigrationsAndValidate(NAME, 5, true).close()
+
+        val database = Room.databaseBuilder(instrumentation.targetContext, GarageDatabase::class.java, NAME).build()
+        try {
+            val document = database.dao().observeDocuments("a").first().single()
+            assertEquals("Manual", document.title)
+            assertEquals(false, document.studied)
+            assertEquals("valve clearance", database.dao().pagesOf("d").single().text)
+        } finally {
+            database.close()
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

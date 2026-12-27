@@ -89,7 +89,10 @@ class ModelUpdates(
 
         // The model that is running changes to its new version at once. An answer being written is finished first.
         scope.launch {
-            models.replaced.collect { if ((llm.state.value as? EngineState.Ready)?.model == it.name) llm.load(it, settings.choice) }
+            models.replaced.collect {
+                settings.forgetSpeed(it.name)
+                if ((llm.state.value as? EngineState.Ready)?.model == it.name) llm.load(it)
+            }
         }
     }
 

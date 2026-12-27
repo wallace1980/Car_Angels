@@ -3,6 +3,7 @@ package com.carangels.app.ai
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import android.os.PowerManager
 import java.io.File
 
 enum class Accelerator { NPU, GPU, CPU }
@@ -17,6 +18,9 @@ data class DeviceProfile(
     val cpuThreads: Int,
     val hasGpu: Boolean,
     val hasNpu: Boolean,
+    /** Android already slows the phone down to cool it. */
+    val hot: Boolean = false,
+    val savingPower: Boolean = false,
 )
 
 class DeviceProbe(private val context: Context) {
@@ -28,6 +32,7 @@ class DeviceProbe(private val context: Context) {
     fun profile(): DeviceProfile {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
+        val power = context.getSystemService(PowerManager::class.java)
         val cores = Runtime.getRuntime().availableProcessors()
         return DeviceProfile(
             chip = Build.SOC_MODEL,
@@ -39,6 +44,8 @@ class DeviceProbe(private val context: Context) {
             hasGpu = hasOpenCl,
             hasNpu = Build.SOC_MODEL.uppercase() in NPU_CHIPS &&
                 File(nativeLibraryDir, "libLiteRtDispatch_Qualcomm.so").exists(),
+            hot = power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE,
+            savingPower = power.isPowerSaveMode,
         )
     }
 

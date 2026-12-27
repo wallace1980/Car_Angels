@@ -12,6 +12,7 @@ import com.carangels.app.ai.CatalogModel
 import com.carangels.app.ai.DownloadState
 import com.carangels.app.ai.EngineState
 import com.carangels.app.ai.ModelUpdate
+import com.carangels.app.ai.Speed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -31,8 +32,6 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
     val downloads = models.downloads
 
     var device by mutableStateOf(probe.profile())
-        private set
-    var choice by mutableStateOf(settings.choice)
         private set
     var skipped by mutableStateOf(settings.crashed)
         private set
@@ -86,10 +85,14 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
 
     fun cancelDownload(model: CatalogModel) = models.cancelDownload(model)
 
-    fun choose(accelerator: Accelerator?) {
-        settings.choice = accelerator
-        choice = accelerator
+    /** Lets the next start use the parts of the phone again that the app avoids since a crash. */
+    fun forgetCrashes() {
+        settings.forgetCrashes()
+        refreshPhone()
     }
+
+    /** What earlier answers of a model measured on this phone. */
+    fun speeds(model: String): Map<Accelerator, Speed> = settings.speeds(model)
 
     fun import(source: Uri) {
         importProgress = 0
@@ -110,7 +113,7 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
 
     fun load(model: File) {
         viewModelScope.launch {
-            llm.load(model, choice)
+            llm.load(model)
             refreshPhone()
         }
     }

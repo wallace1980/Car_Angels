@@ -1,11 +1,14 @@
 package com.carangels.app.voice
 
+import com.carangels.app.notes.ValueCheck
+
 /**
  * Units a phone's voice reads wrongly, in the words of the owner's language. Several voices say "nanometre" for Nm.
  *
  * @param to the word between two numbers, as in "10 to 12"
+ * @param unchecked said after a value that is in none of the documents
  */
-data class UnitWords(val newtonMetre: String, val footPound: String, val kilogramMetre: String, val to: String)
+data class UnitWords(val newtonMetre: String, val footPound: String, val kilogramMetre: String, val to: String, val unchecked: String)
 
 /** Turns written answers into text for a voice. */
 object SpokenText {
@@ -28,6 +31,7 @@ object SpokenText {
 
     fun clean(text: String, words: UnitWords): String = text
         .replace(LINK, "$1")
+        .replace(ValueCheck.MARK, ", ${words.unchecked},")
         .replace(SOURCE, "")
         .replace(ADDRESS, "")
         .replace(TABLE_LINE, "")
@@ -54,6 +58,8 @@ class SentenceReader {
      */
     fun next(text: String, finished: Boolean): List<String> {
         val sentences = mutableListOf<String>()
+        // The end of an answer is cut off when the model began to repeat itself.
+        read = minOf(read, text.length)
         var at = read
         while (at < text.length) {
             if (isEnd(text, at)) {

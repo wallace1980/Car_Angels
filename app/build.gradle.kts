@@ -26,8 +26,8 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.6.0"
+        versionCode = 7
+        versionName = "0.7.0"
         // Every phone this app can run on has this processor type. Only emulators and some Chromebooks need x86_64.
         if (buildsBundle) ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

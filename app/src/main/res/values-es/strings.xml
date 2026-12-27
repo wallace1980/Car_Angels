@@ -68,9 +68,7 @@
     <string name="engine_npu_available">Disponible con modelos creados para %s</string>
     <string name="engine_npu_unavailable">No compatible con este chip</string>
     <string name="engine_storage">Espacio libre</string>
-    <string name="engine_run_on">Ejecutar en</string>
-    <string name="engine_auto">Auto</string>
-    <string name="engine_skipped">El modo Auto evita la %s porque la aplicación se cerró al cargar un modelo en ella. Elígela arriba y vuelve a cargar para reintentarlo.</string>
+    <string name="engine_skipped">La aplicación evita la %s por ahora, porque se cerró al cargar un modelo ahí.</string>
     <string name="engine_load">Cargar</string>
     <string name="engine_unload">Descargar de la memoria</string>
     <string name="engine_loading">Cargando en %s</string>
@@ -153,9 +151,8 @@
     <string name="store_included">Incluido gratis</string>
     <string name="store_in_use">En uso</string>
     <string name="store_use">Usar</string>
-    <string name="engine_run_on_body">Auto prueba primero la parte más rápida del teléfono. El cambio se aplica la próxima vez que cargues un modelo.</string>
     <string name="privacy_title">Privacidad</string>
-    <string name="privacy_body">Tus documentos, fotos, conversaciones y notas se quedan en este teléfono. La aplicación solo se conecta para esto: descargar modelos de Hugging Face y buscar allí versiones nuevas; buscar fotos en Wikimedia Commons con la marca, el modelo y el año; analizar un sitio web e importar archivos de él cuando lo pides; y la búsqueda web cuando la activas, que envía la marca, el modelo, el año y tu pregunta al buscador DuckDuckGo y abre las páginas encontradas. Una búsqueda en Google o Qwant solo se abre en tu navegador si la tocas. Tu voz se reconoce en el teléfono cuando este puede hacerlo. Si no, la aplicación te pregunta antes de que el servicio de voz del teléfono pueda enviar tu voz por internet. Las respuestas se leen en voz alta sin internet. El texto de los escaneos lo lee en el teléfono Google ML Kit, que puede enviar a Google datos técnicos de uso, pero no tus documentos.</string>
+    <string name="privacy_body">Tus documentos, fotos, conversaciones y notas se quedan en este teléfono. La aplicación solo se conecta para esto: descargar modelos de Hugging Face y buscar allí versiones nuevas; buscar fotos en Wikimedia Commons con la marca, el modelo y el año; analizar un sitio web e importar archivos de él cuando lo pides; la búsqueda web cuando la activas, que envía la marca, el modelo, el año y tu pregunta al buscador DuckDuckGo y abre las páginas encontradas con sus imágenes; y buscar servicios o datos técnicos en la web, lo que envía a DuckDuckGo la marca, el modelo y el año, pero nunca el número de chasis, de motor o de caja de cambios. Una búsqueda en Google o Qwant solo se abre en tu navegador si la tocas. Tu voz se reconoce en el teléfono cuando este puede hacerlo. Si no, la aplicación te pregunta antes de que el servicio de voz del teléfono pueda enviar tu voz por internet. Las respuestas se leen en voz alta sin internet. El texto de los escaneos lo lee en el teléfono Google ML Kit, que puede enviar a Google datos técnicos de uso, pero no tus documentos.</string>
     <string name="photo_own">Usar mi foto</string>
     <string name="photo_find">Buscar fotos</string>
     <string name="photo_choose">Usar la foto %d</string>
@@ -408,13 +405,11 @@
     <string name="due_was">Tocaba el %s</string>
     <string name="due_expected">Previsto hacia el %s</string>
 
-    <string name="find_title">Plan de mantenimiento</string>
-    <string name="find_body">El asistente busca los servicios periódicos y sus intervalos. Tú compruebas cada uno antes de añadirlo.</string>
-    <string name="find_documents">En los documentos</string>
-    <string name="find_web">En la web</string>
+    <string name="find_title">Crear el calendario</string>
+    <string name="find_body">El asistente lee las tablas y listas de mantenimiento de los documentos de este coche. Tú revisas cada servicio antes de añadirlo.</string>
     <string name="find_no_model">Carga un modelo de IA para usar esto.</string>
     <string name="find_looking">Buscando las páginas adecuadas</string>
-    <string name="find_reading">Leyendo la página %1$d de %2$d</string>
+    <string name="find_reading">Leyendo la página %1$d de %2$d: %3$s</string>
     <string name="find_nothing_title">No se encontraron servicios nuevos</string>
     <string name="find_nothing_body">Ninguna página da un intervalo claro que falte en tu lista. Puedes añadir un servicio tú mismo.</string>
     <string name="find_failed_title">La búsqueda se detuvo</string>
@@ -520,9 +515,7 @@
     <string name="problem_not_model">%1$s no es un archivo %2$s</string>
     <string name="problem_model_memory">este modelo es demasiado grande para la memoria del teléfono</string>
     <string name="problem_model_chip">este modelo solo funciona en la NPU %1$s, y este teléfono tiene %2$s</string>
-    <string name="problem_model_npu">la NPU necesita un modelo creado para %s</string>
-    <string name="problem_model_accelerator">este modelo no puede funcionar en la %s</string>
-    <string name="problem_model_crashed">la última vez cerró la aplicación. En Ajustes, Este teléfono, elige la %s y vuelve a cargar para reintentarlo</string>
+    <string name="problem_model_crashed">la última vez cerró la aplicación en la %s. En Ajustes, Este teléfono, toca Probar de nuevo</string>
 
     <!-- Appearance, garage plans, payments and job cards -->
     <string name="settings_appearance">Tema</string>
@@ -623,4 +616,201 @@
         <item quantity="one">¿Actualizar %d modelo?</item>
         <item quantity="other">¿Actualizar %d modelos?</item>
     </plurals>
+
+    <!-- Since version 0.7 -->
+    <string name="model_ministral3_3b">El modelo francés, de Mistral AI. Se defiende bien en los cinco idiomas de la aplicación.</string>
+    <string name="model_phi4_mini">Razona con cuidado sobre las averías. Necesita un teléfono con mucha memoria.</string>
+    <string name="model_granite42_3b">Hecho para trabajar con documentos. Sigue de cerca el texto de un manual.</string>
+    <string name="model_smollm3_3b">Modelo totalmente abierto. Bueno en inglés y en los demás idiomas europeos.</string>
+    <string name="models_senses">También mira las imágenes y los vídeos, y los escucha</string>
+    <string name="engine_loading_time">%1$s · %2$d s</string>
+    <string name="engine_loading_first">El primer arranque tarda más, porque la aplicación prepara el modelo para este teléfono.</string>
+    <string name="engine_auto_title">Potencia automática</string>
+    <string name="engine_auto_body">La aplicación elige sola la mejor parte del chip para cada modelo: la NPU para los modelos hechos para ella, si no la GPU, y si no la CPU. Mide su propia velocidad y usa menos núcleos cuando el teléfono se calienta o ahorra energía. No hay nada que ajustar.</string>
+    <string name="engine_none">No hay ningún modelo cargado. La aplicación decide al cargar uno.</string>
+    <string name="engine_why_npu">Este modelo está hecho para la NPU de tu chip, la más rápida y la que menos batería gasta.</string>
+    <string name="engine_why_gpu">La GPU lee las páginas largas de un manual mucho más rápido que la CPU.</string>
+    <string name="engine_why_cpu_only">Este teléfono no da acceso a su GPU, así que trabaja la CPU.</string>
+    <string name="engine_why_cpu_safe">La GPU ya cerró la aplicación antes, así que trabaja la CPU.</string>
+    <string name="engine_why_cpu_faster">La CPU resultó mejor para este modelo en este teléfono.</string>
+    <string name="engine_speed">Medido aquí: unos %d s para una respuesta completa</string>
+    <string name="engine_senses">También mira tus fotos y vídeos, y los escucha.</string>
+    <string name="engine_retry">Probar de nuevo</string>
+    <string name="engine_largest">Modelo más grande</string>
+    <string name="engine_condition">Estado</string>
+    <string name="engine_normal">Temperatura normal, potencia completa</string>
+    <string name="engine_hot">Caliente, con menos núcleos en uso</string>
+    <string name="engine_saving">Ahorro de energía, con menos núcleos en uso</string>
+    <string name="sketch_torques">Pares de apriete</string>
+    <string name="sketch_wheel_nuts">Apretar la rueda en cruz</string>
+    <string name="sketch_tyres">Presión de los neumáticos</string>
+    <string name="sketch_gaps">Separaciones y holguras</string>
+    <string name="sketch_fluids">Cantidades</string>
+    <string name="sketch_front">Delante</string>
+    <string name="sketch_rear">Detrás</string>
+    <string name="sketch_origin">Dibujado por la aplicación con los valores de arriba. No está a escala.</string>
+    <string name="video_caption">%1$s, en %2$s</string>
+    <string name="documents_looking">El asistente la está mirando</string>
+    <string name="documents_watching">El asistente lo está viendo: momento %1$d de %2$d</string>
+    <string name="documents_understood">Visto y entendido por el asistente</string>
+    <string name="documents_needs_senses">El texto está listo. Carga una vez un modelo Gemma 4 para que el asistente también mire y escuche</string>
+    <string name="find_build">Buscar los servicios</string>
+    <string name="find_with_web">Completar con la web</string>
+    <string name="find_with_web_body">Cubre lo que falta en tus documentos. Envía la marca, el modelo y el año a DuckDuckGo.</string>
+    <string name="find_ordering">Ordenando los servicios</string>
+    <string name="found_documents">De tus documentos</string>
+    <string name="found_web">De la web</string>
+    <string name="found_all">Marcar todo</string>
+    <string name="found_none">Desmarcar todo</string>
+    <string name="found_web_failed">La búsqueda web no funcionó: %s</string>
+    <string name="timetable_title">Calendario de mantenimiento</string>
+    <string name="timetable_by_distance">Por distancia</string>
+    <string name="timetable_by_date">Por fecha</string>
+    <string name="timetable_from">Desde</string>
+    <string name="timetable_jobs">Trabajos</string>
+    <string name="timetable_due">Toca</string>
+    <string name="timetable_late">Atrasado</string>
+    <string name="timetable_unknown">Nunca anotado, revisa ahora</string>
+    <string name="timetable_body">Toca un trabajo para anotarlo como hecho. Los dibujos muestran qué hacer: cambiar, revisar, limpiar o engrasar.</string>
+    <string name="timetable_needs_odometer">Introduce el cuentakilómetros para ver también los servicios por distancia.</string>
+    <string name="fill_title">Rellenar con el asistente</string>
+    <string name="fill_body">El asistente busca los campos vacíos. Tú revisas cada valor antes de que pase al formulario.</string>
+    <string name="fill_web">Buscar también en la web, con la marca, el modelo y el año</string>
+    <string name="fill_start">Buscar los datos</string>
+    <string name="fill_needs_model">Introduce primero la marca y el modelo.</string>
+    <string name="fill_running">%1$s: parte %2$d de %3$d</string>
+    <string name="fill_found_title">Datos encontrados</string>
+    <string name="fill_found_body">Marca los valores correctos para tu coche. Muchos modelos cambiaron durante su producción.</string>
+    <string name="fill_nothing_title">Nada encontrado</string>
+    <string name="fill_nothing_body">Ninguna página da un valor claro para los campos vacíos.</string>
+    <string-array name="options_body">
+        <item>Cupé de 2 puertas</item>
+        <item>Descapotable</item>
+        <item>Roadster</item>
+        <item>Berlina de 2 puertas</item>
+        <item>Berlina de 4 puertas</item>
+        <item>Fastback</item>
+        <item>Compacto con portón</item>
+        <item>Familiar</item>
+        <item>Targa</item>
+        <item>Pick-up</item>
+        <item>Furgoneta</item>
+        <item>Todoterreno</item>
+    </string-array>
+    <string-array name="options_steering">
+        <item>Izquierda</item>
+        <item>Derecha</item>
+    </string-array>
+    <string-array name="options_fuel">
+        <item>Gasolina de 98 octanos</item>
+        <item>Gasolina de 95 octanos</item>
+        <item>Gasolina con sustituto de plomo</item>
+        <item>Diésel</item>
+        <item>GLP</item>
+        <item>Eléctrico</item>
+    </string-array>
+    <string-array name="options_fuel_system">
+        <item>1 carburador</item>
+        <item>2 carburadores</item>
+        <item>3 carburadores</item>
+        <item>Carburadores SU</item>
+        <item>Carburadores Weber</item>
+        <item>Carburadores Solex</item>
+        <item>Carburadores Zenith</item>
+        <item>Carburadores Stromberg</item>
+        <item>Carburadores Dell\'Orto</item>
+        <item>Carburador Holley</item>
+        <item>Inyección mecánica</item>
+        <item>Bosch K-Jetronic</item>
+        <item>Bosch D-Jetronic</item>
+        <item>Bosch L-Jetronic</item>
+        <item>Inyección electrónica</item>
+    </string-array>
+    <string-array name="options_ignition">
+        <item>Platinos, distribuidor Lucas</item>
+        <item>Platinos, distribuidor Bosch</item>
+        <item>Platinos, distribuidor Ducellier</item>
+        <item>Platinos, distribuidor Marelli</item>
+        <item>Platinos, distribuidor Delco</item>
+        <item>Encendido electrónico</item>
+        <item>Conversión electrónica</item>
+        <item>Magneto</item>
+        <item>Doble encendido</item>
+    </string-array>
+    <string-array name="options_gearbox">
+        <item>Manual de 3 velocidades</item>
+        <item>Manual de 4 velocidades</item>
+        <item>Manual de 4 velocidades con overdrive</item>
+        <item>Manual de 5 velocidades</item>
+        <item>Manual de 6 velocidades</item>
+        <item>Automático de 2 velocidades</item>
+        <item>Automático de 3 velocidades</item>
+        <item>Automático de 4 velocidades</item>
+        <item>Semiautomático</item>
+    </string-array>
+    <string-array name="options_driven">
+        <item>Traseras</item>
+        <item>Delanteras</item>
+        <item>Las cuatro</item>
+    </string-array>
+    <string-array name="options_brakes">
+        <item>Discos</item>
+        <item>Discos ventilados</item>
+        <item>Tambores</item>
+        <item>Discos, pinzas Dunlop</item>
+        <item>Discos, pinzas Girling</item>
+        <item>Discos, pinzas ATE</item>
+        <item>Discos, pinzas Lockheed</item>
+        <item>Discos, pinzas Bendix</item>
+        <item>Discos junto al diferencial</item>
+    </string-array>
+    <string-array name="options_suspension">
+        <item>Muelles helicoidales</item>
+        <item>Ballestas</item>
+        <item>Barras de torsión</item>
+        <item>Ballestas detrás, muelles delante</item>
+        <item>Hidroneumática</item>
+        <item>Columnas McPherson</item>
+        <item>Amortiguadores Koni</item>
+        <item>Amortiguadores Bilstein</item>
+    </string-array>
+    <string-array name="options_wheels">
+        <item>Llantas de acero</item>
+        <item>Llantas de radios</item>
+        <item>Llantas de aleación</item>
+        <item>Llantas Fuchs</item>
+        <item>Llantas Minilite</item>
+        <item>Llantas Campagnolo</item>
+        <item>Llantas Cromodora</item>
+        <item>Llantas Borrani</item>
+    </string-array>
+    <string-array name="options_voltage">
+        <item>12 V, negativo a masa</item>
+        <item>12 V, positivo a masa</item>
+        <item>6 V, negativo a masa</item>
+        <item>6 V, positivo a masa</item>
+        <item>24 V</item>
+    </string-array>
+    <string-array name="options_charging">
+        <item>Alternador</item>
+        <item>Dinamo</item>
+        <item>Alternador Lucas</item>
+        <item>Dinamo Lucas</item>
+        <item>Alternador Bosch</item>
+        <item>Dinamo Bosch</item>
+        <item>Alternador Ducellier</item>
+        <item>Dinamo Ducellier</item>
+        <item>Alternador Marelli</item>
+        <item>Dinamo Marelli</item>
+        <item>Alternador Delco</item>
+    </string-array>
+    <string-array name="options_coolant">
+        <item>Anticongelante con glicol, 50 %</item>
+        <item>Anticongelante con glicol, 33 %</item>
+        <item>Anticongelante azul para clásicos</item>
+        <item>Refrigerante sin agua</item>
+        <item>Refrigerado por aire, ninguno</item>
+    </string-array>
+    <string name="assistant_unchecked">⚠ marca los valores que no están en tus documentos ni en las páginas encontradas. No los uses antes de verlos en el manual.</string>
+    <string name="speak_unchecked">no está en tus documentos</string>
 </resources>

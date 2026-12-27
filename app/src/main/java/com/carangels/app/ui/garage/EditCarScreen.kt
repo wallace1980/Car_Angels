@@ -58,18 +58,34 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.carangels.app.R
+import androidx.annotation.ArrayRes
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carangels.app.ai.EngineState
+import com.carangels.app.data.CarLists
 import com.carangels.app.data.DistanceUnit
 import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.NewPhoto
 import com.carangels.app.data.SpecField
 import com.carangels.app.data.SpecGroup
 import com.carangels.app.explain
+import com.carangels.app.service.FoundSpec
+import com.carangels.app.service.FoundSpecs
+import com.carangels.app.ui.LoadingProgress
+import com.carangels.app.ui.theme.Accent
 import com.carangels.app.ui.BackButton
 import com.carangels.app.ui.ConfirmDelete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: () -> Unit, onOpenStore: () -> Unit) {
+fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: () -> Unit, onOpenStore: () -> Unit, onOpenModels: () -> Unit) {
     LaunchedEffect(viewModel.finished) { if (viewModel.finished) onDone() }
     LaunchedEffect(viewModel.deleted) { if (viewModel.deleted) onDeleted() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -107,12 +123,14 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
 
                 Field(stringResource(R.string.edit_name), car.name, hint = R.string.edit_name_hint) { viewModel.edit(car.copy(name = it)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Field(stringResource(R.string.edit_make), car.make, Modifier.weight(1f)) { viewModel.edit(car.copy(make = it)) }
-                    Field(stringResource(R.string.edit_model), car.model, Modifier.weight(1f)) { viewModel.edit(car.copy(model = it)) }
+                    ListField(stringResource(R.string.edit_make), car.make, CarLists.makes, Modifier.weight(1f)) { viewModel.edit(car.copy(make = it)) }
+                    ListField(stringResource(R.string.edit_model), car.model, CarLists.models(car.make), Modifier.weight(1f)) { viewModel.edit(car.copy(model = it)) }
                 }
-                Field(
+                ListField(
                     stringResource(R.string.edit_year),
                     car.year?.toString().orEmpty(),
+                    // Only the years in which this model was built.
+                    CarLists.years(car.make, car.model)?.map(Int::toString).orEmpty(),
                     keyboard = KeyboardType.Number,
                 ) { viewModel.edit(car.copy(year = it.filter(Char::isDigit).take(4).toIntOrNull())) }
                 CountryField(car.country, viewModel::chooseCountry)
@@ -149,6 +167,7 @@ fun EditCarScreen(viewModel: EditCarViewModel, onDone: () -> Unit, onDeleted: ()
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 Text(stringResource(R.string.specs_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FillPanel(viewModel, onOpenModels)
                 SpecGroup.entries.forEach { SpecSection(it, viewModel) }
 
                 if (!viewModel.isNew) {
@@ -279,9 +298,139 @@ private fun SpecSection(group: SpecGroup, viewModel: EditCarViewModel) {
         if (open) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
                 fields.forEach { field ->
-                    Field(stringResource(field.label), viewModel.specs[field].orEmpty(), hint = field.example) { viewModel.specs[field] = it }
+                    val values = field.options?.let { stringArrayResource(it).toList() } ?: CarLists.values(field)
+                    ListField(stringResource(field.label), viewModel.specs[field].orEmpty(), values, hint = field.example) { viewModel.specs[field] = it }
                 }
             }
+        }
+    }
+}
+
+/** Usual values in the owner's language. */
+@get:ArrayRes
+private val SpecField.options: Int?
+    get() = when (this) {
+        SpecField.BODY_STYLE -> R.array.options_body
+        SpecField.STEERING_SIDE -> R.array.options_steering
+        SpecField.FUEL -> R.array.options_fuel
+        SpecField.FUEL_SYSTEM -> R.array.options_fuel_system
+        SpecField.IGNITION -> R.array.options_ignition
+        SpecField.GEARBOX -> R.array.options_gearbox
+        SpecField.DRIVEN_WHEELS -> R.array.options_driven
+        SpecField.FRONT_BRAKES, SpecField.REAR_BRAKES -> R.array.options_brakes
+        SpecField.SUSPENSION -> R.array.options_suspension
+        SpecField.WHEELS -> R.array.options_wheels
+        SpecField.VOLTAGE -> R.array.options_voltage
+        SpecField.CHARGING -> R.array.options_charging
+        SpecField.COOLANT -> R.array.options_coolant
+        else -> null
+    }
+
+/** Lets the assistant look up the empty fields. */
+@Composable
+private fun FillPanel(viewModel: EditCarViewModel, onOpenModels: () -> Unit) {
+    val engine by viewModel.engine.collectAsStateWithLifecycle()
+    val accent = Accent.LAVENDER.colors
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(accent.container).padding(16.dp), Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.fill_title), style = MaterialTheme.typography.titleMedium, color = accent.ink)
+        Text(stringResource(R.string.fill_body), color = accent.ink)
+        val loading = engine as? EngineState.Loading
+        when (val fill = viewModel.fill) {
+            EditCarViewModel.Fill.Loading -> loading?.let { LoadingProgress(it) }
+            is EditCarViewModel.Fill.Running -> {
+                LinearProgressIndicator({ (fill.part - 0.5f) / fill.parts }, Modifier.fillMaxWidth())
+                Text(stringResource(R.string.fill_running, stringResource(fill.group.label), fill.part, fill.parts), color = accent.ink)
+                TextButton(viewModel::closeFill) { Text(stringResource(R.string.assistant_stop)) }
+            }
+            else -> {
+                if (!viewModel.hasModel) {
+                    Text(stringResource(R.string.find_no_model), color = accent.ink)
+                    OutlinedButton(onOpenModels) { Text(stringResource(R.string.assistant_open_engine)) }
+                    return@Column
+                }
+                Row(
+                    Modifier.fillMaxWidth().toggleable(viewModel.fillFromWeb, role = Role.Switch) { viewModel.fillFromWeb = it },
+                    Arrangement.spacedBy(16.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.fill_web), Modifier.weight(1f), color = accent.ink)
+                    Switch(viewModel.fillFromWeb, onCheckedChange = null)
+                }
+                Button(viewModel::fillSpecs, Modifier.fillMaxWidth(), enabled = viewModel.canFill) { Text(stringResource(R.string.fill_start)) }
+                if (!viewModel.canFill) Text(stringResource(R.string.fill_needs_model), style = MaterialTheme.typography.bodySmall, color = accent.ink)
+                if (fill is EditCarViewModel.Fill.Failed) Text(stringResource(R.string.find_failed_body, explain(fill.reason)), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+    (viewModel.fill as? EditCarViewModel.Fill.Found)?.let { FoundSpecsDialog(it.result, viewModel::accept, viewModel::closeFill) }
+}
+
+@Composable
+private fun FoundSpecsDialog(result: FoundSpecs, onAccept: (List<FoundSpec>) -> Unit, onDismiss: () -> Unit) {
+    // Values from the owner's documents are ticked. A web page can be about another version of the car.
+    val chosen = remember { mutableStateListOf(*result.specs.filterNot { it.fromWeb }.toTypedArray()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (result.specs.isEmpty()) R.string.fill_nothing_title else R.string.fill_found_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(if (result.specs.isEmpty()) R.string.fill_nothing_body else R.string.fill_found_body))
+                result.webFailed?.let { Text(stringResource(R.string.found_web_failed, explain(it)), color = MaterialTheme.colorScheme.error) }
+                if (result.specs.size > 1) {
+                    val all = result.specs.all { it in chosen }
+                    TextButton({ if (all) chosen.clear() else chosen += result.specs.filter { it !in chosen } }, Modifier.align(Alignment.End)) {
+                        Text(stringResource(if (all) R.string.found_none else R.string.found_all))
+                    }
+                }
+                result.specs.forEach { spec ->
+                    val toggle = { if (spec in chosen) chosen.remove(spec) else chosen.add(spec); Unit }
+                    Row(Modifier.fillMaxWidth().clickable(onClick = toggle), verticalAlignment = Alignment.Top) {
+                        Checkbox(spec in chosen, { toggle() })
+                        Column(Modifier.weight(1f).padding(top = 12.dp)) {
+                            Text(stringResource(spec.field?.label ?: R.string.edit_engine), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(spec.value, style = MaterialTheme.typography.titleSmall)
+                            Text(spec.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (result.specs.isEmpty()) TextButton(onDismiss) { Text(stringResource(R.string.ok)) }
+            else TextButton({ onAccept(chosen.toList()) }, enabled = chosen.isNotEmpty()) { Text(stringResource(R.string.found_keep)) }
+        },
+        dismissButton = { if (result.specs.isNotEmpty()) TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** A text field with a list of usual values, which narrows down while typing. Any other text can be typed too. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ListField(
+    label: String,
+    value: String,
+    values: List<String>,
+    modifier: Modifier = Modifier,
+    hint: Int? = null,
+    keyboard: KeyboardType = KeyboardType.Text,
+    onChange: (String) -> Unit,
+) {
+    if (values.isEmpty()) return Field(label, value, modifier, hint, keyboard = keyboard, onChange = onChange)
+    var open by remember { mutableStateOf(false) }
+    val matches = remember(value, values) { CarLists.matching(value, values) }
+    ExposedDropdownMenuBox(open, { open = it }, modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { onChange(it); open = true },
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            label = { Text(label) },
+            placeholder = hint?.let { { Text(stringResource(it)) } },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = KeyboardCapitalization.Sentences),
+        )
+        ExposedDropdownMenu(open && matches.isNotEmpty(), { open = false }) {
+            matches.forEach { DropdownMenuItem({ Text(it) }, { onChange(it); open = false }) }
         }
     }
 }

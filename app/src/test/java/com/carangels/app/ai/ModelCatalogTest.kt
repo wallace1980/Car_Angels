@@ -14,6 +14,12 @@ class ModelCatalogTest {
         assertTrue(it.name, Regex("[0-9a-f]{40}").matches(it.revision))
     }
 
+    @Test fun `there are ten different models and one comes from Mistral`() {
+        assertEquals(10, ModelCatalog.models.size)
+        assertEquals(10, ModelCatalog.models.map { it.sha256 }.toSet().size)
+        assertTrue(ModelCatalog.models.any { "Mistral" in it.maker })
+    }
+
     @Test fun `sorting by download starts with the smallest`() =
         assertEquals("Qwen 3 0.6B", ModelCatalog.models.sortedWith(ModelOrder.SIZE.comparator).first().name)
 }

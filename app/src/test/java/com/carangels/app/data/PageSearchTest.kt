@@ -51,6 +51,13 @@ class PageSearchTest {
         }
     }
 
+    @Test fun `bolts, front and rear are known in every language`() {
+        for (question in listOf("Quel couple pour les vis du frein avant", "Par de los tornillos delanteros", "Coppia delle viti anteriori", "Drehmoment der Schrauben vorn")) {
+            val query = PageSearch.forQuestion(question).matchQuery.split(" OR ")
+            assertTrue(question, "bolt*" in query && "front*" in query)
+        }
+    }
+
     @Test fun `accents and word endings do not matter`() = assertEquals(listOf(5), find("reglage carburateurs"))
 
     @Test fun `unrelated questions find nothing`() {

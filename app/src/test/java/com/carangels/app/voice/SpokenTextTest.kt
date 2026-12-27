@@ -6,9 +6,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SpokenTextTest {
-    private val english = UnitWords("newton metres", "pound feet", "kilogram metres", "to")
+    private val english = UnitWords("newton metres", "pound feet", "kilogram metres", "to", "not in your documents")
 
     private fun clean(text: String) = SpokenText.clean(text, english)
+
+    @Test fun `a value nobody has checked is said to be one`() =
+        assertEquals("Tighten it to 25 pound feet, not in your documents, now.", SpokenText.clean("Tighten it to 25 lb-ft ⚠ now.", english))
 
     @Test fun `leaves out what is only for the eye`() {
         assertEquals("Tighten the brake hose.", clean("* **Tighten** the `brake hose` [1, 3]."))

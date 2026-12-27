@@ -12,6 +12,7 @@ import com.carangels.app.ai.ModelUpdates
 import com.carangels.app.billing.PlayBilling
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.DocumentReader
+import com.carangels.app.data.DocumentStudy
 import com.carangels.app.data.GarageDatabase
 import com.carangels.app.data.GarageFiles
 import com.carangels.app.data.GarageRepository
@@ -20,6 +21,7 @@ import com.carangels.app.data.Store
 import com.carangels.app.notes.NoteWriter
 import com.carangels.app.notes.PageFigures
 import com.carangels.app.service.ServiceFinder
+import com.carangels.app.service.SpecFinder
 import com.carangels.app.web.SiteScanner
 import com.carangels.app.web.WebFetcher
 import com.carangels.app.voice.Listener
@@ -65,6 +67,8 @@ class AppContainer(app: Application) {
     val deviceProbe = DeviceProbe(app)
     val llm: LlmEngine = LiteRtLlmEngine(app, deviceProbe, aiSettings, models.files)
 
+    val study = DocumentStudy(dao, files, pictures, llm) { language.current }
+
     private val fetcher = WebFetcher()
     val updates = ModelUpdates(app, models, aiSettings, llm, ModelRegistry(fetcher), deviceProbe, scope)
     val voice = VoiceSettings(app)
@@ -73,11 +77,13 @@ class AppContainer(app: Application) {
     val web = WebResearch(fetcher)
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
     val serviceFinder = ServiceFinder(garage, web, llm) { language.current }
+    val specFinder = SpecFinder(garage, web, llm) { language.current }
     val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language)
 
     init {
         if (models.files.recover()) aiSettings.forgetCrashes()
         scope.launch { updates.remind.collect { ModelCheckService.schedule(app, it) } }
         DocumentReader(app, dao, files, pictures).start(scope)
+        study.start(scope)
     }
 }

@@ -78,6 +78,10 @@ data class CarDocument(
     @ColumnInfo(defaultValue = "0") val pagesRead: Int = 0,
     /** Where a website scan found it. Null for the owner's own files. */
     val sourceUrl: String? = null,
+    /** The version of [DocumentReader] that read it. */
+    @ColumnInfo(defaultValue = "0") val readBy: Int = 0,
+    /** A model looked at its pictures and listened to its sound. Only for photos and videos. */
+    @ColumnInfo(defaultValue = "0") val studied: Boolean = false,
 )
 
 /** A website with reference material for one car. */
@@ -137,7 +141,7 @@ data class Note(
     val createdAt: Long,
 )
 
-/** The text found on one page of a document. Photos and videos count as a single page. */
+/** The text found on one page of a document. A photo is a single page, and a video has one for each moment. */
 @Entity(
     tableName = "pages",
     foreignKeys = [ForeignKey(CarDocument::class, ["id"], ["documentId"], onDelete = ForeignKey.CASCADE)],
@@ -147,7 +151,7 @@ data class DocumentPage(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val documentId: String,
     val carId: String,
-    /** Starts at 1, as printed in a PDF viewer. */
+    /** Starts at 1, as printed in a PDF viewer. In a video it is the second, see [VideoReader.page]. */
     val number: Int,
     val text: String,
     /** True when the page probably shows a drawing, diagram or photo. */
@@ -205,6 +209,24 @@ data class MessagePage(
     val position: Int,
     val documentId: String,
     val page: Int,
+)
+
+/** A drawing or photo from a web page, shown under an answer and kept on the phone. */
+@Entity(
+    tableName = "message_pictures",
+    primaryKeys = ["messageId", "position"],
+    foreignKeys = [ForeignKey(ChatMessage::class, ["id"], ["messageId"], onDelete = ForeignKey.CASCADE)],
+)
+data class MessagePicture(
+    val messageId: Long,
+    val position: Int,
+    /** The number the answer uses to cite the web page. */
+    val source: Int,
+    val caption: String,
+    /** The web page that shows it. */
+    val pageUrl: String,
+    /** File name inside this car's folder for web pictures. */
+    val fileName: String,
 )
 
 /** A web page an answer is based on. Its number continues after the document pages. */

@@ -23,11 +23,11 @@ import java.time.LocalDate
         Car::class, CarSpec::class, CarDocument::class, DocumentPage::class, PageIndex::class,
         Conversation::class, ChatMessage::class, MessagePage::class, MessageLink::class, WebSite::class,
         ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
-        SiteFile::class, Note::class,
+        SiteFile::class, Note::class, MessagePicture::class,
     ],
-    version = 4,
+    version = 5,
     // Room writes these itself because they only add tables or columns. 2 to 3 changes data, so it is written by hand.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 @TypeConverters(Dates::class)
 abstract class GarageDatabase : RoomDatabase() {
@@ -146,8 +146,31 @@ abstract class GarageDao {
     @Query("UPDATE documents SET pageCount = :pageCount, pagesRead = :pagesRead WHERE id = :documentId")
     abstract suspend fun setProgress(documentId: String, pageCount: Int, pagesRead: Int)
 
-    @Query("UPDATE documents SET readState = :state WHERE id = :documentId")
-    abstract suspend fun setReadState(documentId: String, state: ReadState)
+    @Query("UPDATE documents SET readState = 'WAITING', pagesRead = 0, studied = 0 WHERE id = :documentId")
+    abstract suspend fun readAgain(documentId: String)
+
+    /** Reads documents again that a version before [version] has read. */
+    @Query("UPDATE documents SET readState = 'WAITING', pagesRead = 0, studied = 0 WHERE readState = 'READY' AND readBy < :version")
+    abstract suspend fun readAgain(version: Int)
+
+    @Query("UPDATE documents SET readState = :state, readBy = :version WHERE id = :documentId")
+    abstract suspend fun finishReading(documentId: String, state: ReadState, version: Int)
+
+    // Photos first: they take a moment, and a video can take minutes.
+    @Query("SELECT * FROM documents WHERE readState = 'READY' AND studied = 0 AND kind IN ('IMAGE', 'VIDEO') ORDER BY kind, addedAt LIMIT 1")
+    abstract fun observeNextToStudy(): Flow<CarDocument?>
+
+    @Query("UPDATE documents SET studied = 1 WHERE id = :documentId")
+    abstract suspend fun setStudied(documentId: String)
+
+    @Query("SELECT * FROM pages WHERE documentId = :documentId ORDER BY number")
+    abstract suspend fun pagesOf(documentId: String): List<DocumentPage>
+
+    @Query("SELECT * FROM pages WHERE documentId = :documentId AND number > :number ORDER BY number LIMIT :count")
+    abstract suspend fun pagesAfter(documentId: String, number: Int, count: Int): List<DocumentPage>
+
+    @Query("DELETE FROM pages WHERE documentId = :documentId AND number NOT IN (:numbers)")
+    abstract suspend fun keepPages(documentId: String, numbers: List<Int>)
 
     @Query("DELETE FROM pages WHERE documentId = :documentId AND number = :number")
     protected abstract suspend fun deletePage(documentId: String, number: Int)
@@ -267,6 +290,15 @@ abstract class GarageDao {
 
     @Insert
     protected abstract suspend fun insertMessagePages(pages: List<MessagePage>)
+
+    @Query(
+        "SELECT message_pictures.* FROM message_pictures JOIN messages ON messages.id = message_pictures.messageId " +
+            "WHERE messages.conversationId = :conversationId ORDER BY message_pictures.position",
+    )
+    abstract fun observePictures(conversationId: Long): Flow<List<MessagePicture>>
+
+    @Insert
+    abstract suspend fun insertMessagePictures(pictures: List<MessagePicture>)
 
     @Insert
     protected abstract suspend fun insertMessageLinks(links: List<MessageLink>)

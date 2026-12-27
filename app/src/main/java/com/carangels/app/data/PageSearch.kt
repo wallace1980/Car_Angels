@@ -46,14 +46,26 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
         val clean = text.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n\\s*\\n+"), "\n").trim()
         if (clean.length <= length) return clean
         val step = length / 3
-        val start = (0..clean.length - length step step).maxBy { from ->
+        val best = ((0..clean.length - length step step) + (clean.length - length)).maxBy { from ->
             val words = words(clean.substring(from, from + length))
             concepts.sumOf { stems -> minOf(3, words.count { word -> stems.any { it.hits(word) } }) }
         }
-        return clean.substring(start, start + length).trim()
+        // Starts with a whole line, so a table row or a step is not cut in half.
+        val start = if (best == 0) 0 else clean.indexOf('\n', best - 1).takeIf { it in best - 1..best + length / 4 }?.plus(1) ?: best
+        return cut(clean.substring(start), length)
     }
 
+    /** What two names have in common when they mean the same job, whatever the order of their words. */
+    val key: Set<String> get() = concepts.map { it.min() }.toSet()
+
     companion object {
+        /** The beginning of [text], up to the end of a line or sentence. */
+        fun cut(text: String, length: Int): String {
+            if (text.length <= length) return text.trim()
+            val end = maxOf(text.lastIndexOf('\n', length), text.lastIndexOf(". ", length) + 1)
+            return text.take(if (end >= length * 3 / 4) end else length).trim()
+        }
+
         fun forQuestion(question: String): PageSearch {
             // In Spanish and Italian "cambio de/dell'..." is a change of something. Alone, "cambio" is the gearbox.
             val concepts = words(question.replace(Regex("(?i)\\bcambio\\s+de(l|ll[ao'’])?\\s*"), ""))
@@ -176,6 +188,9 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
             "clearance gap jeu holgura gioco ventilspiel elektrodenabstand",
             "pressure pression presion druck reifendruck",
             "drain vidange vaciar vaciado svuotare svuotamento ablassen",
+            "bolt screw nut vis. boulon ecrou tornillo perno tuerca vite. viti. bullon dado. dadi. schraub mutter radschraub radmutter",
+            "front avant delanter anterior vorn. vorder",
+            "rear arriere traser posterior hinten hinter",
             "window glass vitre glace ventanilla finestrino vetro fenster",
         ).map { it.split(" ").toSet() }
 
@@ -185,3 +200,10 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
 
 /** The useful part of a web page. */
 data class WebPage(val title: String, val url: String, val excerpt: String)
+
+/**
+ * A drawing or photo from a web page.
+ *
+ * @param source the number the answer uses to cite the web page
+ */
+class WebPicture(val caption: String, val pageUrl: String, val jpeg: ByteArray, val source: Int = 0)

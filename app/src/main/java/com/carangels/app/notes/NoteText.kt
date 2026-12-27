@@ -151,7 +151,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
                 }
                 val limit = if (message.role == ChatRole.OWNER) minOf(MAX_QUESTION, room) else room
                 // Citations such as [2] start again in every answer, so they mean nothing in a summary.
-                val text = message.text.replace(CITATION, "").trim()
+                val text = ValueCheck.replaceMarked(message.text, "(value to look up in the manual)").replace(CITATION, "").trim()
                 if (text.length > limit) complete = false
                 val line = (if (message.role == ChatRole.OWNER) "Owner: " else "Assistant: ") + text.take(limit)
                 kept.addFirst(line)

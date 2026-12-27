@@ -72,7 +72,12 @@ import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ServiceRecord
 import com.carangels.app.data.ServiceWithRecords
 import com.carangels.app.explain
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
 import com.carangels.app.service.Due
+import com.carangels.app.service.FindStep
 import com.carangels.app.service.DueState
 import com.carangels.app.service.InspectionRules
 import com.carangels.app.ui.ConfirmDelete
@@ -87,6 +92,7 @@ import com.carangels.app.ui.car.service.RecordForm
 import com.carangels.app.ui.car.service.ServiceForm
 import com.carangels.app.ui.car.service.StateColors
 import com.carangels.app.ui.car.service.StateLabel
+import com.carangels.app.ui.car.service.TimetableView
 import com.carangels.app.ui.car.service.intervalText
 import com.carangels.app.ui.car.service.label
 import com.carangels.app.ui.car.service.shown
@@ -312,17 +318,36 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
             Text(stringResource(R.string.find_no_model))
             OutlinedButton(onOpenModels) { Text(stringResource(R.string.assistant_open_engine)) }
         } else if (search is ServiceViewModel.Search.Running) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(if (search.pages == 0) stringResource(R.string.find_looking) else stringResource(R.string.find_reading, search.page, search.pages))
+            val step = search.step
+            if (step is FindStep.Reading) LinearProgressIndicator({ (step.page - 0.5f) / step.pages }, Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(
+                when (step) {
+                    FindStep.Choosing -> stringResource(R.string.find_looking)
+                    is FindStep.Reading -> stringResource(R.string.find_reading, step.page, step.pages, step.source)
+                    FindStep.SearchingWeb -> stringResource(R.string.web_searching)
+                    FindStep.Translating -> stringResource(R.string.find_ordering)
+                },
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
             TextButton(viewModel::closeSearch) { Text(stringResource(R.string.assistant_stop)) }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(viewModel::findInDocuments, Modifier.weight(1f)) { Text(stringResource(R.string.find_documents)) }
-                OutlinedButton(viewModel::findOnWeb, Modifier.weight(1f)) { Text(stringResource(R.string.find_web)) }
+            Row(
+                Modifier.fillMaxWidth().toggleable(viewModel.useWeb, role = Role.Switch) { viewModel.useWeb = it },
+                Arrangement.spacedBy(16.dp),
+                Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.find_with_web), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.find_with_web_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(viewModel.useWeb, onCheckedChange = null)
             }
+            Button(viewModel::find, Modifier.fillMaxWidth()) { Text(stringResource(R.string.find_build)) }
         }
         OutlinedButton({ adding = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.service_add)) }
     }
+
+    if (state.plan.isNotEmpty()) TimetablePanel(state, onOpen = { logging = it })
 
     state.plan.forEach { due ->
         val item = due.service.item
@@ -362,10 +387,11 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
 
     when (val search = viewModel.search) {
         is ServiceViewModel.Search.Found ->
-            if (search.services.isEmpty()) {
-                Message(R.string.find_nothing_title, stringResource(R.string.find_nothing_body), viewModel::closeSearch)
+            if (search.result.services.isEmpty()) {
+                val reason = search.result.webFailed?.let { "\n\n" + stringResource(R.string.found_web_failed, explain(it)) }.orEmpty()
+                Message(R.string.find_nothing_title, stringResource(R.string.find_nothing_body) + reason, viewModel::closeSearch)
             } else {
-                FoundForm(search.services, unit, viewModel::keep, viewModel::closeSearchIfShown)
+                FoundForm(search.result, unit, viewModel::keep, viewModel::closeSearchIfShown)
             }
         is ServiceViewModel.Search.Failed ->
             Message(R.string.find_failed_title, stringResource(R.string.find_failed_body, explain(search.reason)), viewModel::closeSearch)
@@ -395,6 +421,26 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
             onOpenFile = { context.open(document, viewModel.file(document)) },
             onClose = { viewing = null },
         )
+    }
+}
+
+/** All coming services in one table, by distance or by date. */
+@Composable
+private fun TimetablePanel(state: ServiceViewModel.State, onOpen: (ServiceItem) -> Unit) {
+    var byDate by rememberSaveable { mutableStateOf(false) }
+    val table = (if (byDate) state.byDate else state.byDistance) ?: state.byDate ?: state.byDistance
+    Panel(R.string.timetable_title) {
+        if (state.byDistance != null && state.byDate != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!byDate, { byDate = false }, label = { Text(stringResource(R.string.timetable_by_distance)) })
+                FilterChip(byDate, { byDate = true }, label = { Text(stringResource(R.string.timetable_by_date)) })
+            }
+        }
+        if (table != null) {
+            TimetableView(table, state.car.unit, onOpen)
+            Text(stringResource(R.string.timetable_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (state.car.odometerKm == null) Text(stringResource(R.string.timetable_needs_odometer), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

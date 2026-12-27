@@ -1,5 +1,6 @@
 package com.carangels.app.notes
 
+import com.carangels.app.data.PageLayout
 import java.util.Locale
 
 /**
@@ -8,9 +9,14 @@ import java.util.Locale
  */
 class ManualValues(pages: List<String>) {
     /** In the order of the pages. */
-    val rows: List<NoteRow> = pages.flatMap { it.lines() }.flatMap(::read).distinctBy { it.name.lowercase() to key(it.value) }
+    val rows: List<NoteRow> = pages.flatMap(::sentencesOf).flatMap(::read).distinctBy { it.name.lowercase() to key(it.value) }
 
     private val names = rows.groupBy({ key(it.value) }, { it.name })
+
+    private val printed = pages.flatMap { NoteText.MEASURE.findAll(it.replace('\n', ' ')).map { match -> key(match.value) } }.toSet()
+
+    /** Whether the pages contain [value], also when they do not say clearly what it is for. */
+    fun contains(value: String): Boolean = key(value) in printed
 
     /** What the manual calls [value], or null when the pages do not contain it. */
     fun nameOf(value: String): String? = names[key(value)]?.take(MAX_NAMES)?.joinToString(" / ")
@@ -19,6 +25,17 @@ class ManualValues(pages: List<String>) {
     fun rows(limit: Int, relevance: (String) -> Int): List<NoteRow> {
         val chosen = if (rows.size <= limit) rows else rows.sortedByDescending { relevance(it.name) }.take(limit)
         return rows.filter { it in chosen }
+    }
+
+    /** The lines of a page. A sentence that goes on in the next line is put together again. */
+    private fun sentencesOf(page: String): List<String> {
+        val lines = mutableListOf<String>()
+        for (line in page.lines()) {
+            val before = lines.lastOrNull()
+            val goesOn = before != null && line.firstOrNull()?.isLowerCase() == true && before.isNotEmpty() && before.last() !in ".:;" && PageLayout.CELL !in before && PageLayout.CELL !in line
+            if (goesOn) lines[lines.lastIndex] = "$before $line" else lines += line
+        }
+        return lines
     }
 
     private fun read(line: String): List<NoteRow> {
@@ -32,7 +49,11 @@ class ManualValues(pages: List<String>) {
                 found += found.removeAt(found.lastIndex).let { it.copy(value = "${it.value} / ${match.value.trim()}") }
                 continue
             }
-            val name = NoteText.sentences(before).last().trim(::isEdge).replace(LAST_WORD, "").trim(::isEdge)
+            var name = NoteText.sentences(before).last().trim(::isEdge).replace(LAST_WORD, "").trim(::isEdge)
+            // "Lower the car, then tighten the nuts to": the last part says what the value is for.
+            if (name.length > MAX_NAME) name = name.substringAfterLast(", ")
+            // "Tighten the union to 14 Nm and the bleed nipple to 9 Nm"
+            if (LINK.containsMatchIn(name)) name = name.replace(LINK, "").replaceFirstChar(Char::uppercase)
             // Text that starts in the middle of a sentence does not say what the value is for.
             if (name.length in 3..MAX_NAME && name.first().let { it.isUpperCase() || it.isDigit() }) found += NoteRow(name, match.value.trim())
         }
@@ -50,6 +71,7 @@ class ManualValues(pages: List<String>) {
     private companion object {
         const val MAX_NAME = 70
         const val MAX_NAMES = 3
+        val LINK = Regex("""^(?:(?:and|then|et|puis|y|luego|e|poi|und|dann)\s)+(?:(?:the|le|la|les|el|los|las|il|i|gli|der|die|das|den)\s)?""")
 
         /** "Minimum disc thickness is", "Tighten the plug to". */
         val LAST_WORD = Regex("""\s(?:is|to|at|of|for|with|about|est de|est|à|a|de|pour|es de|es|para|è di|è|di|per|beträgt|ist|mit|auf|von|für)$""", RegexOption.IGNORE_CASE)
