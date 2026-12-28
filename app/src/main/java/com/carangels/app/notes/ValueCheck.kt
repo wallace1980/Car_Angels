@@ -23,7 +23,7 @@ class ValueCheck(sources: List<String>) {
      * @return the answer with [MARK] behind every value that no source contains
      */
     fun mark(answer: String, finished: Boolean = true): String {
-        val plain = answer.replace(MARK, "")
+        val plain = plain(answer.replace(MARK, ""))
         return NoteText.MEASURE.replace(plain) { match ->
             val open = !finished && match.range.last >= plain.length - 2
             if (open || quantities(match.value).all(::isKnown)) match.value else match.value.trimEnd() + MARK
@@ -41,7 +41,7 @@ class ValueCheck(sources: List<String>) {
         const val MARK = " ⚠"
         private const val TOLERANCE = 0.02
         private val MARKED = Regex(NoteText.MEASURE.pattern + Regex.escape(MARK), RegexOption.IGNORE_CASE)
-        private val NUMBER = Regex("""\d+(?:[.,]\d+)?""")
+        private val NUMBER = Regex("""\d+(?:[.,]\d+)?|\.\d+""")
 
         /** Old English manuals write round numbers as words: "after thirty miles". */
         private val NUMBER_WORDS = mapOf(
@@ -49,6 +49,11 @@ class ValueCheck(sources: List<String>) {
             "twelve" to 12, "fifteen" to 15, "twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50, "sixty" to 60, "eighty" to 80,
         )
         private val WORDS = Regex("""(?<![\p{L}-])(?:${NUMBER_WORDS.keys.joinToString("|")})(?![\p{L}-])""", RegexOption.IGNORE_CASE)
+
+        private val FORMULA = Regex("""\$?(?<![\d.,])(\d[\d.,\s–-]*)\\(?:text|mathrm|,)\s*\{?\s*([^{}$\\]{1,12}?)\s*\}?\s*\$""")
+
+        /** Some models write "20 Nm" as a formula, which nobody can read here and which would hide the value from the check. */
+        private fun plain(answer: String): String = if ('\\' !in answer) answer else FORMULA.replace(answer) { "${it.groupValues[1].trim()} ${it.groupValues[2].trim()}" }.replace("\\_", "_")
 
         /** The text with something else in place of every marked value. */
         fun replaceMarked(text: String, by: String): String = text.replace(MARKED, by)
@@ -79,7 +84,7 @@ class ValueCheck(sources: List<String>) {
                 val (kind, factor) = when {
                     unit == "mm" -> "length" to 1.0
                     unit == "cm" -> "length" to 10.0
-                    unit.startsWith("inch") -> "length" to 25.4
+                    unit == "in" || unit.startsWith("inch") -> "length" to 25.4
                     unit == "bar" -> "pressure" to 1.0
                     unit == "psi" -> "pressure" to 0.0689476
                     unit == "kpa" -> "pressure" to 0.01

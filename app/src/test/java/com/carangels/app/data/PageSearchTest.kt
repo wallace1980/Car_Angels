@@ -41,19 +41,19 @@ class PageSearchTest {
     }
 
     @Test fun `short words only match whole words`() {
-        assertTrue("Öl is not the start of 'old'", "ol" in PageSearch.forQuestion("Öl").matchQuery.split(" OR "))
+        assertTrue("Öl is not the start of 'old'", "ol" in PageSearch.forQuestion("Öl").conceptQueries.flatMap { it.split(" OR ") })
         assertTrue("Rad is not a radiator", find("Rad").isEmpty())
     }
 
     @Test fun `bleeding the brakes is known in every language`() {
         for (question in listOf("Comment purger les freins ?", "Cómo purgar los frenos", "Come spurgare i freni", "Bremsen entlüften")) {
-            assertTrue(question, "bleed*" in PageSearch.forQuestion(question).matchQuery.split(" OR "))
+            assertTrue(question, "bleed*" in PageSearch.forQuestion(question).conceptQueries.flatMap { it.split(" OR ") })
         }
     }
 
     @Test fun `bolts, front and rear are known in every language`() {
         for (question in listOf("Quel couple pour les vis du frein avant", "Par de los tornillos delanteros", "Coppia delle viti anteriori", "Drehmoment der Schrauben vorn")) {
-            val query = PageSearch.forQuestion(question).matchQuery.split(" OR ")
+            val query = PageSearch.forQuestion(question).conceptQueries.flatMap { it.split(" OR ") }
             assertTrue(question, "bolt*" in query && "front*" in query)
         }
     }

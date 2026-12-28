@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** A note is at most two pages, whatever the assistant writes. */
+/** A note is one or two pages when that is enough, and at most four, whatever the assistant writes. */
 @RunWith(AndroidJUnit4::class)
 class NotePdfTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -28,7 +28,7 @@ class NotePdfTest {
 
     private val icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
 
-    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList(), sketches: List<Sketch> = emptyList()) = NoteContent(
+    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList(), sketches: List<Sketch> = emptyList(), checks: List<String> = emptyList()) = NoteContent(
         title = "Front brake pad replacement",
         facts = listOf("Scarlett · 1967 Jaguar E-Type", "25 December 2026"),
         photo = Bitmap.createBitmap(600, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) },
@@ -43,13 +43,14 @@ class NotePdfTest {
         sketches = sketches,
         remarks = listOf(NoteContent.Remark("Sources", listOf("Workshop manual, page 12"))),
         words = NoteContent.Words(
-            "Goal", "Steps", "Parts and fluids", "Tools", "Torques in the manual", "Other torques", "Safety",
+            "Goal", "Steps", "Parts and fluids", "Tools", "Torques in the manual", "Other torques", "Safety", "Final checks",
             warning = "Check every figure.", pageNumber = { page, pages -> "Page $page of $pages" }, shortened = "This note was shortened.",
         ),
         sketchWords = SketchWords("Tightening torques", "Tighten crosswise", "Tyre pressures", "Gaps", "Quantities", "Front", "Rear", "Drawn by the app"),
         icon = { icon },
         warningIcon = icon,
         titleFont = context.resources.getFont(R.font.jost),
+        checks = checks,
     )
 
     private fun steps(count: Int, details: Int = 0) = List(count) { step -> NoteStep("Step number $step with a little text.", List(details) { "Detail $it of the work." }) }
@@ -104,10 +105,19 @@ class NotePdfTest {
         assertFalse("shortened" in text)
     }
 
-    @Test fun anEndlessNoteIsCutToTwoPagesAndSaysSo() {
+    @Test fun aDetailedJobGetsMorePagesInsteadOfLosingSteps() {
+        val sentence = "Hold the filter with the second spanner so that the pipe does not twist, and let the rest of the fuel run into the tray."
+        val (pages, text) = print(note(List(14) { NoteStep("Step number $it with a little text.", List(5) { sentence }) }, pictures = 3, checks = listOf("Everything is dry.", "It starts at once.")))
+        assertTrue("$pages", pages in 3..4)
+        for (step in 0 until 14) assertTrue("step $step", "Step number $step " in text)
+        assertTrue(text, text.indexOf("Step number 13") < text.indexOf("Final checks") && "It starts at once." in text)
+        assertFalse("shortened" in text)
+    }
+
+    @Test fun anEndlessNoteIsCutAndSaysSo() {
         for (steps in listOf(steps(400, details = 3), listOf(NoteStep("Turn the bolt slowly. ".repeat(3_000), emptyList())))) {
             val (pages, text) = print(note(steps, pictures = 2))
-            assertTrue(pages <= 2)
+            assertTrue(pages <= NotePdf.MAX_PAGES)
             assertTrue("This note was shortened." in text)
             assertTrue("The sources always stay", "Workshop manual, page 12" in text)
         }

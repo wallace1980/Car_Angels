@@ -3,12 +3,14 @@ package com.carangels.app.notes
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.drawable.toBitmap
 import com.carangels.app.LanguageSetting
 import com.carangels.app.R
 import com.carangels.app.UserException
+import com.carangels.app.ai.CarPrompt
 import com.carangels.app.ai.LlmEngine
 import com.carangels.app.ai.answer
 import com.carangels.app.data.Car
@@ -23,8 +25,13 @@ import com.carangels.app.data.Note
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.PageSearch
 import com.carangels.app.data.ServiceDao
+import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ShownPage
 import com.carangels.app.data.VideoReader
+import com.carangels.app.guide.CardValue
+import com.carangels.app.guide.JobCard
+import com.carangels.app.guide.JobGuide
+import com.carangels.app.guide.Procedures
 import com.carangels.app.service.InspectionRules
 import com.carangels.app.ui.car.sketchWords
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +41,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Turns a conversation into a PDF of at most two pages and stores it with the car's generated notes. */
+/** Turns a conversation or a service into a job card as a PDF, and stores it with the car's generated notes. */
 class NoteWriter(
     private val app: Context,
     private val garage: GarageRepository,
@@ -43,12 +50,20 @@ class NoteWriter(
     private val pageFigures: PageFigures,
     private val llm: LlmEngine,
     private val language: LanguageSetting,
+    private val guide: JobGuide,
 ) {
     /** @throws UserException when the conversation has no answer yet, or the model writes nothing */
     suspend fun write(carId: String, conversation: Conversation): Note {
         val car = checkNotNull(garage.car(carId))
         val messages = garage.observeMessages(conversation.id).first()
         if (messages.none { it.role == ChatRole.ASSISTANT }) throw nothingToWrite()
+        val headings = JobCard.Headings.of(language.resources())
+        val answers = messages.filter { it.role == ChatRole.ASSISTANT }
+        val aboutSteps = messages.zipWithNext().filter { (question, _) -> question.role == ChatRole.OWNER && CarPrompt.stepOf(messages.takeWhile { it.id != question.id }, question.text) != null }.map { it.second.id }
+        // When the conversation ends with a job card, short questions and explanations of its steps, the note is that card, with every detail.
+        answers.lastOrNull { it.text.length > SHORT_ANSWER && it.id !in aboutSteps }?.let { last ->
+            JobCard.read(last.text, headings)?.let { return writeCard(car, conversation, messages, last, it) }
+        }
         val (source, complete) = NoteText.conversation(messages)
         val text = NoteText.parse(
             llm.answer(NoteText.instructions(language.current), NoteText.question(car.identity, source, knownTitles(car), language.current)),
@@ -68,6 +83,132 @@ class NoteWriter(
         return garage.addNote(carId, title) { NotePdf.write(content, it) }
     }
 
+    /** Writes the job card of an answer. What the owner asked about it afterwards goes below it. */
+    private suspend fun writeCard(car: Car, conversation: Conversation, messages: List<ChatMessage>, answer: ChatMessage, card: JobCard): Note {
+        val pages = garage.observeShownPages(conversation.id).first().filter { it.messageId == answer.id }.sortedBy { it.position }
+        val links = garage.observeLinks(conversation.id).first().filter { it.messageId == answer.id }.sortedBy { it.position }
+        val drawings = garage.observePictures(conversation.id).first().filter { it.messageId == answer.id }
+        val later = messages.dropWhile { it.id != answer.id }.drop(1).zipWithNext()
+            .filter { (question, reply) -> question.role == ChatRole.OWNER && reply.role == ChatRole.ASSISTANT }
+            .map { (question, reply) -> "${question.text} – ${reply.text.replace(NoteText.CITATION, "").replace(Regex("[*#|]+"), "").replace(Regex("\\s+"), " ").trim()}" }
+        val title = card.title.ifEmpty { conversation.title }
+        val content = cardContent(car, title, "", card, pages, links.associate { it.position to "${it.title}: ${it.url.take(MAX_URL)}" }, later) { webFigures(car.id, drawings) }
+        return garage.addNote(car.id, title) { NotePdf.write(content, it) }
+    }
+
+    /**
+     * Writes the DIY note of a service: how to do it on this car, step by step.
+     *
+     * @param onProgress how many parts of the note are done
+     */
+    suspend fun writeFor(carId: String, item: ServiceItem, useWeb: Boolean, onProgress: (done: Int, all: Int) -> Unit): Note {
+        val material = guide.gather(carId, item.title, question = "", Procedures.of(item.title), useWeb)
+        val card = guide.write(material, background = true) { _, done, all -> onProgress(done, all) }
+        if (card.steps.size < 2) throw nothingToWrite()
+        val pages = material.pages.mapIndexed { index, it -> ShownPage(0, index + 1, it.page.number, it.document) }
+        val web = material.web
+        val links = web?.pages.orEmpty().mapIndexed { index, it -> pages.size + index + 1 to "${it.title}: ${it.url.take(MAX_URL)}" }.toMap()
+        val car = material.car
+        val interval = interval(item, car)
+        val content = cardContent(car, item.title, interval, card, pages, links, emptyList()) {
+            web?.pictures.orEmpty().take(2).mapNotNull { picture ->
+                BitmapFactory.decodeByteArray(picture.jpeg, 0, picture.jpeg.size)?.let { NoteContent.Figure("${picture.caption} (${host(picture.pageUrl)})", it) }
+            }
+        }
+        return garage.addNote(carId, item.title) { NotePdf.write(content, it) }
+    }
+
+    /** "Every 5,000 mi or 12 months" */
+    private fun interval(item: ServiceItem, car: Car): String {
+        val words = language.resources()
+        val distance = item.everyKm?.let { car.unit.format(it, words.configuration.locales[0]) }
+        val time = item.everyMonths?.let { if (it % 12 == 0) words.getQuantityString(R.plurals.years, it / 12, it / 12) else words.getQuantityString(R.plurals.months, it, it) }
+        return if (distance != null && time != null) words.getString(R.string.service_interval_both, distance, time) else (distance ?: time)?.let { words.getString(R.string.service_interval, it) }.orEmpty()
+    }
+
+    /**
+     * @param links titles and addresses of web pages, by the number the card cites them with
+     * @param later questions and answers that came after the card
+     */
+    private suspend fun cardContent(
+        car: Car, title: String, interval: String, card: JobCard, pages: List<ShownPage>, links: Map<Int, String>, later: List<String>, webFigures: () -> List<NoteContent.Figure>,
+    ): NoteContent = withContext(Dispatchers.IO) {
+        val words = language.resources()
+        val inManual = words.getString(R.string.guide_see_manual)
+        // On paper there is no warning beside a value, so one that nobody can check is not printed.
+        fun sure(text: String) = ValueCheck.replaceMarked(text, inManual)
+        val byNumber = pages.associateBy { it.position }
+        fun source(value: CardValue): String = byNumber[value.source]?.caption(words) ?: links[value.source]?.substringBefore(": ") ?: words.getString(R.string.guide_from_car)
+        val (manual, other) = card.values.partition { it.source in byNumber }
+        val cited = (card.steps + card.parts + card.tools + card.checks).flatMap { NoteText.CITATION.findAll(it).flatMap { match -> NUMBER.findAll(match.value) } }.map { it.value.toInt() } + card.values.mapNotNull { it.source }
+        val used = pages.filter { it.position in cited }.ifEmpty { pages }
+        val rows = card.values.map { NoteRow(it.name, it.value) }
+        val label = " ${words.getString(R.string.guide_on_this_car)} "
+        val steps = card.steps.map { step ->
+            val text = sure(step).replace("**", "")
+            // What the manual says about this car stands on a line of its own.
+            NoteText.sentences(text.substringBefore(label)).let { NoteStep(it.first(), it.drop(1), own = text.substringAfter(label, "").takeIf(String::isNotEmpty)?.let { own -> label.trim() + " " + own }) }
+        }
+        fun NoteContent.Figure.isNew(others: List<NoteContent.Figure>) = others.none { it.caption == caption }
+        val drawings = figures(words, used)
+        NoteContent(
+            title = title,
+            facts = facts(car, words) + listOf(interval).filter { it.isNotEmpty() },
+            photo = photo(car),
+            goal = if (card.isGeneral) words.getString(R.string.guide_general) else "",
+            steps = steps,
+            parts = card.parts.map { part ->
+                // "Oil filter: a spin-on filter or an element" is a sentence, "Oil filter: C 104" a name and its value.
+                val text = sure(part).replace(NoteText.CITATION, "")
+                NoteText.row(text).takeIf { row -> row.value.any(Char::isDigit) } ?: NoteRow(text.trimEnd('.'), "")
+            },
+            tools = card.tools.map { sure(it).replace(NoteText.CITATION, "").trimEnd('.') },
+            manualValues = manual.map { NoteRow(it.name, it.value, source(it)) },
+            values = other.map { NoteRow(it.name, it.value, source(it)) },
+            safety = card.safety.map(::sure),
+            figures = (drawings + webFigures().filter { it.isNew(drawings) }).take(MAX_FIGURES),
+            sketches = Sketches.of("| Part | Value |\n" + rows.joinToString("") { "| ${it.name} | ${it.value} |\n" } + "\n" + card.steps.joinToString("\n") { "1. $it" }),
+            sketchWords = words.sketchWords(),
+            checks = card.checks.map(::sure),
+            remarks = listOfNotNull(
+                later.takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_later), it) },
+                (pages.map { "[${it.position}] ${it.caption(words)}" } + links.toSortedMap().map { "[${it.key}] ${it.value}" }).takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_sources), it) },
+                NoteContent.Remark("", listOfNotNull(words.getString(R.string.guide_origin), words.getString(R.string.guide_no_values).takeIf { card.values.isEmpty() })),
+            ),
+            words = noteWords(words).copy(goal = "", values = words.getString(R.string.note_values_other)),
+            icon = StepAction.entries.associateWith { icon(it.icon) }::getValue,
+            warningIcon = icon(R.drawable.ic_warning),
+            titleFont = app.resources.getFont(R.font.jost),
+        )
+    }
+
+    private fun facts(car: Car, words: Resources): List<String> {
+        val locale = words.configuration.locales[0]
+        return listOfNotNull(
+            listOf(car.name, car.identity).filter { it.isNotBlank() }.joinToString(" · "),
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(LocalDate.now()),
+            car.odometerKm?.let { "${words.getString(R.string.edit_mileage)}: ${car.unit.format(it, locale)}" },
+        )
+    }
+
+    private fun photo(car: Car): Bitmap? = garage.photoFile(car)?.let { pictures.load(it, DocumentKind.IMAGE, page = 1, width = PHOTO_WIDTH) }
+
+    private fun noteWords(words: Resources) = NoteContent.Words(
+        goal = words.getString(R.string.note_goal),
+        steps = words.getString(R.string.note_steps),
+        parts = words.getString(R.string.note_parts),
+        tools = words.getString(R.string.note_tools),
+        manualValues = words.getString(R.string.note_values_manual),
+        values = words.getString(R.string.note_values),
+        safety = words.getString(R.string.note_safety),
+        checks = words.getString(R.string.guide_checks),
+        warning = words.getString(R.string.note_warning),
+        pageNumber = { page, all -> words.getString(R.string.page_of, page, all) },
+        shortened = words.getString(R.string.note_shortened),
+    )
+
+    private fun host(url: String) = Uri.parse(url).host.orEmpty().removePrefix("www.")
+
     private fun nothingToWrite() = UserException("Nothing to write", R.string.problem_note)
 
     /** The names the owner already knows, so a note about the yearly oil change is called the same as that service. */
@@ -86,19 +227,14 @@ class NoteWriter(
         manual: ManualValues, manualRows: List<NoteRow>, drawings: List<MessagePicture>,
     ): NoteContent = withContext(Dispatchers.IO) {
         val words = language.resources()
-        val locale = words.configuration.locales[0]
         val figures = NoteText.unsupportedFigures(text, source)
         // What the manual calls a value. A torque that is on none of its pages can still come from a web page.
         fun origin(value: String): String = manual.nameOf(value)?.let { words.getString(R.string.note_manual, it) }
             ?: words.getString(R.string.note_manual_missing).takeIf { manual.rows.isNotEmpty() && !manual.contains(value) && links.isEmpty() && NoteRow("", value).torque != null }.orEmpty()
         NoteContent(
             title = title,
-            facts = listOfNotNull(
-                listOf(car.name, car.identity).filter { it.isNotBlank() }.joinToString(" · "),
-                DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(LocalDate.now()),
-                car.odometerKm?.let { "${words.getString(R.string.edit_mileage)}: ${car.unit.format(it, locale)}" },
-            ),
-            photo = garage.photoFile(car)?.let { pictures.load(it, DocumentKind.IMAGE, page = 1, width = PHOTO_WIDTH) },
+            facts = facts(car, words),
+            photo = photo(car),
             goal = text.goal,
             steps = text.steps.map { step ->
                 val torques = NoteText.MEASURE.findAll(step.text).map { it.value }.filter { NoteRow("", it).torque != null }
@@ -119,18 +255,7 @@ class NoteWriter(
                 sources(words, pages, links).takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_sources), it) },
                 words.getString(R.string.note_incomplete).takeUnless { complete }?.let { NoteContent.Remark("", listOf(it)) },
             ),
-            words = NoteContent.Words(
-                goal = words.getString(R.string.note_goal),
-                steps = words.getString(R.string.note_steps),
-                parts = words.getString(R.string.note_parts),
-                tools = words.getString(R.string.note_tools),
-                manualValues = words.getString(R.string.note_values_manual),
-                values = words.getString(R.string.note_values),
-                safety = words.getString(R.string.note_safety),
-                warning = words.getString(R.string.note_warning),
-                pageNumber = { page, all -> words.getString(R.string.page_of, page, all) },
-                shortened = words.getString(R.string.note_shortened),
-            ),
+            words = noteWords(words),
             icon = StepAction.entries.associateWith { icon(it.icon) }::getValue,
             warningIcon = icon(R.drawable.ic_warning),
             titleFont = app.resources.getFont(R.font.jost),
@@ -146,7 +271,7 @@ class NoteWriter(
     /** Drawings and photos from the web pages of the conversation. The caption names the website. */
     private fun webFigures(carId: String, drawings: List<MessagePicture>): List<NoteContent.Figure> = drawings.asReversed().take(2).mapNotNull { drawing ->
         pictures.load(garage.pictureFile(carId, drawing), DocumentKind.IMAGE, page = 1, width = PICTURE_WIDTH)?.let {
-            NoteContent.Figure("${drawing.caption} (${Uri.parse(drawing.pageUrl).host.orEmpty().removePrefix("www.")})", it)
+            NoteContent.Figure("${drawing.caption} (${host(drawing.pageUrl)})", it)
         }
     }
 
@@ -171,6 +296,9 @@ class NoteWriter(
 
     private companion object {
         const val MAX_TITLES = 25
+
+        /** A longer answer is more than a remark about the one before it. */
+        const val SHORT_ANSWER = 700
         const val MAX_SOURCES = 6
         const val MAX_URL = 160
         const val MAX_PAGES = 4

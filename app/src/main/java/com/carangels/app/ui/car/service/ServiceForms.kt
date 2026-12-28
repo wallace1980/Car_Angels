@@ -175,13 +175,15 @@ fun RecordForm(item: ServiceItem, unit: DistanceUnit, currentKm: Int?, onSave: (
 @Composable
 fun FoundForm(result: FoundServices, unit: DistanceUnit, onKeep: (List<FoundService>) -> Unit, onDismiss: () -> Unit) {
     val found = result.services
-    // A web page can be about another model, so the owner has to pick those one by one.
-    val chosen = remember { mutableStateListOf(*found.filter { it.url == null }.toTypedArray()) }
-    val (web, documents) = found.partition { it.url != null }
+    // A web page can be about another model, so the owner picks those one by one, except the changes no car should miss.
+    // Of the usual ones, not every car has a timing belt.
+    val chosen = remember { mutableStateListOf(*found.filter { if (it.usual) it.job?.everyCar == true else it.url == null || it.job?.isChange == true }.toTypedArray()) }
+    val (usual, sourced) = found.partition { it.usual }
+    val (web, documents) = sourced.partition { it.url != null }
     FormDialog(stringResource(R.string.found_title), chosen.isNotEmpty(), { onKeep(chosen.toList()) }, onDismiss, R.string.found_keep) {
         Text(stringResource(R.string.found_body))
         result.webFailed?.let { Text(stringResource(R.string.found_web_failed, explain(it)), color = MaterialTheme.colorScheme.error) }
-        for ((title, services) in listOf(R.string.found_documents to documents, R.string.found_web to web)) {
+        for ((title, services) in listOf(R.string.found_documents to documents, R.string.found_web to web, R.string.found_usual to usual)) {
             if (services.isEmpty()) continue
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -190,6 +192,7 @@ fun FoundForm(result: FoundServices, unit: DistanceUnit, onKeep: (List<FoundServ
                     Text(stringResource(if (all) R.string.found_none else R.string.found_all))
                 }
             }
+            if (services === usual) Text(stringResource(R.string.found_usual_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             services.forEach { service ->
                 val toggle = { if (service in chosen) chosen.remove(service) else chosen.add(service); Unit }
                 Row(Modifier.fillMaxWidth().clickable(onClick = toggle), verticalAlignment = Alignment.Top) {
@@ -197,7 +200,7 @@ fun FoundForm(result: FoundServices, unit: DistanceUnit, onKeep: (List<FoundServ
                     Column(Modifier.weight(1f).padding(top = 12.dp)) {
                         Text(service.task.title, style = MaterialTheme.typography.titleSmall)
                         Text(intervalText(service.task.everyKm, service.task.everyMonths, unit), style = MaterialTheme.typography.bodyMedium)
-                        Text(
+                        if (!service.usual) Text(
                             listOfNotNull(
                                 service.original,
                                 if (service.page != null) stringResource(R.string.page_caption, service.source, service.page) else service.source,

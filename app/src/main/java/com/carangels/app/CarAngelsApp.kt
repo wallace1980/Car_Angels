@@ -18,6 +18,9 @@ import com.carangels.app.data.GarageFiles
 import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.Store
+import com.carangels.app.guide.JobGuide
+import com.carangels.app.guide.ProcedureTexts
+import com.carangels.app.guide.ServiceNotes
 import com.carangels.app.notes.NoteWriter
 import com.carangels.app.notes.PageFigures
 import com.carangels.app.service.ServiceFinder
@@ -76,9 +79,11 @@ class AppContainer(app: Application) {
     val listener = Listener(app, language)
     val web = WebResearch(fetcher)
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
-    val serviceFinder = ServiceFinder(garage, web, llm) { language.current }
+    val serviceFinder = ServiceFinder(garage, web, llm, language)
     val specFinder = SpecFinder(garage, web, llm) { language.current }
-    val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language)
+    val guide = JobGuide(garage, web, llm, language, ProcedureTexts(app))
+    val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language, guide)
+    val serviceNotes = ServiceNotes(notes, service, scope)
 
     init {
         if (models.files.recover()) aiSettings.forgetCrashes()

@@ -82,12 +82,22 @@ class NoteTextTest {
         assertEquals(null, torque("DOT 4"))
     }
 
+    @Test fun `gaps in inches are values`() {
+        assertEquals(listOf("0.025 in"), NoteText.MEASURE.findAll("Set the gap to 0.025 in. Put 2 in the box.").map { it.value }.toList())
+        assertEquals(listOf(NoteRow("Contact breaker gap", ".014 in")), ManualValues(listOf("Contact breaker gap: .014 in.")).rows)
+        val check = ValueCheck(listOf("Plug gap 0.025 in."))
+        assertEquals("Set it to 0.64 mm or .025 in.", check.mark("Set it to 0.64 mm or .025 in."))
+        assertEquals("Set it to 0.80 mm ⚠.", check.mark("Set it to 0.80 mm."))
+    }
+
     @Test fun `long steps become one instruction with details`() {
         val step = NoteText.parse("STEPS:\n1. Loosen the bolts, max. 5 mm. Hold the caliper with a wire. Do not stretch the hose!").steps.single()
         assertEquals(NoteStep("Loosen the bolts, max. 5 mm.", listOf("Hold the caliper with a wire.", "Do not stretch the hose!")), step)
         assertEquals(StepAction.LOOSEN, step.action)
         // Short words with a full stop do not end a sentence.
         assertEquals(1, NoteText.sentences("Use oil acc. Nr. Zwei for it.").size)
+        assertEquals(1, NoteText.sentences("Tighten it to max. Do it by hand".replace("Do it", "Torque")).size)
+        assertEquals("Short nouns do", 2, NoteText.sentences("The housing is full of oil. Make sure that the seal has come off.").size)
     }
 
     @Test fun `numbered lines without any heading are the steps`() {

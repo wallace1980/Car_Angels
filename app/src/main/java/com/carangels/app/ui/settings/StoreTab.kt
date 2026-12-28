@@ -74,7 +74,7 @@ fun StoreTab(viewModel: SettingsViewModel) {
             PlanOption(viewModel, store.cars, cars, R.drawable.ic_garage_home, Accent.PEACH, R.string.store_cars, R.string.store_cars_body) { limit ->
                 if (limit == UNLIMITED) stringResource(R.string.store_cars_unlimited) else pluralStringResource(R.plurals.garage_cars, limit, limit)
             }
-            PlanOption(viewModel, store.documents, documents, R.drawable.ic_description, Accent.SKY, R.string.store_documents, R.string.store_documents_body) {
+            PlanOption(viewModel, store.documents, documents, R.drawable.ic_description, Accent.SKY, R.string.store_documents, R.string.store_documents_body, R.string.store_used_fullest) {
                 stringResource(R.string.store_plan, it)
             }
             PlanOption(viewModel, store.conversations, conversations, R.drawable.ic_forum, Accent.LAVENDER, R.string.store_conversations, R.string.store_conversations_body) {
@@ -97,13 +97,14 @@ private fun <P : Plan> PlanOption(
     accent: Accent,
     @StringRes title: Int,
     @StringRes body: Int,
+    @StringRes used: Int = R.string.store_used,
     level: @Composable (limit: Int) -> String,
 ) {
     val active by choice.active.collectAsStateWithLifecycle()
     Section(icon, accent, title, body) {
         if (active.limit != UNLIMITED) {
             LinearProgressIndicator({ (count.toFloat() / active.limit).coerceAtMost(1f) }, Modifier.fillMaxWidth(), color = accent.colors.strong, trackColor = accent.colors.container)
-            Text(stringResource(R.string.store_used, count, active.limit), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(used, count, active.limit), style = MaterialTheme.typography.bodyMedium)
         }
         // Read here, so the buttons change as soon as Google Play confirms a purchase.
         val owned by viewModel.store.owned.collectAsStateWithLifecycle()

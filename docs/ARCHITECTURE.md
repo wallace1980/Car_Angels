@@ -82,7 +82,7 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 1. **Read:** `DocumentReader` goes through new documents one page at a time. It takes the text from the PDF, or runs ML Kit text recognition when a page has almost none. It resumes after the app is closed. `PageLayout` uses the position of each piece of text to read columns one after the other and tables row by row, with ` | ` between the cells. `PageRows` does this for text recognition.
 2. **Store:** each page is a row in `pages`, with a full-text index.
 3. **Search:** `PageSearch` ranks the car's pages against the question. It gives rare words more weight and knows common workshop synonyms in the five languages, so a question in one language finds a manual in another.
-4. **Prompt:** `CarPrompt.room` decides how many pages fit the model's memory. `CarPrompt` adds them as numbered excerpts, and asks for a mechanic's guidance with citations. `asksForFact` recognises a question about one value and then leaves out the instructions for a job. With them, Gemma answered such questions with a word from the template.
+4. **Prompt:** `CarPrompt.room` decides how many pages fit the model's memory. `CarPrompt` adds them as numbered excerpts, and asks for a mechanic's guidance with citations. `CarPrompt.kind` sends questions about a job to `JobGuide` instead, see [Job cards](#job-cards). `asksForFact` recognises a question about one value and then leaves out the instructions for a job. With them, Gemma answered such questions with a word from the template.
 5. **Look:** a model that can see also gets one or two of the pages as pictures.
 6. **Protect:** `LoopGuard` stops an answer that goes in circles. The runtime's own rule against repetition is the first barrier. `ValueCheck` marks values that no source contains.
 7. **Show:** `AnswerBlocks` turns the answer into steps and tables. `Sketch` draws torques, tyre pressures, fluids and wheel nut orders from its values, never from marked ones. The pages used appear below. `PagePictures` draws them from the original document, so the model never invents a schematic.
@@ -110,12 +110,27 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 
 - `ScheduleReader` finds jobs and intervals without the model: in charts with a tick for each distance, in lists below "Every 6,000 miles", and in sentences. It runs first on the car's documents and on web pages.
 - `ServiceFinder` chooses the pages. Only pages where `ScheduleReader` finds little go to the model, one at a time, with the question for lines like `job | number | unit`. `ServiceText.parse` drops every line whose number or unit is not printed on that page, because small models invent intervals. Web pages must name the car's model, and its years when any page does.
+- `CarJob` lists the services no car should miss, with their names in five languages. The search looks for each of them by name, the timetable shows them first, and the app suggests the usual interval when no source gives one.
 - `Timetable` puts the jobs into eight stops, by distance or by quarter. A job that was never logged belongs to the next stop.
 - `SpecFinder` fills in the car's details in the same way: the model copies, and a value that is not printed in the text is dropped. It never looks for chassis, engine or gearbox numbers.
 - `ServicePlan` works out what is due from the last time a job was done. Distance and time both count, and the one closest to its end decides.
 - `InspectionRules` is a table in code. When a law changes, update the rule, its note in `strings.xml`, and `CHECKED`. A date from the owner's certificate always wins over the rule.
 
+## Job cards
+
+A question about a job, and every DIY note of a service, becomes a `JobCard`. A small model forgets steps, so it never writes the procedure:
+
+1. `Procedures` and `Repairs` hold complete procedures in English, and `assets/procedures` holds the same texts in the other languages. `Procedures.of` finds the one for a question or service. For any other job, `Procedures.general` chooses between two general ones, for a repair and for care. The card then says that it is general.
+2. `JobGuide.gather` finds the pages of the manual, and web pages when the owner allows it. `isAboutAnother` drops pages about another job: the torque of the sump plug must not reach the cooling system.
+3. The model lists what the pages say about this job, one line for each instruction, with the number of the page.
+4. `JobGuide` checks each line against its page, drops what is not printed there, and places the rest in the right step as "On this car". It adds a torque of the manual that the model left out.
+
+`JobGuideTest` checks that every language has every procedure with every step and number.
+
 ## Generated notes
+
+A conversation that ends with a job card, and every DIY note, prints that card. For other conversations:
+
 
 1. `NoteWriter` gives the model the conversation, shortened to fit, and the names of the car's services. It asks for a title and fixed sections.
 2. `NoteText` reads the reply. It also lists the figures that are not in the conversation, because small models invent values. The note prints them as figures to check.
@@ -123,7 +138,7 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 4. `PageFigures` cuts the drawings out of the cited pages. `FigureFinder` looks for areas that hold lines and little text.
 5. `StepAction` picks the symbol of a step from its verb, in five languages.
 6. `SketchDrawer` draws the same sketches as in the conversation.
-7. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds two pages.
+7. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds four pages. Two are the aim, and only a job with many steps gets more.
 
 **Never let the model be the only source of a safety value.** An earlier version printed the torque of the wheel nuts for a brake hose.
 

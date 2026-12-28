@@ -14,8 +14,8 @@ enum class NotePart(val names: String) {
     SAFETY("SAFETY|SÉCURITÉ|SECURITE|SEGURIDAD|SICUREZZA|SICHERHEIT"),
 }
 
-/** One thing to do. [details] are the other sentences the model wrote for it. */
-data class NoteStep(val text: String, val details: List<String>) {
+/** One thing to do. [details] are the other sentences about it, and [own] what the manual of this car says. */
+data class NoteStep(val text: String, val details: List<String>, val own: String? = null) {
     val action get() = StepAction.of(text)
 }
 
@@ -106,7 +106,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
 
         fun instructions(language: AppLanguage) =
             "You turn a conversation about a car repair into a job card for the workshop. Use only what the conversation says. " +
-                "Copy every number and unit exactly. Never add a value. Use short lines, never paragraphs. Write in ${language.englishName}."
+                "Copy every number and unit exactly. Never add a value. Keep every detail that is needed to do the work. Write in ${language.englishName}."
 
         /** @param knownTitles names already used in the app for this car's services and inspection */
         fun question(car: String, conversation: String, knownTitles: List<String>, language: AppLanguage): String = buildString {
@@ -119,7 +119,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
             appendLine("TITLE: the name of the maintenance, inspection or service, 3 to 8 words, without the name of the car")
             appendLine("GOAL: one short sentence")
             appendLine("STEPS:")
-            appendLine("1. one action, starting with a verb, at most 20 words, with its value if the conversation gives one")
+            appendLine("1. one action, starting with a verb, with its value if the conversation gives one. Then one or two sentences that say how to do it")
             appendLine("2. the next action, and so on, in working order")
             appendLine("PARTS:")
             appendLine("- part or fluid | size or quantity")
@@ -235,7 +235,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
             plain(text).trim('"', '\'', '«', '»', '“', '”', '„', '.', ' ', '*').take(MAX_TITLE).takeIf { it.count(Char::isLetter) >= 4 }.orEmpty()
 
         /** After ".", "!" or "?" when a new sentence follows, but not after a short word such as "Nr." or "inkl.". A short unit such as "mm." can end one. */
-        private val SENTENCE_END = Regex("""(?:(?<=[\p{L}\d)%°]{4}[.;])|(?<=\d\s?\p{L}{1,3}[.;])|(?<=[!?]))(?<!inkl\.|evtl\.)\s+(?=\p{Lu})""")
+        private val SENTENCE_END = Regex("""(?:(?<=[\p{L}\d)%°]{4}[.;])|(?<=\s\p{Ll}{3}[.;])(?<!\s(?:max|min|abb|bzw|ggf|usw|etc|env|vol|pos|art|fig|dia|ref|réf|nos|acc|gem|inc)\.)|(?<=][.;])|(?<=\d-?W-?\d\d[.;])|(?<=\d\s?\p{L}{1,3}[.;])|(?<=[!?]))(?<!inkl\.|evtl\.)\s+(?=\p{Lu})""")
 
         fun sentences(line: String): List<String> = line.split(SENTENCE_END).map(String::trim).filter(String::isNotEmpty).ifEmpty { listOf(line) }
 
@@ -243,7 +243,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
         private val IN_BRACKETS = Regex("""^(.*\S)\s*\(([^()]*\d[^()]*)\)\.?$""")
 
         /** Splits "Wheel nuts | 80 Nm". Small models also write a colon, a dash or brackets. */
-        private fun row(line: String): NoteRow {
+        fun row(line: String): NoteRow {
             for (separator in SEPARATORS) {
                 val cells = line.split(separator, limit = 2)
                 if (cells.size < 2 || cells[0].isBlank()) continue
@@ -256,7 +256,8 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
 
         /** A number with its unit, printed in bold because the owner looks for it while working. */
         val MEASURE = Regex(
-            """(?<![\p{L}\d.,])\d+(?:[.,]\d+)?(?:\s?(?:-|–|to|à|a|bis)\s?\d+(?:[.,]\d+)?)?\s?""" +
+            // Old manuals give gaps as "0.025 in." or ".025 in.". Without the zeros "in" is just a word.
+            """(?<![\p{L}\d.,])0?\.\d{2,4}(?:\s?(?:-|–|to)\s?0?\.\d{2,4})?\s?in\b|(?<![\p{L}\d.,])\d+(?:[.,]\d+)?(?:\s?(?:-|–|to|à|a|bis)\s?\d+(?:[.,]\d+)?)?\s?""" +
                 """(?:N[\s·.*-]?m|(?:ft|in)[\s·.*-]?lbf?s?|lbf?s?[\s·.*-]?(?:ft|in)|kgf?[\s·.*-]?m|mm|cm|inch(?:es)?|bar|psi|kPa|°\s?[CF]?|""" +
                 """lit(?:re|er|ro)s?|litri|ml|cl|l|rpm|tr/min|U/min|km|miles?|kg|g|V|A|Ω|ohms?)(?![\p{L}\d])""",
             RegexOption.IGNORE_CASE,

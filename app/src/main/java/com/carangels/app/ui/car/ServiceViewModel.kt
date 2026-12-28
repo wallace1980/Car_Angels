@@ -15,6 +15,7 @@ import com.carangels.app.data.InspectionWithFaults
 import com.carangels.app.data.OdometerReading
 import com.carangels.app.data.ServiceItem
 import com.carangels.app.data.ServiceRecord
+import com.carangels.app.service.CarJob
 import com.carangels.app.service.Due
 import com.carangels.app.service.FindStep
 import com.carangels.app.service.FoundService
@@ -71,7 +72,7 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
         State(
             car, plan, readings, kmPerYear, inspections, rule,
             InspectionRules.nextDue(inspections.firstOrNull()?.inspection, rule, today),
-            Timetable.byDistance(car, plan), Timetable.byDate(plan, kmPerYear, today),
+            Timetable.byDistance(car, ServicePlan.byImportance(plan)), Timetable.byDate(ServicePlan.byImportance(plan), kmPerYear, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -92,9 +93,8 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
         searching = viewModelScope.launch {
             search = try {
                 val car = checkNotNull(garage.car(carId))
-                val known = state.value?.plan.orEmpty().map { ServiceText.key(it.service.item.title) }.toSet()
                 val result = finder.find(car, useWeb) { search = Search.Running(it) }
-                Search.Found(FoundServices(result.services.filter { ServiceText.key(it.task.title) !in known }, result.webFailed))
+                Search.Found(FoundServices(result.services.filter(::isNews), result.webFailed))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -102,6 +102,16 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
                 Search.Failed(e)
             }
         }
+    }
+
+    /** Whether a service is not in the timetable yet, or finally gives the real interval of one that has a usual one. */
+    private fun isNews(found: FoundService): Boolean {
+        val same = sameAs(found) ?: return true
+        return same.usual && !found.usual
+    }
+
+    private fun sameAs(found: FoundService): ServiceItem? = state.value?.plan.orEmpty().map { it.service.item }.find {
+        ServiceText.key(it.title) == ServiceText.key(found.task.title) || (it.usual || found.usual) && found.job != null && CarJob.of(it.title) == found.job
     }
 
     fun closeSearch() {
@@ -116,14 +126,39 @@ class ServiceViewModel(private val carId: String, container: AppContainer) : Vie
 
     fun keep(services: List<FoundService>) {
         search = null
-        viewModelScope.launch { services.forEach { dao.saveItem(it.toItem(carId)) } }
+        val items = services.map { it.toItem(carId, before = sameAs(it)?.takeIf(ServiceItem::usual)) }
+        viewModelScope.launch { items.forEach { dao.saveItem(it) } }
     }
+
+    // DIY notes
+
+    /** What the notes being written are doing, by service. */
+    val noteStates = container.serviceNotes.states
+    private val serviceNotes = container.serviceNotes
+    val noteFile = garage::noteFile
+
+    /** The service whose note opens as soon as it is written, with the note it has now. */
+    var awaited by mutableStateOf<Pair<Long, String?>?>(null)
+
+    /** Writes the note of a service, also when it has one already. */
+    fun writeNote(item: ServiceItem) {
+        awaited = item.id to item.noteId
+        serviceNotes.request(carId, item.id, useWeb)
+    }
+
+    fun writeMissingNotes() {
+        awaited = null
+        state.value?.plan.orEmpty().let(ServicePlan::byImportance).map { it.service.item }.filter { it.noteId == null }.forEach { serviceNotes.request(carId, it.id, useWeb) }
+    }
+
+    fun stopNote(item: ServiceItem) = serviceNotes.cancel(item.id)
 
     fun save(item: ServiceItem) {
         viewModelScope.launch { dao.saveItem(item.copy(carId = carId)) }
     }
 
     fun delete(item: ServiceItem) {
+        serviceNotes.cancel(item.id)
         viewModelScope.launch { dao.deleteItem(item.id) }
     }
 

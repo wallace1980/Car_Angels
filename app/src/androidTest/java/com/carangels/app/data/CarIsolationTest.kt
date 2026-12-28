@@ -95,12 +95,14 @@ class CarIsolationTest {
         assertEquals(1, garage.observeDocuments("test-a").first().size)
     }
 
-    @Test fun aFullGarageRefusesMoreDocuments() = runBlocking {
+    @Test fun aFullCarRefusesMoreDocumentsButTheOtherCarDoesNot() = runBlocking {
         limit = 1
-        garage.saveCar(Car(id = "test-a", name = "A", createdAt = 0), emptyList(), newPhoto = null)
+        for (id in listOf("test-a", "test-b")) garage.saveCar(Car(id = id, name = id, createdAt = 0), emptyList(), newPhoto = null)
         garage.addDocument("test-a", sourceUri)
         assertThrows(DocumentLimitException::class.java) { runBlocking { garage.addDocument("test-a", sourceUri) } }
         assertEquals(1, File(context.filesDir, "garage/test-a/documents").list()?.size)
+        garage.addDocument("test-b", sourceUri)
+        assertEquals(1, garage.observeDocuments("test-b").first().size)
     }
 
     @Test fun conversationsAreLimitedOverAllCars() = runBlocking {
@@ -131,6 +133,12 @@ class CarIsolationTest {
         assertEquals(12_000, garage.car("test-a")?.odometerKm)
         services.deleteReading(OdometerReading("test-a", today, 12_000))
         assertEquals(8_000, garage.car("test-a")?.odometerKm)
+
+        val note = garage.addNote("test-a", "Oil change") { it.writeText("%PDF note"); 1 }
+        services.setNote(item.id, note.id)
+        assertEquals(note, services.observeServices("test-a").first().single().note)
+        garage.deleteNote(note)
+        assertEquals("The service outlives its note", null, services.observeServices("test-a").first().single().note)
 
         garage.deleteDocument(document)
         val kept = services.observeServices("test-a").first().single()

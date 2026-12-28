@@ -1,5 +1,6 @@
 package com.carangels.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -12,8 +13,9 @@ import java.time.LocalDate
     foreignKeys = [
         ForeignKey(Car::class, ["id"], ["carId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(CarDocument::class, ["id"], ["documentId"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(Note::class, ["id"], ["noteId"], onDelete = ForeignKey.SET_NULL),
     ],
-    indices = [Index("carId"), Index("documentId")],
+    indices = [Index("carId"), Index("documentId"), Index("noteId")],
 )
 data class ServiceItem(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -25,6 +27,10 @@ data class ServiceItem(
     val documentId: String? = null,
     val page: Int? = null,
     val url: String? = null,
+    /** The interval is a usual one for cars of this age. No document or web page gave one. */
+    @ColumnInfo(defaultValue = "0") val usual: Boolean = false,
+    /** The PDF that explains how to do the job. Null until it is written, or after the owner deleted it. */
+    val noteId: String? = null,
 )
 
 /** One time a job was done. */

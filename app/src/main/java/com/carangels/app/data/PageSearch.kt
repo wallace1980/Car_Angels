@@ -16,11 +16,18 @@ data class FoundPage(val document: CarDocument, val page: DocumentPage, val exce
 class PageSearch private constructor(private val concepts: List<Set<String>>) {
     val isEmpty get() = concepts.isEmpty()
 
-    /** The SQLite full-text query that selects candidate pages. */
-    val matchQuery: String get() = concepts.flatten().distinct().joinToString(" OR ") { if (it.isWhole) it.dropLast(1) else "$it*" }
+    /** For each concept the SQLite full-text query that finds its pages. */
+    val conceptQueries: List<String> get() = concepts.map { stems -> stems.distinct().joinToString(" OR ") { if (it.isWhole) it.dropLast(1) else "$it*" } }
 
-    /** Best pages first. Pages that only touch a small part of the question are left out. */
-    fun rank(candidates: List<DocumentPage>): List<DocumentPage> {
+    /** How many things the question names. */
+    val size get() = concepts.size
+
+    /**
+     * Best pages first. Pages that only touch a small part of the question are left out.
+     *
+     * @param factor makes some kinds of pages count more
+     */
+    fun rank(candidates: List<DocumentPage>, factor: (DocumentPage) -> Double = { 1.0 }): List<DocumentPage> {
         val counts = candidates.map { page ->
             val words = words(page.text)
             concepts.map { stems -> words.count { word -> stems.any { it.hits(word) } } }
@@ -32,13 +39,16 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
             .sortedByDescending { (page, count) ->
                 val score = concepts.indices.sumOf { rarity[it] * count[it] / (count[it] + 1.5) }
                 val coverage = count.count { it > 0 }.toDouble() / concepts.size
-                score * coverage * if (page.hasPicture) 1.2 else 1.0
+                score * coverage * factor(page) * if (page.hasPicture) 1.2 else 1.0
             }
             .map { it.first }
     }
 
     /** How many concepts of the question are in [text]. */
-    fun matches(text: String): Int = words(text).let { words -> concepts.count { stems -> words.any { word -> stems.any { it.hits(word) } } } }
+    fun matches(text: String): Int = hits(text).size
+
+    /** Which concepts of the question are in [text], by their place in the question. */
+    fun hits(text: String): Set<Int> = words(text).let { words -> concepts.indices.filterTo(mutableSetOf()) { i -> words.any { word -> concepts[i].any { it.hits(word) } } } }
 
     /** The part of [text] that mentions the question most. */
     fun excerpt(text: String, length: Int = 900): String {

@@ -25,6 +25,9 @@ import com.carangels.app.data.SiteFile
 import com.carangels.app.data.WebPage
 import com.carangels.app.data.WebPicture
 import com.carangels.app.data.WebSite
+import com.carangels.app.guide.JobCard
+import com.carangels.app.guide.Procedures
+import com.carangels.app.notes.NoteText
 import com.carangels.app.notes.ValueCheck
 import com.carangels.app.voice.ListenProblem
 import com.carangels.app.voice.SentenceReader
@@ -62,6 +65,7 @@ class CarViewModel(
     private val service = container.service
     val language = container.language
     private val noteWriter = container.notes
+    private val guide = container.guide
     private val voice = container.voice
     private val speaker = container.speaker
     private val listener = container.listener
@@ -87,8 +91,8 @@ class CarViewModel(
     /** The files found by the last scan of each website, by website id. */
     val siteFiles = garage.observeSiteFiles(carId).map { files -> files.groupBy { it.siteId } }.stateIn(viewModelScope, sharing, emptyMap())
 
-    /** How many more documents fit in the garage. */
-    val documentRoom = combine(garage.observeDocumentCount(), container.store.documents.active) { count, plan -> (plan.limit - count).coerceAtLeast(0) }
+    /** How many more documents this car can have. */
+    val documentRoom = combine(garage.observeDocuments(carId), container.store.documents.active) { all, plan -> (plan.limit - all.size).coerceAtLeast(0) }
         .stateIn(viewModelScope, sharing, 0)
 
     val notes = garage.observeNotes(carId).stateIn(viewModelScope, sharing, null)
@@ -137,6 +141,10 @@ class CarViewModel(
 
     /** The answer being written, or null when the assistant is not working. */
     var draft by mutableStateOf<String?>(null)
+        private set
+
+    /** How many parts of a job card are written, of how many. Null for other answers. */
+    var guideStep by mutableStateOf<Pair<Int, Int>?>(null)
         private set
     var searchingWeb by mutableStateOf(false)
         private set
@@ -311,7 +319,14 @@ class CarViewModel(
 
                 val car = checkNotNull(garage.car(carId))
                 val room = CarPrompt.room(checkNotNull(llm.state.value as? EngineState.Ready) { "no model is loaded" }, useWeb)
-                val history = CarPrompt.history(garage.observeMessages(id).first(), room.pairs)
+                val earlier = garage.observeMessages(id).first()
+                val step = CarPrompt.stepOf(earlier, question)
+                val asked = if (step != null) "${CarPrompt.jobOf(earlier, question).orEmpty()} ${NoteText.sentences(step).first()}" else CarPrompt.searchWords(question, earlier.lastOrNull { it.role == ChatRole.OWNER }?.text)
+                if (CarPrompt.kind(question) == CarPrompt.Kind.JOB) {
+                    explainJob(id, asked, question, useWeb)
+                    return@launch
+                }
+                val history = CarPrompt.history(earlier, room.pairs, question)
                 val words = language.resources()
                 val specs = garage.observeSpecs(carId).first()
                 val instructions = CarPrompt.instructions(
@@ -321,19 +336,16 @@ class CarViewModel(
                     service.observeInspections(carId).first().firstOrNull()?.faults.orEmpty().filterNot { it.fixed }.map { it.description },
                     language.current,
                     CarPrompt.asksForFact(question),
+                    step != null,
                 ) { words.getString(it.field.label) }
-                val pages = garage.findPages(carId, question, room.pages, room.pictures, room.excerpt)
+                val pages = garage.findPages(carId, asked, room.pages, room.pictures, room.excerpt)
                 garage.addMessage(id, ChatRole.OWNER, question)
                 val found = if (useWeb) searchWeb(car, question, room) else null
-                val looksAt = withContext(Dispatchers.IO) {
-                    pages.withIndex().filter { it.value.page.hasPicture }.take(room.looksAt).mapNotNull { (index, it) ->
-                        pictures.load(it.document, it.page.number, LOOK_WIDTH)?.let { bitmap -> index + 1 to DocumentStudy.jpeg(bitmap) }
-                    }
-                }
+                val looksAt = looksAt(pages, room.looksAt)
                 val sentences = SentenceReader()
                 var aloud = false
                 val request = ChatRequest(
-                    instructions, history, CarPrompt.question(question, pages, found?.pages, looksAt.map { it.first }),
+                    instructions, history, CarPrompt.question(question, pages, found?.pages, looksAt.map { it.first }, step),
                     pictures = looksAt.map { it.second }, limit = room.answer,
                 )
                 val check = ValueCheck(sources(car, specs, question, pages, found?.pages.orEmpty()))
@@ -367,8 +379,40 @@ class CarViewModel(
                 chatError = e
             } finally {
                 draft = null
+                guideStep = null
                 searchingWeb = false
             }
+        }
+    }
+
+    /** Answers with a job card: preparation, values of the manual, every step in detail, and the final checks. */
+    private suspend fun explainJob(id: Long, asked: String, question: String, useWeb: Boolean) {
+        garage.addMessage(id, ChatRole.OWNER, question)
+        val material = try {
+            guide.gather(carId, asked, question, Procedures.of(asked), useWeb) { searchingWeb = true }
+        } finally {
+            searchingWeb = false
+        }
+        webFailed = material.webFailed != null
+        val headings = JobCard.Headings.of(language.resources())
+        val room = CarPrompt.room(checkNotNull(llm.state.value as? EngineState.Ready) { "no model is loaded" }, useWeb)
+        val seen = looksAt(material.pages, room.looksAt).map { it.second }
+        val card = guide.write(material, seen) { card, done, all ->
+            guideStep = done to all
+            // A table alone looks like an answer that says nothing.
+            if (card.steps.isNotEmpty() || card.tools.isNotEmpty()) draft = card.markdown(headings, finished = false)
+        }
+        if (card.steps.isEmpty()) return
+        val answer = card.markdown(headings)
+        val message = garage.addMessage(id, ChatRole.ASSISTANT, answer, material.pages, material.web?.pages.orEmpty())
+        material.web?.let { found -> garage.addPictures(carId, message, found.pictures.map { WebPicture(it.caption, it.pageUrl, it.jpeg, if (it.source > 0) material.pages.size + it.source else 0) }) }
+        if (voice.readAloud.value) speaker.read(message, answer)
+    }
+
+    /** The pages with drawings that a model with eyes gets to see, with their numbers. */
+    private suspend fun looksAt(pages: List<FoundPage>, limit: Int): List<Pair<Int, ByteArray>> = withContext(Dispatchers.IO) {
+        pages.withIndex().filter { it.value.page.hasPicture }.take(limit).mapNotNull { (index, it) ->
+            pictures.load(it.document, it.page.number, LOOK_WIDTH)?.let { bitmap -> index + 1 to DocumentStudy.jpeg(bitmap) }
         }
     }
 

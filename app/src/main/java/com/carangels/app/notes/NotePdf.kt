@@ -50,12 +50,14 @@ class NoteContent(
     val icon: (StepAction) -> Bitmap,
     val warningIcon: Bitmap,
     val titleFont: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD),
+    /** What to look at after the work, to tick off. */
+    val checks: List<String> = emptyList(),
 ) {
     class Figure(val caption: String, val bitmap: Bitmap)
     class Remark(val heading: String, val lines: List<String>)
 
-    class Words(
-        val goal: String, val steps: String, val parts: String, val tools: String, val manualValues: String, val values: String, val safety: String,
+    data class Words(
+        val goal: String, val steps: String, val parts: String, val tools: String, val manualValues: String, val values: String, val safety: String, val checks: String,
         /** Printed at the bottom of every page. */
         val warning: String,
         val pageNumber: (page: Int, pages: Int) -> String,
@@ -65,12 +67,13 @@ class NoteContent(
 }
 
 /**
- * Prints a note on one or two A4 pages, as a job card: what is needed first, then short steps with drawings beside them.
- * When it is too long, everything gets smaller first, then the drawings go, and then the last steps. Sizes are in points,
- * the unit of a PDF.
+ * Prints a note on A4 pages, as a job card: what is needed first, then the steps with drawings beside them. One or two
+ * pages are the aim. A job with many detailed steps gets up to [MAX_PAGES], because a step that is missing can break an
+ * engine. Only beyond that the drawings go, and then the last steps. Sizes are in points, the unit of a PDF.
  */
 object NotePdf {
-    const val MAX_PAGES = 2
+    const val MAX_PAGES = 4
+    private const val USUAL_PAGES = 2
     private const val WIDTH = 595f
     private const val HEIGHT = 842f
     private const val MARGIN = 36f
@@ -82,8 +85,11 @@ object NotePdf {
     private const val FIGURE_HEIGHT = 250f
     private const val MIN_FIGURE_ROOM = 150f
     private const val MAX_ROWS = 12
-    private const val MAX_STEP = 320
-    private const val MAX_DETAILS = 4
+    private const val MAX_STEP = 600
+    private const val MAX_DETAILS = 8
+
+    /** Around what the manual of this car says about a step. */
+    private const val OWN_PAD = 4f
     private val SCALES = listOf(1f, 0.94f, 0.88f, 0.82f)
 
     private val INK = Color.rgb(0x1E, 0x24, 0x28)
@@ -112,11 +118,14 @@ object NotePdf {
     private fun arrange(note: NoteContent): Print {
         // One endless step would never fit, so its end is cut before anything is placed.
         val steps = note.steps.map { step ->
-            NoteStep(step.text.cut(MAX_STEP), step.details.take(MAX_DETAILS).map { it.cut(MAX_STEP) })
+            NoteStep(step.text.cut(MAX_STEP), step.details.take(MAX_DETAILS).map { it.cut(MAX_STEP) }, step.own?.cut(MAX_STEP))
         }
-        val cut = steps != note.steps || listOf(note.parts, note.values, note.tools, note.safety).any { it.size > MAX_ROWS }
+        val cut = steps != note.steps || listOf(note.parts, note.values, note.tools, note.safety, note.checks).any { it.size > MAX_ROWS }
         // A page and a few lines are better on one page, as long as the letters stay easy to read.
         for (scale in SCALES.take(3)) Print(note, scale, steps, note.figures, cut).takeIf { it.pages.size == 1 }?.let { return it }
+        for (pages in USUAL_PAGES..MAX_PAGES) for (scale in SCALES.take(3)) {
+            Print(note, scale, steps, note.figures, cut).takeIf { it.pages.size <= pages }?.let { return it }
+        }
         for (figures in listOf(note.figures, emptyList()).distinct()) for (scale in SCALES) {
             Print(note, scale, steps, figures, cut).takeIf { it.pages.size <= MAX_PAGES }?.let { return it }
         }
@@ -158,6 +167,7 @@ object NotePdf {
             sketches(note.sketches)
             if (note.safety.isNotEmpty()) place(safety(note.safety.take(MAX_ROWS)))
             if (steps.isNotEmpty()) procedure(steps, figures) else pictures(figures.map(::figure))
+            if (note.checks.isNotEmpty()) place(table(note.words.checks, note.checks.take(MAX_ROWS).map { NoteRow(it, "") }, INNER, Accent.SAGE, tick = true))
             if (shortened) place(remark(NoteContent.Remark("", listOf(note.words.shortened))))
             note.remarks.forEach { place(remark(it)) }
         }
@@ -199,13 +209,14 @@ object NotePdf {
         private fun goal(): Block {
             val accent = Accent.SKY.print
             val pad = 10f * scale
-            val label = layout(note.words.goal, bold(10.5f * scale, accent.ink.toArgb()), 90f)
-            val text = layout(note.goal, paint(10.5f * scale, accent.ink.toArgb()), INNER - 90 - 3 * pad, maxLines = 4)
-            val height = maxOf(label.height, text.height) + 2 * pad
+            val label = note.words.goal.takeIf { it.isNotEmpty() }?.let { layout(it, bold(10.5f * scale, accent.ink.toArgb()), 90f) }
+            val indent = if (label == null) pad else 90 + 2 * pad
+            val text = layout(note.goal, paint(10.5f * scale, accent.ink.toArgb()), INNER - indent - pad, maxLines = 4)
+            val height = maxOf(label?.height ?: 0, text.height) + 2 * pad
             return Block(height) { canvas, x, top ->
                 canvas.box(x, top, INNER, height, accent.container.toArgb())
-                canvas.at(x + pad, top + pad) { label.draw(this) }
-                canvas.at(x + 90 + 2 * pad, top + pad) { text.draw(this) }
+                label?.let { canvas.at(x + pad, top + pad) { it.draw(this) } }
+                canvas.at(x + indent, top + pad) { text.draw(this) }
             }
         }
 
@@ -368,7 +379,8 @@ object NotePdf {
             val room = width - left - 28
             val text = layout(emphasised(step.text), paint(10.5f * scale, INK), room)
             val details = step.details.map { layout(emphasised(it), paint(9f * scale, FADED), room - 8) }
-            val height = maxOf(icon, text.height + details.sumOf { it.height + 2 }.toFloat()) + 2 * pad
+            val own = step.own?.let { layout(emphasised(it), paint(9.5f * scale, accent.ink.toArgb()), room - 12) }
+            val height = maxOf(icon, text.height + details.sumOf { it.height + 2 }.toFloat() + if (own == null) 0f else own.height + 2 * OWN_PAD + 4) + 2 * pad
             return Block(height) { canvas, x, top ->
                 canvas.box(x, top, width, height, Color.WHITE, LINE)
                 val middle = top + pad + icon / 2
@@ -378,13 +390,17 @@ object NotePdf {
                 canvas.box(x + 34, top + pad, icon, icon, accent.container.toArgb(), radius = 6f)
                 val inside = icon * 0.18f
                 canvas.drawBitmap(note.icon(step.action), null, RectF(x + 34 + inside, top + pad + inside, x + 34 + icon - inside, top + pad + icon - inside), smooth(accent.ink.toArgb()))
-                var at = if (details.isEmpty()) top + (height - text.height) / 2 else top + pad
+                var at = if (details.isEmpty() && own == null) top + (height - text.height) / 2 else top + pad
                 canvas.at(x + left, at) { text.draw(this) }
                 at += text.height + 2
                 for (detail in details) {
                     canvas.drawCircle(x + left + 2, at + 5.5f * scale, 1.3f, fill(FADED))
                     canvas.at(x + left + 8, at) { detail.draw(this) }
                     at += detail.height + 2
+                }
+                own?.let {
+                    canvas.box(x + left, at + 2, room, it.height + 2 * OWN_PAD, accent.container.toArgb(), radius = 5f)
+                    canvas.at(x + left + 6, at + 2 + OWN_PAD) { it.draw(this) }
                 }
                 canvas.tickBox(x + width - 20, top + height / 2, 11f)
             }

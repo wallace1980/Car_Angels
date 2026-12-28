@@ -15,6 +15,7 @@ data class ServiceWithRecords(
     @Embedded val item: ServiceItem,
     @Relation(parentColumn = "id", entityColumn = "itemId") val records: List<ServiceRecord>,
     @Relation(parentColumn = "documentId", entityColumn = "id") val document: CarDocument?,
+    @Relation(parentColumn = "noteId", entityColumn = "id") val note: Note? = null,
 ) {
     val last: ServiceRecord? get() = records.maxByOrNull { it.doneOn }
 }
@@ -33,6 +34,12 @@ abstract class ServiceDao {
 
     @Upsert
     abstract suspend fun saveItem(item: ServiceItem)
+
+    @Query("SELECT * FROM service_items WHERE id = :itemId")
+    abstract suspend fun item(itemId: Long): ServiceItem?
+
+    @Query("UPDATE service_items SET noteId = :noteId WHERE id = :itemId")
+    abstract suspend fun setNote(itemId: Long, noteId: String)
 
     @Query("DELETE FROM service_items WHERE id = :itemId")
     abstract suspend fun deleteItem(itemId: Long)

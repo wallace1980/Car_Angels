@@ -14,7 +14,7 @@ object PageImages {
         RegexOption.IGNORE_CASE,
     )
     private val USELESS = Regex(
-        """logo|icon|avatar|banner|sprite|button|badge|emoji|smil|gravatar|profile|author|advert|\bads?\b|pixel|spacer|share|social|facebook|twitter|instagram|pinterest|payment|cart|flag|rating|star|thumb.?up|cookie""",
+        """logo|icon|avatar|banner|sprite|button|badge|emoji|smil|gravatar|profile|author|advert|\bads?\b|pixel|spacer|share|social|facebook|twitter|instagram|pinterest|payment|cart|flag|rating|star|thumb.?up|cookie|video|vidéo|vídeo|youtube|tutorial|\btips\b|playlist""",
         RegexOption.IGNORE_CASE,
     )
     private val PHOTO = Regex("""\.(?:jpe?g|png|webp)(?:$|[?#])""", RegexOption.IGNORE_CASE)

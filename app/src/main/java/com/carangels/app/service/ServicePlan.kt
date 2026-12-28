@@ -25,6 +25,13 @@ data class Due(
 )
 
 object ServicePlan {
+    /** The essential services of [CarJob] first, in its order. The others follow, most urgent first. */
+    fun byImportance(plan: List<Due>): List<Due> = plan.sortedBy { importance(it.service.item.title) }
+
+    fun isEssential(title: String): Boolean = CarJob.of(title) != null
+
+    private fun importance(title: String): Int = CarJob.of(title)?.ordinal ?: CarJob.entries.size
+
     private const val SOON = 0.9f
 
     /** Most urgent first. Jobs that were never logged come last, because nothing is known about them. */

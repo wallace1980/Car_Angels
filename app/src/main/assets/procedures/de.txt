@@ -1,0 +1,859 @@
+=STANDS Arbeiten Sie nie unter einem Auto, das nur ein Wagenheber hält. Stellen Sie es an den Hebepunkten aus dem Handbuch auf Unterstellböcke, auf festem, ebenem Boden, und sichern Sie die anderen Räder mit Keilen.
+=FIRE Benzindampf brennt explosionsartig. Arbeiten Sie im Freien oder bei offenen Toren, bei kaltem Motor, ohne Flammen, Funken, Zigaretten oder Lampen mit heißer Birne, und mit einem Feuerlöscher in Reichweite.
+=BRAKE Von den Bremsen hängt Ihr Leben ab. Ist ein Schritt nicht klar oder sieht ein Teil anders aus als beschrieben, lassen Sie die Arbeit von einer Fachkraft machen oder prüfen.
+=DUST Alte Bremsbeläge können Asbest enthalten. Blasen Sie den Staub nie weg und bürsten Sie ihn nie trocken ab. Befeuchten Sie ihn mit Bremsenreiniger, wischen Sie ihn auf und tragen Sie eine Maske.
+@ENGINE_OIL
+n Motoröl und Ölfilter wechseln
+s $STANDS
+s Lassen Sie das Öl warm ab, nicht betriebsheiß: Heißes Öl verbrennt die Haut.
+s Altöl schadet der Haut und vergiftet Wasser. Tragen Sie Handschuhe und bringen Sie Öl und alten Filter zu einer Sammelstelle.
+t Sechskantnuss oder Ringschlüssel, der ohne Spiel auf die Ablassschraube passt. Manche Schrauben brauchen einen Inbus- oder Vierkantschlüssel
+t Ölfilterschlüssel, als Band oder Kappe
+t Auffangwanne, die mehr als die ganze Ölfüllung fasst
+t Trichter und Messbecher
+t Drehmomentschlüssel
+t Fusselfreie Tücher und Handschuhe
+p Motoröl der Sorte aus dem Handbuch
+p Ölfilter mit Dichtungen: eine Wechselpatrone oder ein Einsatz für ein Gehäuse
+p Neuer Dichtring für die Ablassschraube
+w Lassen Sie den Motor etwa fünf Minuten warmlaufen und stellen Sie ihn ab. Nehmen Sie den Öleinfülldeckel ab, damit das Öl frei ausläuft. Heben und sichern Sie das Auto so, dass es waagerecht steht.
+w Suchen Sie die Ablassschraube am tiefsten Punkt der Ölwanne. Verwechseln Sie sie nicht mit der von Getriebe oder Achse: Die Ölwanne ist unten an den Motor geschraubt. Stellen Sie die Wanne etwas seitlich, weil das Öl zuerst im Bogen herausschießt.
+w Lösen Sie die Schraube gegen den Uhrzeigersinn mit einem Werkzeug ohne Spiel. Drehen Sie die letzten Gewindegänge von Hand heraus, drücken Sie die Schraube dabei nach innen und ziehen Sie sie dann schnell weg. Lassen Sie das Öl mindestens zehn Minuten auslaufen, bis es nur noch tropft.
+w Sehen Sie sich Altöl und Schraube an. Metallflitter deutet auf verschlissene Lager, milchige Farbe auf Wasser, Benzingeruch auf ein zu fettes Gemisch. Reinigen Sie die Schraube und die Dichtfläche der Ölwanne, legen Sie einen neuen Dichtring auf, drehen Sie die Schraube einige Gänge von Hand ein und ziehen Sie sie mit dem Drehmoment an.
+w Stellen Sie die Wanne unter den Ölfilter. Eine Wechselpatrone wird mit dem Filterschlüssel gegen den Uhrzeigersinn gelöst. Bei einem Einsatz im Gehäuse lösen Sie die Mittelschraube und nehmen das Gehäuse gerade ab, denn es ist voll Öl. Achten Sie darauf, dass auch der alte Gummiring abgeht: Zwei Ringe übereinander werden herausgedrückt, und der Motor verliert sein Öl.
+w Wischen Sie die Dichtfläche am Motor sauber und benetzen Sie den neuen Dichtring mit frischem Öl. Drehen Sie die Patrone von Hand auf, bis der Ring anliegt, dann so weit, wie es auf dem Filter steht, meist noch eine Dreivierteldrehung, nur von Hand. Bei einem Einsatz erneuern Sie die Dichtringe von Gehäuse und Mittelschraube, setzen das Gehäuse gleichmäßig in seine Nut und ziehen die Schraube mit dem Drehmoment an.
+w Füllen Sie etwa drei Viertel der Menge ein. Warten Sie einige Minuten, sehen Sie auf den Peilstab und geben Sie kleine Mengen zu, bis der Stand knapp unter der oberen Marke ist. Schließen Sie den Deckel.
+w Starten Sie den Motor, ohne Gas zu geben. Die Öllampe muss innerhalb von etwa zehn Sekunden ausgehen oder der Druckanzeiger steigen. Sonst stellen Sie sofort ab und suchen die Ursache. Lassen Sie ihn zwei Minuten im Leerlauf laufen und suchen Sie nach Lecks an Schraube und Filter.
+w Stellen Sie ab, warten Sie fünf Minuten auf ebenem Boden und lesen Sie den Peilstab noch einmal ab. Der Filter hat etwas Öl aufgenommen: Füllen Sie bis zur oberen Marke auf, nie darüber.
+c Schraube und Filter sind nach einer kurzen Fahrt trocken.
+c Der Stand liegt zwischen den Marken, nahe der oberen.
+c Der Öldruck baut sich wie gewohnt auf.
+c Datum, Kilometerstand und Ölsorte sind notiert.
+@AIR_FILTER
+n Luftfilter ersetzen
+s Arbeiten Sie bei stehendem, kaltem Motor und abgezogenem Zündschlüssel.
+s Nichts darf in den offenen Ansaugweg fallen. Eine Mutter oder Scheibe darin zerstört den Motor.
+t Schraubendreher oder kleiner Schlüssel für den Deckel, oft nur Klammern oder eine Flügelmutter
+t Staubsauger oder Pinsel
+t Sauberes, fusselfreies Tuch zum Abdecken des Ansaugwegs
+t Lampe
+p Luftfiltereinsatz gleicher Bauart und Höhe
+p Dichtung für den Deckel, wenn die alte hart oder gerissen ist
+p Motoröl für die Schale, nur bei einem Ölbadfilter
+w Suchen Sie den Luftfilter: ein rundes Gehäuse auf dem Vergaser oder ein Kasten an der Seite mit einem weiten Schlauch zum Motor. Fotografieren Sie Schläuche, Klammern und die Lage des Deckels. Reinigen Sie ihn außen, damit beim Öffnen kein Schmutz hineinfällt.
+w Öffnen Sie die Klammern, die Schrauben oder die Flügelmutter des Deckels. Ziehen Sie Schläuche der Entlüftung oder der Warmluft nur ab, wo sie stören, und kennzeichnen Sie jeden. Heben Sie den Deckel gerade ab und lassen Sie die Scheiben dabei.
+w Nehmen Sie den Einsatz heraus, ohne ihn zu kippen, damit der Schmutz darauf bleibt. Decken Sie die Öffnung des Vergasers oder des Ansaugwegs sofort mit dem sauberen Tuch ab.
+w Beurteilen Sie den alten Einsatz. Halten Sie eine Lampe hinter einen Papiereinsatz: Erneuern Sie ihn, wenn wenig Licht durchkommt, wenn er gerissen oder ölnass ist. Öl darin kann von einer verstopften Kurbelgehäuseentlüftung kommen. Ein Schaumstoffeinsatz wird gewaschen, getrocknet und leicht geölt. Ein Ölbadfilter wird geleert, Schale und Sieb werden gewaschen und getrocknet, und die Schale wird bis zur Marke mit Motoröl gefüllt.
+w Saugen Sie das Gehäuse aus und wischen Sie die Dichtkanten ab. Suchen Sie nach Rissen in Gehäuse, Dichtung und Schläuchen: Ein Motor, der dort Staub ansaugt, verschleißt schnell.
+w Vergleichen Sie den neuen Einsatz mit dem alten: gleiche Höhe und gleicher Durchmesser. Setzen Sie ihn richtig herum ein, die Dichtung rundum flach auf der Kante. Nehmen Sie das Tuch aus dem Ansaugweg.
+w Setzen Sie den Deckel mit Marke oder Pfeil in der alten Lage auf. Schließen Sie die Klammern jeweils gegenüber, oder ziehen Sie die Flügelmutter handfest an. Schieben Sie jeden Schlauch wieder auf seinen Platz.
+c Das Tuch ist aus dem Ansaugweg, und kein Werkzeug ist übrig.
+c Der Deckel lässt sich nicht von Hand drehen.
+c Der Motor läuft im Leerlauf ruhig, ohne Pfeifen am Luftfilter.
+@FUEL_FILTER
+n Kraftstofffilter ersetzen
+s $FIRE
+s Autos mit Einspritzung halten Druck in der Leitung, auch bei stehendem Motor. Bauen Sie ihn ab, bevor Sie etwas öffnen, und tragen Sie eine Schutzbrille.
+t Zwei Maulschlüssel für die Verschraubungen, einer zum Halten und einer zum Drehen, oder ein Schraubendreher für Schlauchschellen
+t Klemmen für die Schläuche oder Stopfen zum Verschließen
+t Schale, die Benzin verträgt
+t Tücher und Schutzbrille
+t Feuerlöscher
+p Kraftstofffilter gleicher Bauart und Größe
+p Neue Schellen für Kraftstoffschläuche
+p Neue Dichtringe, wenn der Filter Hohlschrauben hat
+p Kraftstoffschlauch für heutiges Benzin, wenn der alte hart oder rissig ist
+w Suchen Sie den Filter. Bei einem Vergaser sitzt er im Schlauch zwischen Benzinpumpe und Vergaser, im Glas der Pumpe oder hinter dem Anschluss am Vergaser. Bei Einspritzung ist es eine Metalldose am Tank oder im Motorraum. Merken Sie sich den Pfeil darauf: Er zeigt den Weg des Kraftstoffs, zum Motor hin.
+w Nehmen Sie den Druck weg. Bei Einspritzung ziehen Sie Sicherung oder Relais der Kraftstoffpumpe und lassen den Motor laufen, bis er ausgeht. Bei einem Vergaser öffnen Sie kurz den Tankdeckel. Klemmen Sie dann das Massekabel der Batterie ab.
+w Stellen Sie die Schale unter den Filter und legen Sie ein Tuch um den Anschluss. Klemmen Sie die Schläuche auf beiden Seiten ab, ohne sie zu quetschen, oder halten Sie die Stopfen bereit.
+w Lösen Sie die Schellen oder Verschraubungen. Halten Sie den Filter mit dem zweiten Schlüssel, damit sich die Leitung nicht verdreht. Ziehen Sie einen festsitzenden Schlauch drehend ab, nicht mit einem spitzen Werkzeug. Lassen Sie den Kraftstoff in die Schale laufen und verschließen Sie die Enden.
+w Leeren Sie den alten Filter gegen die Flussrichtung in ein Glas. Rost oder Schmutz heißt, dass der Tank gereinigt werden muss. Biegen Sie die Schlauchenden: Kürzen oder erneuern Sie einen Schlauch mit Rissen.
+w Bauen Sie den neuen Filter mit dem Pfeil zum Motor ein. Schieben Sie die Schläuche ganz über die Wülste, setzen Sie die neuen Schellen hinter die Wülste und ziehen Sie sie an, bis der Gummi gerade beginnt, sich zu wölben. Bei Hohlschrauben legen Sie auf jede Seite einen neuen Dichtring und ziehen mit dem Drehmoment an, während Sie den Filter halten.
+w Bei einem Glas nehmen Sie das Glas ab, waschen Sieb und Glas in sauberem Benzin, erneuern die Dichtung und ziehen den Bügel von Hand an.
+w Nehmen Sie die Klemmen ab, wischen Sie jeden Tropfen auf und lassen Sie den Dampf abziehen. Schließen Sie Batterie und Pumpe an. Schalten Sie die Zündung einige Male ein oder betätigen Sie den Handhebel der Pumpe, damit sich die Leitung füllt. Prüfen Sie beide Anschlüsse mit einem trockenen Tuch, bevor Sie starten.
+c Beide Anschlüsse bleiben bei laufendem Motor trocken, und auch nach einer kurzen Fahrt.
+c Der Schlauch berührt weder Auspuff noch bewegte Teile.
+c Tücher mit Benzin trocknen im Freien, nie in einem Eimer im Haus.
+@SPARK_PLUGS
+n Zündkerzen ersetzen
+s Lassen Sie den Motor abkühlen. Das Gewinde eines heißen Zylinderkopfs aus Aluminium reißt leicht aus.
+s Schalten Sie die Zündung aus und ziehen Sie den Schlüssel ab. Elektronische Zündungen geben gefährliche Spannungen ab.
+t Zündkerzennuss mit Gummieinsatz, bei älteren Motoren meist für Sechskant 21 mm, bei jüngeren oft 16 mm
+t Ratsche mit Verlängerung und ein Gelenk für versteckte Kerzen
+t Drahtlehre für den Elektrodenabstand
+t Drehmomentschlüssel
+t Pinsel oder Druckluft
+t Klebeband und Stift für die Kabel
+p Satz Zündkerzen des Typs und Wärmewerts aus dem Handbuch
+w Kennzeichnen Sie jedes Zündkabel mit der Nummer seines Zylinders und machen Sie ein Foto. Ein vertauschtes Kabel ändert die Zündfolge.
+w Ziehen Sie jeden Stecker drehend an der Kappe ab, nie am Kabel. Sehen Sie sich die Kappen an: Risse, grünes Kupfer oder Brandspuren verlangen ein neues Kabel.
+w Pinseln oder blasen Sie den Schmutz aus den Vertiefungen, bevor Sie eine Kerze lösen. Sonst fällt er in den Zylinder.
+w Setzen Sie die Nuss gerade auf und lösen Sie die Kerze gegen den Uhrzeigersinn. Klemmt sie, drehen Sie etwas zurück, geben einen Tropfen Rostlöser auf das Gewinde und bewegen sie hin und her. Legen Sie die Kerzen in der Reihenfolge der Zylinder ab.
+w Lesen Sie die alten Kerzen. Hellbraun bis grau ist gesund. Schwarz und trocken heißt zu viel Kraftstoff, schwarz und nass heißt Öl, weiß oder blasig heißt zu heiß oder zu wenig Kraftstoff. Eine Kerze, die anders aussieht als die übrigen, zeigt einen Zylinder mit einem Problem.
+w Vergleichen Sie die neuen Kerzen mit dem Handbuch: Typ, Wärmewert, Gewindelänge. Prüfen Sie den Abstand jeder Kerze mit der Drahtlehre und korrigieren Sie ihn nur durch Biegen der Seitenelektrode.
+w Drehen Sie jede Kerze mit Nuss und Verlängerung mehrere Umdrehungen von Hand ein, ohne Ratsche. Geht es nicht leicht, nehmen Sie sie heraus und beginnen neu: Ein schief angesetztes Gewinde zerstört den Kopf. Ziehen Sie sie dann mit dem Drehmoment an. Ohne Drehmomentschlüssel: eine neue Kerze mit Flachring eine viertel bis halbe Umdrehung nach dem Anliegen, eine Kerze mit Kegelsitz nur eine sechzehntel Umdrehung.
+w Drücken Sie die Stecker auf, bis sie einrasten oder fest sitzen, jeden auf seinen Zylinder. Verlegen Sie die Kabel weg vom Auspuff.
+c Der Motor springt sofort an und läuft auf allen Zylindern ruhig.
+c Er zieht beim Beschleunigen ohne Aussetzer.
+c Kerzentyp und Kilometerstand sind notiert.
+@COOLANT
+n Kühlmittel wechseln
+s Öffnen Sie Kühler oder Ausgleichsbehälter nie bei heißem Motor. Dampf und kochendes Wasser schießen heraus.
+s Kühlmittel ist giftig und schmeckt süß. Halten Sie Menschen und Tiere fern und wischen Sie jeden Tropfen auf.
+s Ein elektrischer Lüfter kann von selbst anlaufen, auch bei ausgeschalteter Zündung. Klemmen Sie ihn ab, wenn Ihre Hände in der Nähe sind.
+t Auffangwanne für die ganze Füllung
+t Schraubendreher oder Zange für die Schlauchschellen
+t Schlüssel für die Ablassschraube am Motorblock
+t Trichter und Gartenschlauch
+t Frostschutzprüfer
+p Frostschutz der Sorte aus dem Handbuch
+p Destilliertes Wasser
+p Schellen, und Schläuche, die weich, rissig oder gequollen sind
+p Dichtring für die Ablassschraube am Block
+w Stellen Sie bei kaltem Motor die Heizung auf warm, damit sich auch ihr Kreislauf leert. Legen Sie ein Tuch über den Deckel und öffnen Sie ihn in zwei Stufen.
+w Stellen Sie die Wanne unter den Kühler. Öffnen Sie den Ablasshahn oder lösen Sie den unteren Kühlerschlauch am tiefsten Ende. Öffnen Sie dann die Ablassschraube seitlich am Motorblock, falls es eine gibt: Bis zu einem Drittel der Füllung bleibt dort stehen. Öffnen Sie die Entlüftungsschrauben an den höchsten Stellen.
+w Spülen Sie von oben mit klarem Wasser, bis es sauber herausläuft. Bei viel Rost oder Schlamm spülen Sie Kühler und Block getrennt und gegen die normale Richtung.
+w Drücken Sie jeden Schlauch: Weiche, harte oder rissige werden jetzt erneuert. Sehen Sie sich die Dichtung des Deckels, die Schellen, die Wasserpumpe auf Tropfen an der Welle und das Thermostatgehäuse an.
+w Schließen Sie den Ablasshahn, die Blockschraube mit neuem Dichtring und den unteren Schlauch. Setzen Sie die Schelle hinter den Wulst des Rohrs.
+w Mischen Sie Frostschutz und destilliertes Wasser. Halb und halb passt für die meisten Klimazonen. Ältere Motoren mit Messingkühler brauchen meist die klassische Sorte mit Silikat. Mischen Sie sie nicht mit modernen Langzeitsorten: Es kann Schlamm entstehen.
+w Füllen Sie langsam ein, bei offenen Entlüftungsschrauben, bis Kühlmittel ohne Blasen austritt. Schließen Sie die Schrauben von der tiefsten zur höchsten und füllen Sie bis zur Marke auf.
+w Lassen Sie den Motor mit erhöhtem Leerlauf und lockerem Deckel laufen. Öffnet der Thermostat, wird der obere Schlauch heiß und der Stand sinkt. Drücken Sie den Schlauch einige Male, um die Luft weiterzuschieben, füllen Sie nach und schließen Sie den Deckel.
+c Die Temperatur bleibt auf einer Probefahrt normal, und die Heizung wird warm.
+c Alle Schläuche, der Hahn und die Schraube sind trocken.
+c Der Stand stimmt noch, wenn der Motor ganz abgekühlt ist.
+c Das alte Kühlmittel kommt zu einer Sammelstelle, nie in den Abfluss.
+@BRAKE_FLUID
+n Bremsflüssigkeit wechseln und Bremsen entlüften
+s $BRAKE
+s Bremsflüssigkeit löst Lack und verätzt die Augen. Decken Sie den Kotflügel ab, tragen Sie Brille und Handschuhe und spülen Sie Verschüttetes mit viel Wasser weg.
+s $STANDS
+s Verwenden Sie nur Flüssigkeit aus einem versiegelten Behälter, der Sorte auf dem Deckel des Vorratsbehälters. Mischen Sie Silikonflüssigkeit nie mit den anderen.
+t Ringschlüssel für die Entlüftungsschrauben, meist 7 bis 11 mm
+t Durchsichtiger Schlauch, der stramm auf die Entlüftungsschraube passt
+t Flasche mit etwas frischer Flüssigkeit
+t Spritze oder Saugflasche für den Behälter
+t Eine zweite Person am Pedal oder ein Druckentlüfter
+t Holzklotz für unter das Pedal
+p Bremsflüssigkeit der Sorte auf dem Deckel des Behälters
+p Gummikappen für die Entlüftungsschrauben
+w Reinigen Sie Behälter und Deckel vor dem Öffnen. Saugen Sie die alte Flüssigkeit mit der Spritze ab, lassen Sie aber die Auslässe bedeckt, und füllen Sie frische bis zur oberen Marke ein.
+w Stellen Sie das Auto auf Böcke und nehmen Sie die Räder ab, wo die Entlüftungsschrauben nicht zu erreichen sind. Legen Sie einen Holzklotz unter das Pedal: In einem alten Hauptzylinder reißen die Dichtungen, wenn sie über den Rost am Ende der Bohrung gleiten.
+w Beginnen Sie am Rad mit der längsten Leitung vom Hauptzylinder und enden Sie mit der kürzesten, wenn das Handbuch keine andere Reihenfolge nennt.
+w Reinigen Sie die Entlüftungsschraube und nehmen Sie ihre Kappe ab. Geben Sie etwas Rostlöser darauf und warten Sie. Setzen Sie erst den Ringschlüssel auf, dann den Schlauch, und halten Sie sein Ende in der Flasche unter der Flüssigkeit, höher als die Schraube.
+w Die zweite Person drückt das Pedal langsam und hält es unten. Öffnen Sie die Schraube eine halbe Umdrehung: Alte Flüssigkeit und Blasen laufen durch den Schlauch. Schließen Sie sie, bevor das Pedal hochkommt, sonst zieht sie Luft. Sagen Sie die Kommandos laut. Wiederholen Sie es, bis die Flüssigkeit klar und ohne Blasen ist.
+w Füllen Sie nach je fünf Hüben den Behälter auf. Läuft er leer, kommt Luft in den Hauptzylinder, und Sie beginnen wieder am ersten Rad.
+w Schließen Sie die Entlüftungsschraube mit dem Drehmoment. Sie ist hohl und bricht leicht, also keine Gewalt. Wischen Sie sie trocken und setzen Sie die Kappe auf. Weiter mit dem nächsten Rad.
+w Ist die Kupplung hydraulisch, entlüften Sie sie ebenso an ihrem Nehmerzylinder. Sie nutzt oft denselben Behälter.
+w Füllen Sie den Behälter bis zur oberen Marke, reinigen Sie die Entlüftungsbohrung im Deckel und schließen Sie ihn. Spülen Sie alle nassen Teile mit Wasser ab.
+c Das Pedal ist fest und hoch und sinkt nicht, wenn Sie eine Minute kräftig drücken.
+c Alle Entlüftungsschrauben und Leitungen sind trocken.
+c Testen Sie die Bremsen erst im Schritttempo, dann auf leerer Straße.
+c Die alte Flüssigkeit kommt zu einer Sammelstelle.
+@GEARBOX_OIL
+n Getriebeöl wechseln
+s $STANDS
+s Warmes Öl verbrennt. Tragen Sie Handschuhe und bringen Sie das alte Öl zu einer Sammelstelle.
+t Schlüssel oder Nuss für Einfüll- und Ablassschraube, oft Vierkant oder Inbus
+t Auffangwanne
+t Einfüllpumpe oder Spritze mit Schlauch
+t Drehmomentschlüssel
+t Drahtbürste
+p Getriebeöl genau der Sorte aus dem Handbuch
+p Neue Dichtringe für beide Schrauben
+p Bei Automatikgetriebe: Filter und Wannendichtung
+w Fahren Sie einige Kilometer, damit das Öl warm ist und den Schmutz mitnimmt. Heben Sie das Auto dann so, dass es waagerecht steht.
+w Suchen Sie beide Schrauben am Getriebe: die Einfüllschraube auf halber Höhe an der Seite, die Ablassschraube unten. Reinigen Sie rundherum mit der Drahtbürste.
+w Öffnen Sie zuerst die Einfüllschraube. Lässt sie sich nicht lösen, hören Sie hier auf: Ein leeres Getriebe, das sich nicht mehr füllen lässt, fährt nicht.
+w Stellen Sie die Wanne darunter und öffnen Sie die Ablassschraube. Lassen Sie das Öl mindestens fünfzehn Minuten auslaufen.
+w Sehen Sie sich das Öl und den Magneten der Schraube an. Feine graue Paste ist normaler Verschleiß. Späne oder Messingstücke bedeuten Schäden an Zähnen oder Synchronringen. Reinigen Sie die Schraube.
+w Legen Sie einen neuen Dichtring auf, drehen Sie die Ablassschraube von Hand ein und ziehen Sie sie mit dem Drehmoment an.
+w Füllen Sie mit der Pumpe durch das obere Loch, bis das Öl gerade herausläuft, oder füllen Sie die Menge aus dem Handbuch ein. Warten Sie, bis es nicht mehr tropft. Viele alte Getriebe mit Messingringen brauchen ein mildes GL-4-Öl: Ein GL-5-Öl kann sie angreifen, folgen Sie also genau dem Handbuch.
+w Schließen Sie die Einfüllschraube mit neuem Dichtring und ziehen Sie sie mit dem Drehmoment an. Bei einem Automatikgetriebe erneuern Sie auch Filter und Wannendichtung und lesen den Stand so ab, wie es das Handbuch sagt, meist bei laufendem Motor.
+c Alle Gänge gehen leicht hinein, kalt und warm.
+c Beide Schrauben sind nach einer Fahrt trocken.
+c Ölsorte und Kilometerstand sind notiert.
+@AXLE_OIL
+n Öl der Hinterachse wechseln
+s $STANDS
+s Hypoidöl riecht stark und reizt die Haut. Tragen Sie Handschuhe und bringen Sie das alte Öl zu einer Sammelstelle.
+t Schlüssel oder Nuss für die Schrauben, oft Vierkant oder Inbus
+t Auffangwanne
+t Einfüllpumpe oder Spritze mit Schlauch
+t Drehmomentschlüssel
+t Absaugpumpe, wenn es keine Ablassschraube gibt
+p Hypoidöl der Sorte aus dem Handbuch, mit dem Zusatz für ein Sperrdifferential, wenn das Auto eines hat
+p Neue Dichtringe
+w Fahren Sie einige Kilometer, um das Öl zu erwärmen. Heben Sie das Auto waagerecht an, nicht nur hinten, sonst stimmt der Stand nicht.
+w Reinigen Sie rund um die Einfüllschraube seitlich oder hinten am Achsgehäuse und öffnen Sie sie zuerst. Löst sie sich nicht, hören Sie hier auf.
+w Öffnen Sie die Ablassschraube unten und lassen Sie das Öl fünfzehn Minuten auslaufen. Ohne Ablassschraube saugen Sie das Öl durch das Einfüllloch ab oder lösen die unteren Schrauben des Deckels.
+w Sehen Sie sich Magnet und Öl an. Feine Paste ist normal, Späne bedeuten Schäden an Zahnrädern oder Lagern. Milchiges Öl heißt, dass Wasser eingedrungen ist.
+w Reinigen Sie den Entlüfter oben am Gehäuse. Ein verstopfter Entlüfter drückt das Öl durch die Wellendichtringe auf die Bremsen.
+w Ziehen Sie die Ablassschraube mit neuem Dichtring mit dem Drehmoment an. Füllen Sie langsam bis zur Unterkante des Einfülllochs und warten Sie, bis kein Öl mehr herausläuft. Schließen Sie die Einfüllschraube mit dem Drehmoment.
+c Kein Öl an den Schrauben, am Deckel und an der Innenseite der Hinterräder nach einer Fahrt.
+c Die Achse heult nicht beim Gasgeben oder Gaswegnehmen.
+@TIMING_BELT
+n Zahnriemen ersetzen
+s In vielen Motoren schlagen die Ventile auf die Kolben, wenn der Riemen um ein oder zwei Zähne versetzt ist. Machen Sie diese Arbeit nur mit dem Handbuch dieses Motors und seinem Absteckwerkzeug. Geben Sie sie sonst an eine Fachwerkstatt.
+s Arbeiten Sie bei kaltem Motor und abgeklemmter Batterie.
+s Drehen Sie den Motor nie an der Nockenwelle und nie gegen seine Laufrichtung.
+t Absteckwerkzeug für Nockenwelle und Kurbelwelle dieses Motors
+t Werkzeug für die Spannrolle
+t Große Nuss und langer Hebel für die Kurbelwellenschraube
+t Drehmomentschlüssel und Winkelmesser
+t Lackstift
+p Zahnriemen
+p Spannrolle und Umlenkrollen
+p Wasserpumpe, wenn der Riemen sie antreibt
+p Undichte Wellendichtringe
+p Schraube der Kurbelwellen-Riemenscheibe, wenn das Handbuch eine neue verlangt
+w Klemmen Sie die Batterie ab. Schrauben Sie die Zündkerzen heraus, damit sich der Motor leicht von Hand drehen lässt. Bauen Sie Keilriemen, Riemenscheiben und die Abdeckungen vor dem Zahnriemen ab. Ist ein Motorlager im Weg, stützen Sie den Motor zuerst mit Wagenheber und Holzklotz ab.
+w Drehen Sie den Motor an der Kurbelwellenschraube in Laufrichtung, bis Zylinder eins am oberen Totpunkt steht und alle Marken an den Rädern von Kurbelwelle und Nockenwelle fluchten. Machen Sie ein Foto und setzen Sie eigene Farbmarken auf Riemen und Räder.
+w Blockieren Sie Nockenwelle und Kurbelwelle mit dem Spezialwerkzeug. Lösen Sie die Spannrolle und nehmen Sie den Riemen ab. Drehen Sie ab jetzt keine der Wellen.
+w Drehen Sie jede Rolle von Hand: Rauheit, Geräusch oder Spiel heißt erneuern. Suchen Sie nach Öl an den Wellendichtringen und nach Kühlmittel an der Wasserpumpe. Öl zerstört den neuen Riemen, erneuern Sie also, was undicht ist. Üblich ist es, Spannrolle, Rollen und Pumpe mit dem Riemen zu erneuern.
+w Legen Sie den neuen Riemen in Laufrichtung auf und knicken Sie ihn nie. Beginnen Sie an der Kurbelwelle und halten Sie die Seite ohne Spannrolle straff, damit nur an der Spannrolle Lose ist.
+w Spannen Sie den Riemen genau nach dem Handbuch und ziehen Sie die Spannrolle mit dem Drehmoment an. Entfernen Sie das ganze Absteckwerkzeug.
+w Drehen Sie den Motor an der Kurbelwelle zwei volle Umdrehungen von Hand. Spüren Sie Widerstand, hören Sie auf: Ein Ventil berührt einen Kolben. Alle Marken müssen wieder fluchten. Prüfen Sie die Spannung noch einmal und korrigieren Sie sie.
+w Bauen Sie Abdeckungen, Riemenscheiben, Motorlager und Keilriemen an und ziehen Sie jede Schraube mit ihrem Drehmoment an. Setzen Sie die Zündkerzen ein und klemmen Sie die Batterie an.
+c Der Motor ließ sich zwei volle Umdrehungen ohne Widerstand von Hand drehen, und die Marken fluchten.
+c Er springt sofort an und läuft ruhig, ohne Heulen oder Schlagen.
+c Datum und Kilometerstand stehen auf einem Aufkleber im Motorraum.
+@VALVES
+n Ventilspiel prüfen und einstellen
+s Schalten Sie die Zündung aus und ziehen Sie den Schlüssel ab, bevor Sie den Motor von Hand drehen.
+s Messen Sie bei der Temperatur aus dem Handbuch, kalt oder warm. Bei der anderen ist der Wert falsch.
+t Fühlerlehren
+t Ringschlüssel für die Kontermutter und Schraubendreher oder Schlüssel für die Einstellschraube
+t Nuss für die Kurbelwellenschraube
+t Zündkerzennuss
+t Drehmomentschlüssel
+p Dichtung für den Ventildeckel
+p Dichtungen oder Scheiben für seine Muttern
+p Einstellplättchen, wenn der Motor keine Schrauben hat
+w Lassen Sie den Motor die Temperatur erreichen, die das Handbuch verlangt, meist ganz kalt. Schrauben Sie die Zündkerzen heraus, damit er sich leicht von Hand drehen lässt.
+w Ziehen Sie die Entlüftung ab und alles, was über dem Ventildeckel liegt. Lösen Sie die Muttern gleichmäßig von außen zur Mitte und heben Sie ihn ab. Klebt er, klopfen Sie mit einem Gummihammer. Hebeln Sie nicht an der Dichtfläche.
+w Drehen Sie den Motor in Laufrichtung, bis Zylinder eins am oberen Totpunkt der Verdichtung steht: Beide Kipphebel haben Spiel. In diesem Moment wechseln die Ventile seines Partnerzylinders.
+w Schieben Sie die Fühlerlehre der richtigen Dicke zwischen Kipphebel oder Nocken und Ventilschaft. Einlass und Auslass haben oft verschiedene Werte: Das Auslassventil sitzt auf der Seite des Auspuffkrümmers. Die Lehre muss mit leichtem, gleichmäßigem Widerstand gleiten. Die nächste Größe darf nicht hineingehen.
+w Zum Einstellen halten Sie die Schraube und lösen die Kontermutter. Drehen Sie die Schraube, bis die Lehre leicht klemmt. Halten Sie die Schraube fest, während Sie die Mutter mit dem Drehmoment anziehen, und messen Sie noch einmal: Die Mutter verändert die Einstellung fast immer ein wenig.
+w Weiter mit dem nächsten Zylinder in der Zündfolge. Drehen Sie den Motor je Schritt eine halbe Umdrehung bei vier Zylindern, eine Drittelumdrehung bei sechs. Schreiben Sie jeden Wert auf.
+w Reinigen Sie beide Dichtflächen, legen Sie eine neue Dichtung ohne Verdrehen ein, setzen Sie den Deckel auf und ziehen Sie die Muttern gleichmäßig von der Mitte nach außen an. Zu viel Kraft verbiegt den Deckel, und er wird undicht.
+c Jeder Wert ist aufgeschrieben und liegt im Bereich des Handbuchs.
+c Der Motor läuft mit leichtem, gleichmäßigem Ticken. Stille an einem Ventil kann heißen, dass es nicht schließt.
+c Der Deckel bleibt nach einer Fahrt trocken.
+@IGNITION
+n Unterbrecherkontakte erneuern und Zündzeitpunkt einstellen
+s Schalten Sie die Zündung aus, bevor Sie den Verteiler berühren. Bei eingeschalteter Zündung wird die Spule heiß und gibt Schläge.
+s Halten Sie Haare, Ärmel und Kabel von Lüfter und Riemen fern, wenn der Motor läuft.
+t Fühlerlehren
+t Kleine Schraubendreher
+t Nuss für die Kurbelwellenschraube
+t Zündlichtpistole oder Prüflampe
+t Schließwinkelmesser, falls vorhanden
+t Schlüssel für die Klemmschraube des Verteilers
+p Unterbrecherkontakte
+p Kondensator
+p Verteilerfinger und Verteilerkappe, wenn sie verbrannt oder rissig sind
+p Etwas Heißlagerfett
+w Kennzeichnen Sie die Zündkabel an der Kappe und lösen Sie ihre Klammern. Sehen Sie hinein: Feine schwarze Linien sind Risse, die den Strom ableiten. Verbrannte Kontakte verlangen eine neue Kappe. Ziehen Sie den Finger gerade nach oben ab.
+w Fotografieren Sie die Kabel an den Kontakten. Lösen Sie die Schraube des Kontaktsatzes und das Kabel und merken Sie sich die Reihenfolge der Isolierscheiben. Eine Scheibe am falschen Platz, und es gibt keinen Funken. Lassen Sie keine Schraube in den Verteiler fallen.
+w Wischen Sie den Nocken sauber, geben Sie einen dünnen Film Fett darauf und einen Tropfen Öl auf den Filz oder die Welle. Bauen Sie die neuen Kontakte und den Kondensator mit den Kabeln wie vorher ein. Wischen Sie die Kontakte mit sauberem Papier ölfrei.
+w Drehen Sie den Motor von Hand, bis der Schleifer der Kontakte auf dem höchsten Punkt eines Nockens steht. Messen Sie den Abstand mit der Fühlerlehre, verschieben Sie den festen Kontakt, bis die Lehre leicht klemmt, ziehen Sie die Schraube an und messen Sie noch einmal. Mit einem Schließwinkelmesser prüfen Sie den Winkel bei laufendem Motor.
+w Stellen Sie immer erst den Abstand ein, dann den Zündzeitpunkt, denn der Abstand verändert ihn. Setzen Sie Finger und Kappe auf, bis sie einrasten.
+w Suchen Sie die Zündmarken an der Kurbelwellen-Riemenscheibe oder am Schwungrad und zeichnen Sie sie mit Kreide nach. Für die statische Methode drehen Sie den Motor auf die Marke und schließen die Prüflampe zwischen der Klemme der Kontakte und Masse an.
+w Lösen Sie die Klemme des Verteilers nur so weit, dass er sich von Hand drehen lässt. Statisch: Drehen Sie den Verteiler, bis die Lampe gerade aufleuchtet. Mit der Zündlichtpistole: warmer Motor im Leerlauf, Unterdruckschlauch abgezogen und verschlossen, wenn das Handbuch es sagt, dann den Verteiler langsam drehen, bis die Marken beim richtigen Wert stillstehen.
+w Ziehen Sie die Klemme an und sehen Sie noch einmal auf die Marken. Erhöhen Sie die Drehzahl: Die Marke muss gleichmäßig in Richtung früh wandern, dann arbeitet die Verstellung.
+c Der Motor springt sofort an, läuft ruhig im Leerlauf und zieht ohne Klingeln.
+c Die Marken stimmen auch nach dem Festziehen der Klemme.
+c Abstand und Zündzeitpunkt sind notiert.
+@DRIVE_BELTS
+n Keilriemen prüfen, spannen oder ersetzen
+s Ziehen Sie den Zündschlüssel ab, bevor Ihre Hände in die Nähe der Riemen kommen. Ein elektrischer Lüfter kann von selbst anlaufen.
+s Berühren Sie nie einen Riemen bei laufendem Motor.
+t Schlüssel für die Drehschraube und die Einstellschraube der Lichtmaschine
+t Holzleiste oder gepolsterter Hebel
+t Lineal
+t Lampe
+p Riemen gleicher Breite und Länge
+w Drehen Sie den Riemen mit den Fingern um und sehen Sie sich Flanken und Innenseite mit einer Lampe an. Risse, ausgefranste Kanten, fehlende Rippen, Öl oder glasige Flanken verlangen einen neuen Riemen.
+w Legen Sie das Lineal über das längste freie Stück und drücken Sie in der Mitte kräftig mit dem Daumen. Vergleichen Sie, wie weit der Riemen nachgibt, mit dem Wert im Handbuch. Zu locker quietscht er und lädt schlecht, zu straff verschleißt er die Lager von Lichtmaschine und Wasserpumpe.
+w Zum Lockern lösen Sie erst die Drehschraube etwas und dann die Schraube im Langloch. Schwenken Sie die Lichtmaschine zum Motor.
+w Nehmen Sie den Riemen von Hand ab. Manche müssen über die Lüfterflügel gefädelt werden. Hebeln Sie ihn nie über den Rand einer Scheibe: Das bricht die Fäden im Inneren. Drehen Sie die Scheiben von Hand und fühlen Sie nach Rauheit und Spiel. Reinigen Sie die Rillen von Öl und Rost.
+w Vergleichen Sie den neuen Riemen mit dem alten und legen Sie ihn in alle Rillen. Er muss die Flanken der Rille berühren, nicht den Grund.
+w Ziehen Sie die Lichtmaschine nach außen, den Hebel nur am kräftigen vorderen Gehäuse, bis die Spannung stimmt. Ziehen Sie erst die Schraube im Langloch, dann die Drehschraube mit dem Drehmoment an. Drücken Sie noch einmal auf den Riemen.
+w Lassen Sie den Motor einige Minuten laufen und prüfen Sie die Spannung erneut. Ein neuer Riemen längt sich, wiederholen Sie es also nach den ersten Fahrten.
+c Der Riemen läuft gerade und leise, auch mit Licht und Gebläse.
+c Die Ladekontrolllampe geht aus.
+c Die Temperatur bleibt normal.
+@BRAKES
+n Bremsen prüfen
+s $BRAKE
+s $DUST
+s $STANDS
+t Radschlüssel und Drehmomentschlüssel
+t Messschieber oder Tiefenmesser
+t Lampe und Spiegel
+t Bremsenreiniger und Tücher
+t Werkzeug für die Nachstellung von Trommelbremsen
+p Bremsbeläge oder Bremsbacken, wenn sie verschlissen sind, immer für beide Räder einer Achse
+p Bremsflüssigkeit
+p Splinte und Klammern
+w Drücken Sie das Pedal bei stehendem Motor kräftig und halten Sie es eine Minute. Es muss fest sein und darf nicht sinken. Sehen Sie auf den Flüssigkeitsstand: Ein niedriger Stand heißt verschlissene Beläge oder ein Leck.
+w Lösen Sie die Radmuttern etwas, solange das Auto auf den Rädern steht. Heben und sichern Sie es dann und nehmen Sie die Räder ab, eine Achse nach der anderen.
+w Scheibenbremsen: Sehen Sie durch die Öffnung des Sattels und messen Sie beide Beläge an der dünnsten Stelle. Vergleichen Sie mit dem Mindestmaß im Handbuch. Ein Unterschied zwischen innerem und äußerem Belag heißt, dass ein Kolben oder eine Führung klemmt.
+w Messen Sie die Dicke der Scheibe an mehreren Stellen, nicht am abgenutzten Rand. Fühlen Sie nach Riefen und suchen Sie Risse, blaue Flecken und Rost. Drehen Sie die Nabe: Die Scheibe darf nicht schlagen.
+w Trommelbremsen: Lösen Sie die Handbremse, stellen Sie die Nachstellung zurück und ziehen Sie die Trommel ab. Messen Sie die Beläge. Heben Sie die Gummikappen des Radzylinders an: Nässe darin verlangt einen neuen Zylinder. Öl auf den Belägen kommt vom Achsdichtring.
+w Biegen Sie jeden Bremsschlauch zwischen den Fingern und suchen Sie Risse, Beulen und nasse Stellen. Folgen Sie den Metallleitungen auf ganzer Länge und kratzen Sie den Schmutz ab, wo sie rosten.
+w Stellen Sie die Trommelbremsen nach: Drehen Sie die Nachstellung, bis das Rad blockiert, dann zurück, bis es frei läuft, höchstens mit leichtem Schleifen. Machen Sie dasselbe an jeder Backe mit eigener Nachstellung.
+w Setzen Sie die Räder an, drehen Sie die Muttern von Hand auf, lassen Sie das Auto ab und ziehen Sie sie über Kreuz mit dem Drehmoment an. Pumpen Sie mit dem Pedal, bis es fest ist, bevor Sie fahren.
+c Das Pedal ist fest und auf gewohnter Höhe.
+c Alle Räder laufen bei gelöster Bremse frei.
+c Das Auto bremst gerade, erst im Schritttempo, dann auf leerer Straße.
+c Die Messwerte sind für das nächste Mal notiert.
+@BRAKE_PADS
+n Bremsbeläge ersetzen
+s $BRAKE
+s $DUST
+s $STANDS
+s Erneuern Sie immer die Beläge beider Räder einer Achse. Machen Sie eine Seite nach der anderen, dann zeigt die andere den Zusammenbau.
+t Radschlüssel und Drehmomentschlüssel
+t Durchschlag und kleiner Hammer oder Schlüssel für die Führungsschrauben
+t Kolbenrücksteller oder Zwinge mit flachem Holz
+t Draht oder Haken zum Aufhängen des Sattels
+t Drahtbürste, Bremsenreiniger und Tücher
+t Spritze für den Behälter
+p Satz Bremsbeläge für eine Achse
+p Neue Stifte, Federn, Bleche und Splinte
+p Hitzefestes Fett für Bremsenteile
+w Lösen Sie die Radmuttern am Boden etwas, heben und sichern Sie das Auto und nehmen Sie das Rad ab. Schlagen Sie die Lenkung nach außen ein, um besser an den vorderen Sattel zu kommen.
+w Fotografieren Sie Beläge, Federn und Bleche. Saugen Sie mit der Spritze etwas Flüssigkeit aus dem Behälter, weil sie steigt, wenn die Kolben zurückgehen.
+w Festsattel: Ziehen Sie Splinte oder Klammern, treiben Sie die Haltestifte mit dem Durchschlag heraus und halten Sie die Feder mit einem Finger. Schwimmsattel: Lösen Sie eine Führungsschraube und klappen Sie den Sattel hoch, oder beide und nehmen Sie ihn ab. Lassen Sie ihn nie am Schlauch hängen. Binden Sie ihn mit dem Draht hoch.
+w Ziehen Sie die alten Beläge heraus, innen und außen, und merken Sie sich, welcher wohin gehört und wo die Bleche sitzen. Messen Sie die Beläge und vergleichen Sie beide Seiten.
+w Reinigen Sie die Führungen mit Drahtbürste und Bremsenreiniger bis auf blankes Metall. Sehen Sie sich die Staubkappen der Kolben an: Gerissene oder nasse heißen, dass der Sattel überholt werden muss. Messen Sie die Scheibe und vergleichen Sie mit dem Mindestmaß.
+w Drücken Sie jeden Kolben langsam und gerade zurück, mit einem alten Belag oder dem Holz dazwischen. Beobachten Sie den Kolben gegenüber, damit er nicht herauskommt, und den Stand im Behälter.
+w Geben Sie einen sehr dünnen Film Bremsenfett nur auf Kanten und Rückseite der Metallplatten. Schieben Sie die neuen Beläge ein: Sie müssen leicht in den Führungen gleiten. Setzen Sie die Bleche richtig herum, die Federn, die neuen Stifte und Splinte ein.
+w Klappen Sie den Sattel zurück, mit gereinigten und gefetteten Führungen, und ziehen Sie die Schrauben mit dem Drehmoment an. Der Schlauch darf nicht verdreht sein.
+w Drücken Sie das Pedal mehrmals mit kurzen Hüben, bis es fest ist. Erst dann liegt der Belag an der Scheibe. Füllen Sie den Behälter bis zur oberen Marke. Machen Sie die andere Seite ebenso.
+w Setzen Sie die Räder an und ziehen Sie die Muttern über Kreuz mit dem Drehmoment an, das Auto steht dabei am Boden.
+c Das Pedal ist fest, bevor sich das Auto bewegt.
+c Das Rad läuft frei, höchstens mit leichtem Schleifen.
+c Fahren Sie die Beläge ein: einige sanfte Bremsungen mit Pausen zum Abkühlen, anfangs keine Vollbremsung.
+c Prüfen Sie Radmuttern und Flüssigkeitsstand nach der ersten Fahrt noch einmal.
+@BRAKE_SHOES
+n Bremsbacken einer Trommelbremse ersetzen
+s $BRAKE
+s $DUST
+s $STANDS
+s Die Federn stehen unter starker Spannung. Tragen Sie eine Schutzbrille.
+s Arbeiten Sie an einer Seite nach der anderen, dann zeigt die andere, wie die Federn sitzen.
+t Radschlüssel und Drehmomentschlüssel
+t Bremsfederzange
+t Schlüssel oder Werkzeug für die Nachstellung
+t Gummiband oder Klammer für den Radzylinder
+t Abzieher für eine festsitzende Trommel
+t Bremsenreiniger und Tücher
+p Satz Bremsbacken für eine Achse
+p Satz Rückzugfedern und Halteklammern
+p Radzylinder, wenn sie innen nass sind
+p Hitzefestes Fett für Bremsenteile
+w Lösen Sie die Radmuttern, heben und sichern Sie das Auto, lösen Sie die Handbremse und nehmen Sie das Rad ab. Stellen Sie die Nachstellung ganz zurück.
+w Ziehen Sie die Trommel gerade ab. Sitzt sie fest, klopfen Sie rund um die Nabe mit einem Gummihammer, oder drücken Sie sie mit zwei Schrauben ab, wenn sie Gewinde dafür hat. Hält ein Grat am Rand sie fest, stellen Sie die Nachstellung weiter zurück.
+w Fotografieren Sie beide Seiten: wo jede Feder einhakt, welches Ende länger ist und welche Backe den längeren Belag hat.
+w Hängen Sie die Rückzugfedern mit der Zange aus, drücken Sie die Halteklammern hinein und drehen Sie sie. Nehmen Sie die Backen vom Radzylinder und hängen Sie das Handbremsseil aus. Legen Sie das Gummiband um den Zylinder, damit die Kolben darin bleiben.
+w Reinigen Sie Ankerplatte und Nachstellung. Heben Sie die Kappen des Radzylinders an: Jede Flüssigkeit darin verlangt einen neuen Zylinder. Suchen Sie Riefen und Risse in der Trommel und messen Sie ihren Durchmesser. Drücken Sie jetzt nicht auf das Pedal.
+w Geben Sie einen dünnen Film Bremsenfett auf die Stellen, an denen die Backen auf der Ankerplatte gleiten, und auf das Gewinde der Nachstellung. Nichts darf auf den Belag kommen: Fassen Sie ihn nur mit sauberen Händen an.
+w Hängen Sie Handbremsseil und Federn auf der Werkbank oder am Auto ein, wie auf Ihrem Foto. Setzen Sie die Backen in den Radzylinder und das untere Lager und bringen Sie die Halteklammern an. Vergleichen Sie mit der anderen Seite.
+w Setzen Sie die Trommel auf, drücken Sie das Pedal einige Male, um die Backen zu zentrieren, und drehen Sie die Nachstellung, bis das Rad blockiert. Drehen Sie zurück, bis das Rad gerade frei ist. Machen Sie die andere Seite ebenso und stellen Sie dann die Handbremse ein.
+w Setzen Sie die Räder an und ziehen Sie die Muttern über Kreuz mit dem Drehmoment an, das Auto steht dabei am Boden.
+c Das Pedal ist fest und hoch. Ein langer Weg heißt, dass die Backen nicht eingestellt sind.
+c Das Rad läuft nach dem Bremsen frei.
+c Die Handbremse hält am Hang.
+c Testen Sie erst im Schritttempo und stellen Sie nach einigen Fahrtagen noch einmal nach.
+@TYRES
+n Reifen und Räder prüfen
+s Messen Sie den Druck an kalten Reifen. Lassen Sie nie Luft aus einem warmen Reifen.
+s $STANDS
+s Alte Reifen können trotz tiefem Profil platzen. Gummi wird nach einigen Jahren hart, egal wie weit er gelaufen ist.
+t Druckmesser
+t Profiltiefenmesser
+t Drehmomentschlüssel
+t Wagenheber und Unterstellböcke
+t Lampe
+p Ventilkappen
+p Reifen der Größe und Geschwindigkeitsklasse aus den Papieren, zwei je Achse
+w Messen Sie den Druck aller Räder und des Reserverads morgens vor der Fahrt. Vergleichen Sie mit den Werten für vorn und hinten im Handbuch und korrigieren Sie ihn.
+w Messen Sie die Profiltiefe innen, in der Mitte und außen. Verschleiß in der Mitte heißt zu viel Druck, an beiden Rändern zu wenig, an einer Seite falsche Spur, stellenweise ein müder Stoßdämpfer.
+w Lesen Sie das Alter an der Flanke: Die letzten vier Ziffern nach DOT sind Woche und Jahr. Drei Ziffern bedeuten einen Reifen von vor dem Jahr 2000, der weg muss.
+w Sehen Sie sich beide Flanken an, auch die innere: Risse, Beulen, Schnitte. Ziehen Sie Steine aus dem Profil.
+w Heben Sie ein Rad nach dem anderen an und drehen Sie es. Beobachten Sie die Felge gegen einen festen Punkt: Ein Schlag heißt verbogene Felge oder beschädigter Reifen. Rütteln Sie oben und unten, um das Lager zu fühlen.
+w Beim Radwechsel: Muttern am Boden lösen, Auto heben, Rad abnehmen, Auflage an der Nabe reinigen, alle Muttern mit dem Kegel zur Felge von Hand aufdrehen, Auto ablassen und über Kreuz mit dem Drehmoment anziehen.
+c Alle Drücke stimmen mit dem Handbuch überein, auch beim Reserverad.
+c Die Radmuttern sind nach der ersten kurzen Fahrt nachgezogen.
+c Das Auto läuft gerade und ohne Zittern.
+@CHASSIS_GREASE
+n Fahrwerk und Lenkung abschmieren
+s $STANDS
+s Halten Sie Fett von Bremsbelägen, Scheiben und Reifen fern.
+t Fettpresse mit einem Mundstück, das auf die Schmiernippel passt
+t Drahtbürste und Tücher
+t Ölkanne
+t Lampe und der Schmierplan aus dem Handbuch
+p Fahrwerksfett der Sorte aus dem Handbuch
+p Neue Schmiernippel für verstopfte
+w Nehmen Sie den Schmierplan aus dem Handbuch und kennzeichnen Sie jede Stelle. Übliche Stellen: Achsschenkelbolzen oder Traggelenke, Spurstangenköpfe, Lenkzwischenhebel, Gelenke der Kardanwelle und ihr Schiebestück, Handbremsgestänge, Pedalwellen. Zählen Sie sie, damit keine vergessen wird.
+w Heben Sie das Auto so, dass die Vorderräder frei hängen. Dann erreicht das Fett auch die belastete Seite der Gelenke.
+w Wischen Sie jeden Nippel sauber, bevor Sie die Presse ansetzen. Schmutz darauf geht direkt ins Lager.
+w Drücken Sie das Mundstück gerade auf und pumpen Sie langsam, bis sauberes Fett am Rand des Gelenks austritt. Bei Gelenken mit Gummibalg hören Sie auf, wenn der Balg sich zu wölben beginnt, sonst platzt er.
+w Geht kein Fett hinein, schrauben Sie den Nippel heraus, reinigen die Bohrung und setzen einen neuen ein. Drehen Sie die Lenkung nach beiden Seiten oder bewegen Sie das Gelenk und pumpen Sie noch einmal.
+w Wischen Sie alles ausgetretene Fett ab: Es hält Sand und Wasser fest. Geben Sie einige Tropfen Öl auf Scharniere, Schlösser und die Gestänge von Gas und Handbremse.
+c Die Zahl der geschmierten Stellen stimmt mit dem Plan überein.
+c Die Lenkung geht leicht von Anschlag zu Anschlag.
+c An Bremsen und Reifen ist kein Fett.
+@BATTERY
+n Batterie prüfen und pflegen
+s Eine Batterie gibt explosives Gas ab. Keine Flammen oder Funken in der Nähe, auch nicht beim Laden.
+s Die Säure verätzt Haut, Augen und Kleidung. Tragen Sie Brille und Handschuhe.
+s Nehmen Sie das Massekabel zuerst ab und schließen Sie es zuletzt an. Sehen Sie im Handbuch nach, welcher Pol an Masse liegt: Viele alte Briten haben Plus an Masse.
+t Schlüssel für die Klemmen
+t Batteriebürste oder feines Schleifpapier
+t Voltmeter
+t Säureprüfer für eine Batterie mit Stopfen
+t Ladegerät, das zur Batterie passt
+p Destilliertes Wasser
+p Polfett
+w Lassen Sie das Auto einige Stunden stehen und messen Sie dann die Spannung zwischen den Polen, wenn alles ausgeschaltet ist. Eine geladene Batterie mit zwölf Volt zeigt etwas mehr als zwölfeinhalb.
+w Schalten Sie alles aus und lösen Sie zuerst die Klemme des Massekabels, dann die andere. Heben Sie sie drehend ab. Schlagen Sie nicht darauf.
+w Reinigen Sie Pole und Innenseite der Klemmen, bis sie glänzen. Spülen Sie weiße oder grüne Krusten mit warmem Wasser und Natron ab, aber lassen Sie nichts in die Zellen kommen.
+w Bei Stopfen sehen Sie in jede Zelle: Die Platten müssen bedeckt sein. Füllen Sie nur destilliertes Wasser nach, bis zur Marke. Vergleichen Sie die Säuredichte der Zellen: Eine deutlich andere kündigt das Ende der Batterie an.
+w Prüfen Sie den Träger auf Rost, die Halterung und das Masseband zwischen Karosserie und Motor. Eine lose Batterie oder ein korrodiertes Band macht viele elektrische Fehler.
+w Schließen Sie die stromführende Klemme zuerst und die Masse zuletzt an, ziehen Sie sie fest, bis sie sich nicht mehr von Hand drehen lassen, und bedecken Sie sie mit Polfett.
+w Starten Sie den Motor und messen Sie bei erhöhtem Leerlauf noch einmal. Die Spannung muss deutlich steigen. Sonst prüfen Sie Riemen, Lichtmaschine und Regler.
+c Uhr, Radiocode und Licht funktionieren wieder.
+c Die Ladekontrolllampe geht über dem Leerlauf aus.
+c Die Batterie kann sich in ihrem Träger nicht bewegen.
+@CARBURETTOR
+n Vergaser reinigen und einstellen
+s $FIRE
+s Abgas tötet. Stellen Sie den Motor im Freien ein, nie in einer geschlossenen Garage.
+t Schraubendreher, die genau in die Düsen passen
+t Kleine Schlüssel
+t Vergaserreiniger und Druckluft
+t Drehzahlmesser
+t Unterdruck- oder Luftmengenmesser bei mehreren Vergasern
+t Schale mit Fächern
+p Dichtungssatz für diesen Vergasertyp
+p Schwimmernadelventil
+p Dichtung für den Flansch
+w Prüfen Sie zuerst Zündung, Kerzen, Ventilspiel und Luftfilter. Die meisten Vergaserfehler kommen von dort. Sprühen Sie im Leerlauf etwas Reiniger um den Flansch: Ändert sich die Drehzahl, zieht er Falschluft.
+w Lesen Sie die Typnummer am Gehäuse oder am Schild. Fotografieren Sie Gestänge und Schläuche, sperren Sie die Kraftstoffleitung und nehmen Sie den Luftfilter ab.
+w Nehmen Sie den Deckel der Schwimmerkammer ab. Merken Sie sich die Lage von Schwimmer und Achse. Suchen Sie nach Wasser, Rost und Schlamm am Boden. Schütteln Sie den Schwimmer: Gluckern heißt, er hat ein Loch.
+w Drehen Sie die Gemischschraube sanft bis zum Anschlag ein, zählen Sie die Umdrehungen und drehen Sie sie dann heraus. Schrauben Sie die Düsen mit passendem Schraubendreher heraus und schreiben Sie Nummer und Platz jeder Düse auf.
+w Sprühen Sie alle Kanäle mit Reiniger aus und blasen Sie sie durch. Stecken Sie nie Draht durch eine Düse: Ein Kratzer ändert ihre Größe. Sehen Sie nach, ob die Spitze der Gemischschraube eine Riefe hat.
+w Bauen Sie alles mit neuen Dichtungen zusammen. Drehen Sie die Gemischschraube bis zum leichten Anschlag ein und um die gezählten Umdrehungen zurück. Stellen Sie den Schwimmerstand auf den Wert im Handbuch.
+w Fahren Sie den Motor ganz warm, der Choke ist offen. Stellen Sie die Leerlaufdrehzahl mit der Anschlagschraube der Drosselklappe ein. Drehen Sie die Gemischschraube langsam bis zu dem Punkt, an dem der Motor am schnellsten und ruhigsten läuft, dann stellen Sie die Drehzahl noch einmal ein. Wiederholen Sie beides einmal.
+w Bei mehreren Vergasern bringen Sie sie erst mit dem Luftmengenmesser am Gestänge in Gleichlauf, dann stellen Sie das Gemisch bei jedem um das gleiche Maß ein.
+c Der warme Motor läuft ruhig im Leerlauf und nimmt ohne Loch Gas an.
+c Kein Kraftstoff tritt an Deckel, Anschlüssen und Flansch aus.
+c Die Drosselklappe schließt aus jeder Stellung von selbst.
+@STEERING
+n Lenkung und Radaufhängung prüfen
+s $STANDS
+s Bricht ein Gelenk, lässt sich das Auto nicht mehr lenken. Erneuern Sie zweifelhafte Teile und lassen Sie nach jeder Arbeit an der Lenkung die Spur vermessen.
+s Fahrwerksfedern haben enorme Kraft. Lösen Sie nie eine Feder ohne den richtigen Federspanner.
+t Wagenheber und Unterstellböcke
+t Langer Hebel
+t Drehmomentschlüssel
+t Lampe
+t Eine zweite Person am Lenkrad
+p Gelenke, Buchsen und Stoßdämpfer mit Spiel oder Lecks, paarweise je Achse
+p Neue Splinte und selbstsichernde Muttern
+w Lassen Sie bei Rädern am Boden die zweite Person das Lenkrad ein wenig hin und her drehen. Beobachten und fühlen Sie jedes Gelenk vom Lenkgetriebe bis zu den Rädern. Alle müssen sich im selben Moment bewegen.
+w Drücken Sie jede Ecke des Autos kräftig nach unten und lassen Sie los. Sie soll einmal hochkommen und stehen bleiben. Mehr Schwingungen heißen müde Stoßdämpfer. Suchen Sie Öl daran.
+w Heben Sie das Auto vorn an, sodass die Räder hängen. Fassen Sie ein Rad oben und unten und rütteln Sie: Das Spiel sitzt im Radlager oder in den Traggelenken. Fassen Sie es dann links und rechts: Das Spiel sitzt in den Spurstangen oder im Lenkgetriebe. Lassen Sie bremsen: Spiel, das dann verschwindet, sitzt im Radlager.
+w Setzen Sie den Hebel zwischen Lenker und Karosserie an und drücken Sie leicht. Gummibuchsen dürfen nachgeben, aber nicht schlagen, und dürfen nicht gerissen sein.
+w Sehen Sie sich alle Gummibälge an. Ein gerissener Balg lässt Wasser hinein, und das Gelenk verschleißt in Monaten.
+w Suchen Sie nach Rissen in den Federn und nach Rost an ihren Auflagen. Vergleichen Sie die Höhe beider Seiten des Autos.
+w Prüfen Sie, dass jede Kronenmutter ihren Splint hat, und ziehen Sie die Schrauben von Lenkgetriebe und Aufhängung mit dem Drehmoment an. Ziehen Sie Gummibuchsen nur fest, wenn das Auto mit seinem Gewicht auf den Rädern steht.
+c Die Lenkung hat geradeaus kein Spiel und stellt sich von selbst zurück.
+c Auf schlechter Straße schlägt nichts.
+c Das Auto fährt mit leichter Hand am Lenkrad geradeaus.
+@CLUTCH
+n Kupplung prüfen und einstellen
+s Nehmen Sie den Gang heraus und sichern Sie die Räder mit Keilen, bevor jemand das Pedal berührt.
+s $STANDS
+t Zwei Schlüssel für die Einstellung und ihre Kontermutter
+t Lineal
+t Entlüftungsschlauch und Flasche für eine hydraulische Kupplung
+t Lampe
+p Kupplungsseil, wenn es ausgefranst ist
+p Bremsflüssigkeit für eine hydraulische Kupplung
+p Fett
+w Drücken Sie das Pedal von Hand, bis Sie den Widerstand der Kupplung spüren, und messen Sie diesen Leerweg am Pedal mit einem Lineal. Vergleichen Sie ihn mit dem Handbuch. Ohne Leerweg rutscht die Kupplung und das Lager verschleißt, mit zu viel kratzen die Gänge.
+w Suchen Sie die Einstellung: am Ende des Seils oder an der Stange des Nehmerzylinders, am Kupplungshebel des Getriebes. Reinigen Sie das Gewinde und geben Sie Rostlöser darauf.
+w Halten Sie die Einstellung mit einem Schlüssel und lösen Sie die Kontermutter mit dem anderen. Drehen Sie in kleinen Schritten, drücken Sie das Pedal einige Male und messen Sie erneut. Halten Sie sie fest, während Sie die Kontermutter anziehen.
+w Suchen Sie am ganzen Seil nach gebrochenen Drähten und engen Bögen und fetten Sie seine Enden. Bei einem hydraulischen System suchen Sie Flüssigkeit am Pedal und unter dem Gummibalg des Nehmerzylinders. Entlüften Sie es, wenn das Pedal weich ist.
+w Prüfen Sie, ob sie rutscht: Ziehen Sie bei warmem Motor die Handbremse fest an, legen Sie den dritten Gang ein und lassen Sie die Kupplung bei erhöhtem Leerlauf langsam kommen. Der Motor muss ausgehen. Läuft er weiter, ist der Belag verschlissen oder ölig.
+c Der Leerweg stimmt mit dem Handbuch überein.
+c Der Rückwärtsgang geht drei Sekunden nach dem Treten ohne Kratzen hinein.
+c Die Kupplung greift in der Mitte des Wegs, nicht am Ende.
+@HAND_BRAKE
+n Handbremse einstellen
+s $STANDS
+s Sichern Sie die Vorderräder mit Keilen. Das Auto wird nicht gehalten, während Sie an der Handbremse arbeiten.
+t Schlüssel für die Einstellung und ihre Kontermutter
+t Werkzeug für die Nachstellung der Bremsen
+t Rostlöser und Fett
+t Zange für Splinte
+p Handbremsseil, wenn es ausgefranst ist oder schwer läuft
+p Neue Splinte
+w Stellen Sie zuerst die Hinterradbremsen an den Rädern ein, bei gelöster Handbremse. Ein langer Hebelweg kommt meist von verschlissenen oder schlecht eingestellten Belägen, nicht vom Seil.
+w Heben Sie das Auto hinten an und drehen Sie beide Räder von Hand. Sie müssen frei sein. Schleift eines, sind Seil oder Hebel am Rad verrostet.
+w Folgen Sie dem Seil vom Hebel zu den Rädern. Fetten Sie die Führungen und den Ausgleich, der die Kraft auf beide Seiten verteilt. Er muss beim Ziehen gerade stehen.
+w Ziehen Sie den Hebel bis zur Raste aus dem Handbuch. Lösen Sie die Kontermutter und drehen Sie die Einstellung, bis sich beide Räder gerade nicht mehr von Hand drehen lassen. Ziehen Sie die Kontermutter an.
+w Lösen Sie den Hebel. Beide Räder müssen wieder frei laufen. Ziehen und lösen Sie ihn mehrmals und wiederholen Sie die Prüfung.
+c Beide Räder blockieren bei derselben Raste.
+c Das Auto bleibt ohne Gang am Hang stehen.
+c Die Trommeln sind nach einer Fahrt nicht heiß.
+@WHEEL_BEARINGS
+n Radlager fetten und einstellen
+s $STANDS
+s $DUST
+s Löst sich eine Nabenmutter, verlieren Sie das Rad. Setzen Sie immer einen neuen Splint oder ein neues Sicherungsblech ein.
+t Große Nuss für die Nabenmutter
+t Drehmomentschlüssel
+t Zange für den Splint
+t Dorn und Hammer für die Lagerringe
+t Messuhr, wenn das Handbuch ein Axialspiel nennt
+t Saubere Schale und Entfetter
+p Radlagerfett
+p Dichtring der Nabe
+p Neuer Splint oder neues Sicherungsblech
+p Lager, immer mit ihren Außenringen
+w Heben und sichern Sie das Auto und nehmen Sie das Rad ab. Bei Scheibenbremsen bauen Sie den Sattel ab und hängen ihn mit Draht auf, bei Trommelbremsen stellen Sie die Nachstellung zurück.
+w Nehmen Sie die Fettkappe ab, ziehen Sie den Splint und lösen Sie Mutter und Scheibe. Ziehen Sie die Nabe gerade ab und fangen Sie das äußere Lager mit der Hand auf.
+w Hebeln Sie den alten Dichtring heraus und nehmen Sie das innere Lager heraus. Waschen Sie alle Teile und lassen Sie sie trocknen. Drehen Sie ein trockenes Lager nicht mit Druckluft.
+w Sehen Sie sich Rollen und Ringe unter einer Lampe an. Blaue Farbe, Grübchen, Kratzer oder rauer Lauf verlangen neue Lager. Treiben Sie die Außenringe von innen gleichmäßig heraus und die neuen hinein, bis es fest klingt.
+w Drücken Sie Fett mit dem Handballen in den Käfig des Lagers, bis es auf der anderen Seite austritt. Füllen Sie den Raum in der Nabe nur zum Teil, sonst wird das Fett heiß.
+w Setzen Sie das innere Lager ein und treiben Sie den neuen Dichtring bündig hinein, die Lippe nach innen. Schieben Sie die Nabe gerade auf, dann setzen Sie äußeres Lager, Scheibe und Mutter ein.
+w Drehen Sie die Nabe, während Sie die Mutter anziehen, damit sich die Rollen setzen. Lösen Sie sie dann und stellen Sie sie nach dem Handbuch ein. Üblich ist eine Nabe, die leicht läuft und gerade noch fühlbares Spiel hat.
+w Setzen Sie einen neuen Splint ein, biegen Sie seine Enden um und setzen Sie die Kappe auf. Bauen Sie Bremse und Rad an und ziehen Sie die Radmuttern über Kreuz mit dem Drehmoment an.
+c Das Rad läuft leise, mit nur einer Spur Spiel an der Felge.
+c Die Nabe ist nach einer Fahrt nur handwarm.
+c Das Bremspedal ist fest, bevor Sie fahren.
+@WATER_PUMP
+n Wasserpumpe ersetzen
+s Öffnen Sie den Kühlkreislauf nie bei heißem Motor. Dampf und kochendes Wasser schießen heraus.
+s Kühlmittel ist giftig und schmeckt süß. Halten Sie Menschen und Tiere fern und wischen Sie jeden Tropfen auf.
+s Ziehen Sie den Zündschlüssel ab und klemmen Sie das Massekabel der Batterie ab, bevor Ihre Hände in die Nähe von Lüfter und Riemen kommen.
+t Nüsse und Ringschlüssel, die ohne Spiel passen
+t Auffangwanne
+t Schaber aus Kunststoff oder Holz und eine Messingbürste
+t Drehmomentschlüssel
+t Haarlineal und Lampe
+p Wasserpumpe
+p Dichtung der Pumpe und das Dichtmittel aus dem Handbuch
+p Riemen und Schläuche, wenn sie rissig oder weich sind
+p Frostschutz der Sorte aus dem Handbuch und destilliertes Wasser
+w Suchen Sie die Pumpe: Sie sitzt vorn am Motor hinter dem Lüfter oder einer Riemenscheibe, oder hinter der Abdeckung des Zahnriemens. Treibt der Zahnriemen sie an, machen Sie diese Arbeit zusammen mit dem Riemenwechsel und mit dem Handbuch des Motors.
+w Lassen Sie das Kühlmittel bei kaltem Motor am Kühler in die Wanne ab. Nehmen Sie den unteren Schlauch von der Pumpe. Lösen Sie einen festsitzenden Schlauch durch Drehen, oder schneiden Sie ihn der Länge nach auf, wenn Sie ihn ohnehin erneuern.
+w Schaffen Sie Platz: Entspannen Sie den Riemen, bauen Sie Lüfter und Riemenscheibe ab und wenn nötig die Lüfterzarge. Halten Sie die Scheibe mit dem alten Riemen fest, während Sie ihre Schrauben lösen. Lagern Sie einen Lüfter mit Viskokupplung stehend.
+w Lösen Sie die Schrauben der Pumpe nach und nach, jeweils gegenüber. Sie sind oft verschieden lang, und manche reichen ins Wasser: Stecken Sie jede durch einen Karton mit dem Umriss der Pumpe, dann kommt sie wieder an ihren Platz.
+w Lösen Sie die Pumpe mit leichten Schlägen eines Gummihammers auf ihr Gehäuse. Hebeln Sie nicht zwischen den Dichtflächen. Dahinter steht noch Kühlmittel, halten Sie also die Wanne darunter.
+w Schaben Sie beide Dichtflächen sauber, ohne das Metall zu zerkratzen, mit einem Tuch in der Öffnung, damit nichts hineinfällt. Legen Sie das Haarlineal über die Fläche. Suchen Sie Rost und Schlamm im Gehäuse. Reinigen Sie die Gewinde von Schrauben und Löchern.
+w Vergleichen Sie die neue Pumpe mit der alten: Löcher, Höhe des Flansches und Form der Schaufeln. Drehen Sie ihre Welle: Sie muss glatt und ohne Spiel laufen. Legen Sie die Dichtung trocken auf, oder mit einem dünnen Film des Dichtmittels aus dem Handbuch.
+w Setzen Sie die Pumpe gerade an, drehen Sie jede Schraube von Hand in ihr Loch und ziehen Sie sie dann über Kreuz in zwei oder drei Runden mit dem Drehmoment an. Drehen Sie die Welle noch einmal: Sie darf nicht streifen.
+w Bauen Sie Riemenscheibe, Lüfter, Riemen und Schlauch an und spannen Sie den Riemen. Füllen Sie langsam ein, Entlüftungsschrauben und Heizung offen, lassen Sie den Motor mit lockerem Deckel laufen, bis der Thermostat öffnet, füllen Sie nach und schließen Sie den Deckel.
+c Kein Tropfen an Pumpe, Dichtung und Schläuchen, kalt und warm.
+c Die Temperatur bleibt auf einer Probefahrt normal.
+c Der Riemen läuft gerade und leise.
+c Der Stand stimmt noch, wenn der Motor ganz abgekühlt ist.
+@THERMOSTAT
+n Thermostat und Kühlerschläuche ersetzen
+s Öffnen Sie den Kühlkreislauf nie bei heißem Motor. Dampf und kochendes Wasser schießen heraus.
+s Kühlmittel ist giftig und schmeckt süß. Halten Sie Menschen und Tiere fern und wischen Sie jeden Tropfen auf.
+t Nuss oder Ringschlüssel für die Schrauben des Gehäuses
+t Schraubendreher oder Zange für die Schlauchschellen
+t Auffangwanne
+t Schaber aus Kunststoff oder Holz
+t Drehmomentschlüssel
+t Topf mit Wasser und Thermometer zum Prüfen des Thermostats
+p Thermostat mit der Öffnungstemperatur aus dem Handbuch
+p Dichtung für das Gehäuse
+p Kühlerschläuche und neue Schellen
+p Frostschutz der Sorte aus dem Handbuch und destilliertes Wasser
+w Suchen Sie das Gehäuse: Folgen Sie dem oberen Kühlerschlauch zum Motor. Bei manchen Motoren sitzt der Thermostat im unteren Schlauch oder in der Wasserpumpe. Fotografieren Sie Schläuche und Schellen.
+w Lassen Sie bei kaltem Motor so viel Kühlmittel ab, dass der Stand unter dem Gehäuse liegt. Lösen Sie die Schellen und ziehen Sie den Schlauch drehend ab. Hebeln Sie nicht am Stutzen des Kühlers: Altes gelötetes Messing und Kunststoff brechen leicht.
+w Lösen Sie die Schrauben des Gehäuses gleichmäßig. Sitzt eine fest, geben Sie Rostlöser darauf, warten und drehen sie hin und her: Diese Schrauben sind oft korrodiert und reißen ab. Heben Sie den Deckel mit leichten Schlägen ab.
+w Merken Sie sich die Einbaulage des Thermostats: Die Seite mit Feder und Wachskapsel zeigt zum Motor. Merken Sie sich auch die Lage des kleinen Luftlochs oder Stifts, meist oben.
+w Schaben Sie beide Dichtflächen sauber, mit einem Tuch in der Öffnung. Suchen Sie Lochfraß und Risse am Deckel. Reinigen Sie die Stutzen der Schläuche von Rost und altem Gummi.
+w Prüfen Sie den neuen Thermostat: Hängen Sie ihn in den Topf mit Wasser und erhitzen Sie es. Er muss kalt geschlossen und bei kochendem Wasser weit offen sein. Vergleichen Sie die eingeprägte Temperatur mit dem Handbuch.
+w Legen Sie den Thermostat in seinen Sitz, die Kapsel zum Motor und das Luftloch oben. Legen Sie die neue Dichtung auf, setzen Sie den Deckel gerade an und ziehen Sie die Schrauben gleichmäßig mit dem Drehmoment an. Liegt der Deckel nicht plan, ist der Thermostat aus seinem Sitz gerutscht.
+w Schieben Sie die Schläuche ganz über die Wülste, setzen Sie die Schellen dahinter und ziehen Sie sie an. Füllen Sie langsam ein, lassen Sie den Motor mit lockerem Deckel und warmer Heizung warmlaufen, drücken Sie den Schlauch, um die Luft zu bewegen, füllen Sie nach und schließen Sie den Deckel.
+c Der obere Schlauch bleibt erst kühl und wird dann schnell heiß: Der Thermostat öffnet.
+c Gehäuse und alle Schläuche sind bei warmem Motor trocken.
+c Die Temperatur bleibt normal, und die Heizung wird warm.
+@BRAKE_DISCS
+n Bremsscheiben ersetzen
+s $BRAKE
+s $DUST
+s $STANDS
+s Erneuern Sie immer die Scheiben beider Räder einer Achse und bauen Sie dazu neue Beläge ein.
+t Radschlüssel und Drehmomentschlüssel
+t Nuss oder Schlüssel für die Schrauben des Sattelträgers
+t Schlagschraubendreher oder passender Schlüssel für die kleine Schraube der Scheibe
+t Draht zum Aufhängen des Sattels
+t Drahtbürste, Bremsenreiniger und Tücher
+t Messuhr, wenn das Handbuch eine Grenze für den Schlag nennt
+p Zwei Bremsscheiben mit richtigem Durchmesser und richtiger Dicke
+p Satz Bremsbeläge für die Achse
+p Neue Schrauben für den Sattelträger, wenn das Handbuch sie verlangt
+p Neuer Splint und Fett, wenn die Scheibe mit der Nabe ein Teil ist
+w Lösen Sie die Radmuttern am Boden etwas, heben und sichern Sie das Auto und nehmen Sie das Rad ab. Machen Sie eine Seite nach der anderen.
+w Nehmen Sie die Beläge heraus wie beim Belagwechsel. Lösen Sie die zwei kräftigen Schrauben, die den Sattel am Achsschenkel oder an der Achse halten, nehmen Sie den Sattel ab und hängen Sie ihn mit dem Draht auf. Der Schlauch darf kein Gewicht tragen.
+w Messen Sie die alte Scheibe und sehen Sie, wie sie gehalten wird: mit einer kleinen Schraube in der Nabe, nur durch das Rad, oder als ein Teil mit der Nabe. Dann nehmen Sie Fettkappe, Splint und Nabenmutter ab und ziehen die Scheibe mit dem Lager ab.
+w Nehmen Sie die Scheibe ab. Ist sie festgerostet, geben Sie Rostlöser um die Nabe und schlagen von hinten mit einem Gummihammer, jedes Mal ein Stück weiter. Hat sie zwei Gewindelöcher, drücken Sie sie gleichmäßig mit zwei Schrauben ab.
+w Reinigen Sie die Fläche der Nabe mit der Drahtbürste bis auf blankes Metall: Ein Krümel Rost lässt die Scheibe schlagen und das Pedal zittern. Geben Sie einen sehr dünnen Film kupferfreie Montagepaste nur um die Mitte.
+w Entfernen Sie das Schutzöl der neuen Scheibe auf beiden Seiten mit Bremsenreiniger und berühren Sie die Bremsflächen nicht mehr. Setzen Sie sie plan auf und drehen Sie ihre Schraube ein. Bei einer Nabenscheibe fetten und stellen Sie das Lager nach dem Handbuch ein und setzen einen neuen Splint.
+w Halten Sie die Scheibe mit zwei Radmuttern und drehen Sie sie. Messen Sie den Schlag nahe am Rand mit der Messuhr und vergleichen Sie mit dem Handbuch. Ohne Messuhr beobachten Sie den Spalt zum Sattel: Er muss rundum gleich bleiben.
+w Drücken Sie die Kolben zurück, setzen Sie den Sattel über die Scheibe, ziehen Sie seine Schrauben mit dem Drehmoment an und bauen Sie die neuen Beläge ein. Drücken Sie das Pedal mit kurzen Hüben, bis es fest ist, und füllen Sie Flüssigkeit nach.
+w Machen Sie die andere Seite ebenso. Setzen Sie die Räder an und ziehen Sie die Muttern über Kreuz mit dem Drehmoment an, das Auto steht dabei am Boden.
+c Das Pedal ist fest, bevor sich das Auto bewegt, und zittert beim Bremsen nicht.
+c Das Rad läuft frei, höchstens mit leichtem Schleifen.
+c Fahren Sie Scheiben und Beläge ein: einige sanfte Bremsungen mit Pausen zum Abkühlen, anfangs keine Vollbremsung.
+c Prüfen Sie die Radmuttern nach der ersten Fahrt noch einmal.
+@BRAKE_CYLINDERS
+n Bremssattel oder Radzylinder überholen oder ersetzen
+s $BRAKE
+s $DUST
+s $STANDS
+s Bremsflüssigkeit löst Lack und verätzt die Augen. Tragen Sie Brille und Handschuhe und spülen Sie Verschüttetes mit viel Wasser weg.
+s Halten Sie nie die Finger vor einen Kolben, der mit Druckluft herausgedrückt wird. Er schießt mit großer Kraft heraus.
+t Bremsleitungsschlüssel, der die Verschraubung an fast allen Seiten fasst
+t Stopfen oder Klemme für den Schlauch
+t Drehmomentschlüssel
+t Spitze aus Kunststoff oder Holz für die Dichtungen
+t Saubere Schale, fusselfreie Tücher und frische Bremsflüssigkeit zum Waschen
+t Entlüftungsschlauch und Flasche
+p Reparatursatz mit Dichtungen und Staubkappen für diesen Sattel oder Zylinder, oder das neue Teil
+p Kolben, wenn die alten Rostnarben haben
+p Neue Kupferringe für einen Schlauch mit Hohlschraube
+p Bremsflüssigkeit der Sorte auf dem Deckel des Behälters
+w Heben und sichern Sie das Auto, nehmen Sie das Rad ab und die Beläge heraus, oder Trommel und Backen. Reinigen Sie den Bereich mit Bremsenreiniger. Lösen Sie die Verschraubung von Schlauch oder Leitung eine Vierteldrehung, solange das Teil noch angeschraubt ist.
+w Legen Sie ein Stück Folie unter den Deckel des Behälters, dann läuft weniger Flüssigkeit aus. Lösen Sie die Verschraubung, verschließen Sie die Leitung und schrauben Sie Sattel oder Radzylinder ab. Eine verrostete Verschraubung muss sich auf der Leitung drehen, sonst reißt die Leitung ab: Rostlöser und Geduld.
+w Drücken Sie die Kolben vorsichtig heraus: Legen Sie ein Stück Holz davor und geben Sie wenig Luft in das Loch der Leitung. Kennzeichnen Sie, welcher Kolben wohin gehört. Trennen Sie die Hälften eines Sattels nur, wenn das Handbuch es erlaubt.
+w Heben Sie die alten Dichtungen mit der Kunststoffspitze heraus, nie mit Stahl. Waschen Sie alle Teile nur mit frischer Bremsflüssigkeit oder Bremsenreiniger. Mineralöl und Benzin lassen die Dichtungen quellen.
+w Sehen Sie sich Kolben und Bohrungen unter einer Lampe an. Leichte Flecken lassen sich polieren. Rostnarben und Kratzer, wo die Dichtung läuft, verlangen einen neuen Kolben oder einen neuen Zylinder.
+w Benetzen Sie die neuen Dichtungen und die Bohrungen mit frischer Bremsflüssigkeit. Legen Sie die Dichtungen ohne Verdrehen in ihre Nuten, beim Radzylinder mit der Lippe zur Druckseite. Drücken Sie die Kolben gerade mit den Fingern hinein. Verkantet einer, nehmen Sie ihn heraus und beginnen neu.
+w Setzen Sie die Staubkappen in ihre Nuten, schrauben Sie das Teil mit dem Drehmoment an und schließen Sie Schlauch oder Leitung an: Drehen Sie die Verschraubung mehrere Umdrehungen von Hand ein, nehmen Sie bei einer Hohlschraube neue Ringe, dann mit dem Drehmoment anziehen. Der Schlauch darf in keiner Lenkstellung verdreht sein.
+w Bauen Sie die Beläge ein, oder Backen und Trommel. Füllen Sie den Behälter, nehmen Sie die Folie heraus und entlüften Sie dieses Rad, bis keine Blasen mehr kommen, dann die anderen in der Reihenfolge des Handbuchs. Überholen Sie auch die andere Seite der Achse: Sie ist genauso alt.
+c Das Pedal ist fest und hoch und sinkt nicht, wenn Sie eine Minute kräftig drücken.
+c Verschraubung, Schlauch und Staubkappen sind nach kräftigem Druck auf das Pedal trocken.
+c Das Rad läuft nach dem Bremsen wieder frei.
+c Das Auto bremst gerade, erst im Schritttempo, dann auf leerer Straße.
+@DAMPERS
+n Stoßdämpfer ersetzen
+s $STANDS
+s Ein Federbein hält eine gespannte Feder mit enormer Kraft. Lösen Sie nie seine Mittelmutter ohne passenden Federspanner, oder geben Sie das Federbein in eine Werkstatt.
+s Der Dämpfer begrenzt oft, wie weit die Achse absinkt. Stützen Sie Achse oder Lenker mit einem Wagenheber, bevor Sie ihn lösen.
+t Schlüssel und Nüsse und ein Schlüssel zum Halten der Kolbenstange
+t Wagenheber für Achse oder Lenker, und Unterstellböcke
+t Rostlöser und Drahtbürste
+t Federspanner, nur für ein Federbein
+t Drehmomentschlüssel
+p Stoßdämpfer, immer beide einer Achse
+p Gummibuchsen, Scheiben und neue selbstsichernde Muttern
+p Domlager und Gummianschläge, wenn sie rissig sind
+w Messen Sie die Höhe des Autos an allen vier Radläufen und schreiben Sie sie auf. Lösen Sie die Radmuttern, heben und sichern Sie das Auto und nehmen Sie das Rad ab. Geben Sie Rostlöser auf die Muttern des Dämpfers und lassen Sie ihn wirken.
+w Setzen Sie den Wagenheber unter Achse oder unteren Lenker und heben Sie etwas an, bis die Feder einen Teil des Gewichts trägt. Dann steht der Dämpfer nicht unter Spannung.
+w Lösen Sie die obere Befestigung: im Kofferraum, unter der Haube oder am Rahmen. Halten Sie die Kolbenstange mit dem Schlüssel, während Sie die Mutter drehen. Legen Sie Scheiben und Gummis in ihrer Reihenfolge ab und machen Sie ein Foto.
+w Lösen Sie die untere Befestigung und ziehen Sie den Dämpfer heraus. Clipsen Sie vorher einen Bremsschlauch oder ein Kabel ab, das daran hängt. Bei einem Hebeldämpfer trennen Sie die Koppelstange und schrauben das Gehäuse ab.
+w Bei einem Federbein kennzeichnen Sie die Lage der Feder, spannen sie gleichmäßig, bis ihre Auflagen frei sind, und lösen erst dann die Mittelmutter. Setzen Sie Feder, Lager und Gummianschlag in gleicher Lage auf das neue Federbein.
+w Vergleichen Sie den neuen Dämpfer mit dem alten: Länge, Befestigungen, Buchsen. Halten Sie ihn aufrecht und bewegen Sie ihn mehrmals über den ganzen Weg, bis er ohne Leerweg arbeitet. Das drückt die Luft heraus.
+w Bauen Sie den Dämpfer mit Gummis und Scheiben wie auf Ihrem Foto ein. Drehen Sie die Muttern von Hand auf. Bei einfachen Gummis ziehen Sie nur an, bis sich der Gummi etwas wölbt, oder so weit, wie das Handbuch sagt.
+w Setzen Sie das Rad an und lassen Sie das Auto ab. Rollen Sie es hin und her, drücken Sie es einige Male nieder, und ziehen Sie erst jetzt die Schrauben durch Gummibuchsen mit dem Drehmoment an. In der Luft angezogen, reißen die Buchsen.
+c Das Auto schwingt einmal hoch, wenn Sie eine Ecke niederdrücken, und steht dann.
+c Auf schlechter Straße schlägt nichts.
+c Beide Seiten haben die gleiche Höhe wie vorher.
+c Lassen Sie nach Arbeiten an einem Federbein die Spur vermessen.
+@ALTERNATOR
+n Lichtmaschine ersetzen
+s Klemmen Sie zuerst das Massekabel der Batterie ab. Das dicke Kabel der Lichtmaschine führt immer Strom und verbrennt Metall und Haut, wenn es die Karosserie berührt.
+s Trennen Sie Batterie oder Lichtmaschine nie bei laufendem Motor. Die Spannung zerstört die Elektronik.
+t Schlüssel und Nüsse
+t Holzleiste oder gepolsterter Hebel
+t Voltmeter
+t Drahtbürste und Kontaktspray
+t Drehmomentschlüssel
+t Klebeband und Stift für die Kabel
+p Lichtmaschine mit gleicher Spannung, Polarität und Drehrichtung
+p Keilriemen
+p Kohlebürsten oder Regler, wenn nur diese verschlissen sind
+w Prüfen Sie vor dem Ausbau. Bei geladener Batterie und erhöhtem Leerlauf muss die Spannung an der Batterie deutlich steigen. Sonst sehen Sie erst nach Riemen, Steckern, Ladekontrolllampe und Masseband: Sie versagen öfter als die Lichtmaschine.
+w Klemmen Sie das Massekabel der Batterie ab. Kennzeichnen Sie jedes Kabel an der Lichtmaschine mit Klebeband, machen Sie ein Foto und lösen Sie sie. Halten Sie Muttern und Isolierscheiben zusammen.
+w Lösen Sie die Drehschraube und die Schraube im Langloch, schwenken Sie die Lichtmaschine zum Motor und nehmen Sie den Riemen ab. Halten Sie die Lichtmaschine und ziehen Sie beide Schrauben heraus. Merken Sie sich, wo Distanzstücke sitzen.
+w Vergleichen Sie das neue Teil mit dem alten: Befestigungen, Riemenscheibe, Anschlüsse, Polarität. Setzen Sie wenn nötig die alte Scheibe um: Sie muss gleich breit sein und in einer Linie stehen. Drehen Sie die Welle: Sie läuft geräuschlos.
+w Sind nur die Kohlebürsten verschlissen, nehmen Sie den Halter ab, reinigen Schleifringe oder Kollektor mit feinem Papier und setzen neue Bürsten ein, die sich frei in ihren Führungen bewegen.
+w Hängen Sie die Lichtmaschine mit beiden Schrauben und den Distanzstücken ein. Reinigen Sie den Kontakt zwischen Gehäuse und Motor, denn dort fließt der Strom zurück. Legen Sie den Riemen auf, ziehen Sie die Lichtmaschine am kräftigen vorderen Gehäuse nach außen und ziehen Sie die Schrauben mit dem Drehmoment an.
+w Reinigen Sie die Kabelschuhe und schließen Sie sie wie auf Ihrem Foto an, mit den Isolierscheiben und der Gummikappe auf dem dicken Kabel. Kein Kabel darf Auspuff oder Riemen berühren. Eine getauschte Gleichstrom-Lichtmaschine muss vor dem ersten Start nach dem Handbuch polarisiert werden.
+w Klemmen Sie die Batterie an und starten Sie. Messen Sie die Spannung an der Batterie bei erhöhtem Leerlauf, erst ohne, dann mit Licht und Gebläse. Vergleichen Sie sie mit dem Handbuch.
+c Die Ladekontrolllampe leuchtet bei Zündung und geht über dem Leerlauf aus.
+c Die Spannung hält auch mit eingeschaltetem Licht.
+c Der Riemen läuft gerade und leise.
+c Die Kabel sind nach einer Fahrt kühl.
+@STARTER
+n Anlasser ersetzen
+s Klemmen Sie zuerst das Massekabel der Batterie ab. Das dicke Kabel am Anlasser führt immer Strom und hat keine Sicherung.
+s $STANDS
+s Der Anlasser ist schwer. Stützen Sie ihn, bevor Sie die letzte Schraube herausnehmen.
+t Schlüssel, Nüsse und eine lange Verlängerung
+t Voltmeter
+t Drahtbürste und Kontaktspray
+t Drehmomentschlüssel
+t Klebeband und Stift für die Kabel
+p Anlasser gleicher Bauart mit gleicher Zähnezahl
+p Neue Muttern und Scheiben für die Kabel, wenn sie korrodiert sind
+w Prüfen Sie zuerst. Klickt der Anlasser nur oder dreht er langsam, messen Sie die Spannung an der Batterie und direkt am Anlasser, während eine zweite Person den Schlüssel dreht. Ein großer Unterschied heißt schlechte Kabel oder Klemmen, nicht schlechter Anlasser. Sehen Sie nach dem Masseband zwischen Motor und Karosserie.
+w Klemmen Sie das Massekabel der Batterie ab. Suchen Sie den Anlasser: Er sitzt an der Kupplungsglocke, wo Motor und Getriebe zusammentreffen. Heben und sichern Sie das Auto, wenn er nur von unten erreichbar ist.
+w Kennzeichnen Sie die Kabel mit Klebeband und machen Sie ein Foto. Lösen Sie das dicke Kabel und das dünne des Magnetschalters. Nehmen Sie Hitzebleche oder einen Halter ab, die im Weg sind.
+w Lösen Sie die Schrauben an der Glocke. Oft ist eine nur von der Getriebeseite mit der langen Verlängerung erreichbar. Halten Sie den Anlasser, nehmen Sie die letzte Schraube heraus und ziehen Sie ihn gerade heraus. Bewahren Sie Unterlegbleche auf und notieren Sie ihre Zahl.
+w Sehen Sie durch die Öffnung mit einer Lampe auf den Zahnkranz des Schwungrads und drehen Sie den Motor an der Kurbelwelle von Hand. Verschlissene oder gebrochene Zähne an einer Stelle lassen jeden neuen Anlasser kratzen.
+w Vergleichen Sie den neuen Anlasser mit dem alten: Zähne, Flansch, Richtung und Anschlüsse. Reinigen Sie den Flansch und die Fläche der Glocke bis auf blankes Metall, denn dort fließt der Strom zurück.
+w Schieben Sie den Anlasser mit seinen Blechen gerade hinein, drehen Sie die Schrauben von Hand ein und ziehen Sie sie mit dem Drehmoment an. Schließen Sie die Kabel wie auf Ihrem Foto an, fest und sauber, mit den Gummikappen. Bauen Sie das Hitzeblech an.
+w Klemmen Sie die Batterie an, nehmen Sie den Gang heraus und starten Sie mehrmals. Kratzt er, hören Sie sofort auf und prüfen Sie Unterlegbleche und Zähne noch einmal.
+c Der Anlasser spurt ohne Kratzen ein und dreht schnell.
+c Er bleibt stehen, sobald Sie den Schlüssel loslassen.
+c Die Kabel werden nicht heiß und berühren nichts.
+@CLUTCH_PLATE
+n Kupplung ersetzen
+s $STANDS
+s Ein Getriebe ist schwer und kippt leicht. Nehmen Sie einen Getriebeheber und eine zweite Person, und liegen Sie nie darunter, solange es lose ist.
+s Alte Kupplungsbeläge können Asbest enthalten. Blasen Sie den Staub nicht weg. Befeuchten Sie ihn, wischen Sie ihn auf und tragen Sie eine Maske.
+t Getriebeheber oder Rangierwagenheber mit breiter Auflage
+t Wagenheber und Holzklotz zum Abstützen des Motors
+t Nüsse mit langen Verlängerungen
+t Zentrierdorn für die Kupplungsscheibe
+t Drehmomentschlüssel
+t Werkzeug zum Blockieren des Schwungrads
+t Haarlineal und Fühlerlehren
+p Kupplungsscheibe, Druckplatte und Ausrücklager als Satz
+p Pilotlager in der Kurbelwelle
+p Wellendichtringe von Kurbelwelle und Getriebe, wenn sie feucht sind
+p Neue Schrauben für Schwungrad oder Druckplatte, wenn das Handbuch sie verlangt
+p Getriebeöl, wenn es abgelassen werden muss
+w Lesen Sie im Handbuch, ob das Getriebe allein oder mit dem Motor herauskommt. Klemmen Sie die Batterie ab. Bauen Sie der Reihe nach ab oder trennen Sie: Schalthebel, Kardanwelle oder Antriebswellen mit Lagemarken, Tachowelle, Kupplungsseil oder Nehmerzylinder, Rückfahrlicht, Anlasser, Auspuffrohr, wo es im Weg ist.
+w Stützen Sie den Motor unter der Ölwanne mit Wagenheber und breitem Holzklotz ab. Setzen Sie den Getriebeheber unter das Getriebe und gurten Sie es fest. Lösen Sie Getriebelager und Querträger.
+w Lösen Sie die Schrauben der Glocke und notieren Sie ihre Längen. Ziehen Sie das Getriebe völlig gerade zurück, bis die Welle aus der Scheibe ist, und lassen Sie es dann ab. Es darf nie an der Welle hängen: Das verbiegt die Kupplungsscheibe.
+w Kennzeichnen Sie die Druckplatte zum Schwungrad. Blockieren Sie das Schwungrad und lösen Sie die Schrauben über Kreuz, je eine Umdrehung, bis die Feder entspannt ist. Halten Sie die Scheibe fest, damit sie nicht herausfällt.
+w Beurteilen Sie die Teile. Öl auf dem Belag kommt von einem Wellendichtring, der jetzt erneuert werden muss. Suchen Sie am Schwungrad Risse, blaue Flecken und Riefen und prüfen Sie es mit dem Haarlineal. Drehen Sie Pilotlager und Ausrücklager: Rauer Lauf heißt erneuern.
+w Reinigen Sie Schwungrad und neue Druckplatte mit Bremsenreiniger. Schieben Sie die Scheibe zur Probe einmal auf die Getriebewelle und geben Sie eine Spur Hochtemperaturfett auf die Verzahnung. Wischen Sie Überschüssiges ab.
+w Halten Sie die Scheibe an das Schwungrad, die dafür gekennzeichnete Seite zu ihm hin. Die längere Nabe zeigt meist zum Getriebe. Zentrieren Sie sie mit dem Dorn. Setzen Sie die Druckplatte auf und ziehen Sie ihre Schrauben über Kreuz in mehreren Runden mit dem Drehmoment an. Ziehen Sie dann den Dorn heraus.
+w Setzen Sie das neue Ausrücklager mit etwas Fett auf seine Führung und prüfen Sie Gabel und Drehpunkt. Es muss frei gleiten.
+w Heben Sie das Getriebe in genau den gleichen Winkel wie den Motor und schieben Sie es gerade auf. Drehen Sie die Welle etwas, bis die Verzahnung greift. Die Glocke muss sich von Hand schließen lassen: Ziehen Sie sie nie mit den Schrauben heran. Dann mit dem Drehmoment anziehen.
+w Bauen Sie alles andere in umgekehrter Reihenfolge ein, die Marken in einer Linie, mit dem Drehmoment, füllen Sie Getriebeöl ein, und stellen Sie den Leerweg des Pedals ein oder entlüften Sie die hydraulische Kupplung.
+c Alle Gänge gehen bei laufendem Motor ohne Kratzen hinein.
+c Die Kupplung greift gleichmäßig, ohne Rupfen oder Rutschen.
+c Kein Öl tropft nach einer Fahrt aus der Glocke.
+c Fahren Sie die ersten Tage sanft, damit sich der Belag einläuft.
+@FUEL_PUMP
+n Kraftstoffpumpe ersetzen
+s $FIRE
+s Autos mit Einspritzung halten Druck in der Leitung, auch bei stehendem Motor. Bauen Sie ihn ab, bevor Sie etwas öffnen, und tragen Sie eine Schutzbrille.
+t Offene Ringschlüssel für die Verschraubungen und Nüsse
+t Klemmen oder Stopfen für die Schläuche
+t Schale, die Benzin verträgt
+t Druckmesser für Kraftstoff
+t Drehmomentschlüssel
+t Tücher und Feuerlöscher
+p Kraftstoffpumpe gleicher Bauart und gleichen Drucks
+p Dichtung und Isolierflansch für eine mechanische Pumpe
+p Neue Schellen und Schläuche für heutiges Benzin
+p Kraftstofffilter
+w Prüfen Sie zuerst. Ziehen Sie den Schlauch am Vergaser ab, führen Sie ihn in eine Flasche und drehen Sie den Motor mit dem Anlasser bei abgeklemmter Zündspule. Benzin muss in kräftigen, gleichmäßigen Stößen kommen. Eine elektrische Pumpe hören Sie beim Einschalten der Zündung; prüfen Sie Sicherung, Relais und Masse.
+w Nehmen Sie den Druck weg, öffnen Sie kurz den Tankdeckel und klemmen Sie das Massekabel der Batterie ab. Liegt der Tank höher als die Pumpe, klemmen Sie den Schlauch vom Tank ab.
+w Kennzeichnen Sie Eingang und Ausgang. Stellen Sie die Schale darunter, lösen Sie Schläuche oder Verschraubungen, während Sie die Pumpenseite mit einem zweiten Schlüssel halten, und verschließen Sie die Enden.
+w Mechanische Pumpe: Drehen Sie den Motor von Hand, bis ihr Hebel entspannt ist, lösen Sie beide Muttern gleichmäßig und nehmen Sie sie mit dem Isolierflansch ab. Elektrische Pumpe: Lösen Sie Stecker und Schelle und merken Sie sich die Richtung des Pfeils. Eine Pumpe im Tank kommt nach dem Lösen des Rings durch ihren Deckel heraus.
+w Reinigen Sie die Dichtfläche am Motor, mit einem Tuch in der Öffnung. Sehen Sie sich Hebel und alte Dichtungen an: Benzin im Motoröl kommt von einer gerissenen Membran. Wechseln Sie dann das Öl, bevor Sie starten.
+w Vergleichen Sie die neue Pumpe mit der alten: Hebel, Dicke des Isolierflanschs, Anschlüsse, Druck. Ein Flansch anderer Dicke ändert den Hub der Pumpe.
+w Bauen Sie die Pumpe an. Legen Sie den Hebel auf die richtige Seite seines Nockens, drücken Sie die Pumpe von Hand an, bis sie plan liegt, und ziehen Sie die Muttern gleichmäßig mit dem Drehmoment an. Bei einer elektrischen Pumpe zeigt der Pfeil zum Motor, und unter der Schelle liegt Gummi.
+w Schließen Sie die Schläuche seitenrichtig mit neuen Schellen hinter den Wülsten an und erneuern Sie den Filter. Klemmen Sie die Batterie an, füllen Sie die Leitung mit dem Handhebel oder durch mehrmaliges Einschalten der Zündung, und suchen Sie nach feuchten Stellen, bevor Sie starten.
+c Alle Anschlüsse sind bei laufendem Motor trocken, und auch nach einer Fahrt.
+c Der Motor zieht bei Vollgas gleichmäßig.
+c Der Druck stimmt mit dem Handbuch überein.
+c Am Flansch der Pumpe tritt kein Öl aus.
+@HEAD_GASKET
+n Zylinderkopfdichtung ersetzen
+s Arbeiten Sie bei ganz kaltem Motor. Ein warmer Kopf verzieht sich, wenn seine Schrauben gelöst werden.
+s Machen Sie diese Arbeit nur mit dem Handbuch dieses Motors: Reihenfolge der Schrauben, Drehmoment und Winkel sind von Motor zu Motor verschieden.
+s Der Kopf ist schwer. Heben Sie ihn zu zweit oder mit einem Kran.
+t Drehmomentschlüssel und Winkelmesser
+t Nüsse und Schlüssel, die genau auf die Kopfschrauben passen
+t Haarlineal und Fühlerlehren
+t Kunststoffschaber und Dichtungsentferner
+t Fühlerlehren für das Ventilspiel
+t Kompressionsprüfer
+t Schachteln und Etiketten für alle Kleinteile
+p Dichtungssatz für den Kopf dieses Motors
+p Neue Kopfschrauben, wenn das Handbuch sie verlangt
+p Kühlmittel, Motoröl und Filter
+p Zahnriemen oder Teile der Steuerkette, wenn sie fällig sind
+w Stellen Sie sicher, dass es die Dichtung ist: Wasser im Öl, Öl im Wasser, weißer Rauch, Blasen im Kühler oder zwei Nachbarzylinder mit wenig Kompression. Messen Sie die Kompression aller Zylinder und schreiben Sie sie auf.
+w Klemmen Sie die Batterie ab und lassen Sie das Kühlmittel an Kühler und Block ab. Bauen Sie Luftfilter, Vergaser oder Einspritzung, das Auspuffrohr am Krümmer, Schläuche und Kabel ab. Beschriften Sie alles und machen Sie Fotos.
+w Stellen Sie Zylinder eins auf den oberen Totpunkt und kennzeichnen Sie den Steuertrieb. Nehmen Sie den Ventildeckel ab und lösen Sie Zahnriemen oder Kette nach dem Handbuch. Nehmen Sie Kipphebel und Stoßstangen heraus und legen Sie sie geordnet ab.
+w Lösen Sie die Kopfschrauben in der Reihenfolge des Handbuchs, meist von außen zur Mitte, je eine Vierteldrehung. Merken Sie sich, wo die längeren sitzen. Heben Sie den Kopf gerade ab. Klebt er, klopfen Sie mit Holz und Hammer an einer kräftigen Stelle, und treiben Sie nie einen Schraubendreher in den Spalt.
+w Legen Sie den Kopf auf Holz, damit sich kein Ventil verbiegt. Sehen Sie sich die alte Dichtung an: Eine verbrannte Spur zeigt, wo sie undicht war. Suchen Sie Risse zwischen den Ventilen und um die Kerzengewinde.
+w Reinigen Sie beide Flächen, ohne sie zu zerkratzen, mit Tüchern in Zylindern und Kanälen. Blasen Sie die Schraubenlöcher trocken: Öl oder Wasser in einem Sackloch sprengt den Block. Legen Sie das Haarlineal längs, quer und diagonal an und messen Sie den Spalt mit der Fühlerlehre. Über der Grenze des Handbuchs lassen Sie den Kopf planen.
+w Legen Sie die neue Dichtung trocken auf, die Aufschrift TOP oder OBEN nach oben und alle Löcher frei. Nehmen Sie Dichtmittel nur, wo das Handbuch es sagt. Drehen Sie die Kolben vom oberen Punkt weg, wenn das Handbuch es verlangt. Setzen Sie den Kopf gerade auf seine Passhülsen.
+w Ölen Sie Gewinde und Auflage der Schraubenköpfe leicht, oder wie das Handbuch es sagt. Ziehen Sie sie in der Reihenfolge des Handbuchs an, von der Mitte nach außen, in allen Stufen mit Drehmoment und Winkel.
+w Bauen Sie Stoßstangen, Kipphebel und Steuertrieb nach den Marken ein. Drehen Sie den Motor zwei volle Umdrehungen von Hand und prüfen Sie die Marken noch einmal. Stellen Sie das Ventilspiel ein. Bauen Sie alles andere mit neuen Dichtungen an.
+w Wechseln Sie Öl und Filter, weil Wasser hineingekommen sein kann. Füllen Sie Kühlmittel ein und entlüften Sie das System. Starten Sie und beobachten Sie Öldruck, Temperatur und Lecks. Ziehen Sie die Schrauben nach der Strecke im Handbuch nach, wenn es das verlangt.
+c Die Kompression aller Zylinder liegt nah beieinander.
+c Keine Blasen im Kühlmittel, kein Wasser im Öl, kein weißer Rauch bei warmem Motor.
+c Der Kühlmittelstand bleibt über mehrere Fahrten gleich.
+c Die Temperatur bleibt normal.
+@GENERAL
+s $STANDS
+s Klemmen Sie das Massekabel der Batterie ab, bevor Sie an elektrischen Teilen, Kraftstoff oder Anlasser arbeiten.
+s Betrifft die Arbeit Bremsen, Lenkung, Fahrwerk oder Kraftstoff und ist ein Schritt nicht klar, lassen Sie sie von einer Fachkraft machen oder prüfen.
+t Schlüssel und Nüsse, die ohne Spiel passen
+t Drehmomentschlüssel
+t Rostlöser und Drahtbürste
+t Schaber aus Kunststoff oder Holz für Dichtflächen
+t Schale mit Fächern, Etiketten und Telefon für Fotos
+t Lampe
+p Das Teil selbst, vor dem Einbau mit dem alten verglichen
+p Neue Dichtungen, Splinte und selbstsichernde Muttern
+p Flüssigkeiten, die auslaufen und wieder eingefüllt werden müssen
+w Sehen Sie sich das Teil und alles an, was daran befestigt ist: welche Schrauben, Kabel, Schläuche und Gestänge dorthin führen und was es verdeckt. Machen Sie Fotos von mehreren Seiten, bevor Sie etwas lösen. Suchen Sie die Zeichnung dieser Baugruppe im Handbuch.
+w Machen Sie es sicher: Zündung aus, Motor kalt, Batterie abgeklemmt, wenn Kabel in der Nähe sind. Lassen Sie Flüssigkeiten ab, die auslaufen würden, oder klemmen Sie die Schläuche ab. Nehmen Sie zuerst Druck und Federspannung weg. Reinigen Sie den Bereich, damit kein Schmutz in offene Löcher fällt.
+w Bauen Sie ab, was im Weg ist, von außen nach innen. Kennzeichnen Sie jedes Kabel und jeden Schlauch mit Klebeband und legen Sie die Schrauben in der Reihenfolge der Arbeit in die Schale. Verschieden lange stecken Sie durch einen Karton mit dem Umriss des Teils.
+w Lösen Sie die Befestigungen des Teils. Reinigen Sie die Gewinde mit der Drahtbürste und lassen Sie Rostlöser wirken. Lösen Sie erst alle ein wenig, über Kreuz, bevor Sie eine herausnehmen. Bewegt sich eine nicht, drehen Sie sie hin und her und erwärmen Sie sie, statt mehr Kraft zu nehmen. Stützen Sie das Teil, bevor die letzte heraus ist.
+w Nehmen Sie das Teil gerade ab. Klebt es, klopfen Sie mit einem Gummihammer und suchen Sie eine versteckte Schraube. Hebeln Sie nie zwischen Dichtflächen. Merken Sie sich die Lage von Blechen, Scheiben und Dichtungen.
+w Beurteilen Sie das alte Teil: Verschleiß, Risse, Spiel, Hitzespuren. Finden Sie heraus, warum es versagt hat, sonst versagt auch das neue. Sehen Sie sich die Nachbarn an, die Sie nur jetzt erreichen: Dichtringe, Lager, Schläuche.
+w Reinigen Sie Dichtflächen und Gewinde bis auf blankes Metall, ohne sie zu zerkratzen. Vergleichen Sie das neue Teil mit dem alten, Loch für Loch, in Länge, Dicke und Anschlüssen. Drehen oder bewegen Sie es: Es muss leicht laufen.
+w Bauen Sie das neue Teil mit neuen Dichtungen ein. Ölen oder fetten Sie nur, was sich bewegt oder was das Handbuch nennt, und halten Sie Reibflächen und elektrische Kontakte trocken. Setzen Sie das Teil ohne Gewalt an und drehen Sie jede Schraube mehrere Umdrehungen von Hand ein.
+w Ziehen Sie die Schrauben über Kreuz in zwei oder drei Runden mit dem Drehmoment aus dem Handbuch an. Schrauben durch Gummibuchsen werden angezogen, wenn das Auto auf den Rädern steht. Setzen Sie neue Splinte und Sicherungsbleche ein.
+w Schließen Sie alles in umgekehrter Reihenfolge nach Ihren Fotos an. Füllen Sie Flüssigkeiten ein und entlüften Sie. Stellen Sie das Teil nach dem Handbuch ein. Zählen Sie übrige Schrauben und Werkzeuge: Es darf nichts übrig sein.
+c Nichts leckt, schleift, schlägt oder ist übrig.
+c Testen Sie die Funktion erst im Stand, dann im Schritttempo, dann auf leerer Straße.
+c Prüfen Sie Schrauben und Flüssigkeitsstände nach der ersten Fahrt noch einmal.
+c Datum, Kilometerstand und Teilenummer sind notiert.
+@GENERAL_CARE
+s $STANDS
+s Arbeiten Sie bei stehendem, kaltem Motor und abgezogenem Schlüssel, außer die Prüfung braucht einen laufenden Motor. Dann halten Sie Hände, Haare und Ärmel von Lüfter und Riemen fern.
+s Sieht etwas an Bremsen, Lenkung, Fahrwerk oder Kraftstoff nicht richtig aus, fahren Sie nicht weiter und lassen Sie es von einer Fachkraft ansehen.
+t Lampe und kleiner Spiegel
+t Tücher, Pinsel und ein Reiniger, der zum Material passt
+t Schlüssel, die ohne Spiel passen
+t Messwerkzeug passend zum Wert im Handbuch, etwa Lineal, Lehre oder Voltmeter
+t Notizbuch oder Telefon für die Werte
+p Öl, Fett oder Flüssigkeit der Sorte aus dem Handbuch
+p Kleinteile, die oft verschlissen sind: Klammern, Splinte, Dichtungen, Lampen
+w Suchen Sie das Teil und alles, was dazugehört, mit der Zeichnung im Handbuch. Sehen Sie es an, bevor Sie es reinigen: Frisches Öl, Rostwasser, Staub und blanke Scheuerstellen zeigen, wo der Fehler sitzt.
+w Reinigen Sie es, damit Sie sehen und messen können. Halten Sie Wasser und Reiniger von Lagern, elektrischen Steckern, Bremsbelägen und dem Ansaugweg fern.
+w Sehen Sie es sich mit der Lampe von allen Seiten an, mit dem Spiegel auch von hinten. Suchen Sie Risse, Verschleiß, gerissenen Gummi, lose Klammern, gescheuerte Kabel und Lecks. Vergleichen Sie die linke mit der rechten Seite des Autos.
+w Bewegen Sie es von Hand: drücken, ziehen, drehen, rütteln. Es muss sich leicht und gleichmäßig über den ganzen Weg bewegen, ohne Spiel, Kratzen oder Geräusch. Ziehen Sie lose Befestigungen mit dem Drehmoment aus dem Handbuch an.
+w Messen Sie, wofür das Handbuch einen Wert nennt, bei der Temperatur und in der Stellung, die es verlangt. Messen Sie zweimal und schreiben Sie den Wert mit Datum auf. Ein Wert, der sich seit dem letzten Mal stark geändert hat, sagt mehr als einer knapp an der Grenze.
+w Stellen Sie in kleinen Schritten nach, wenn der Wert außerhalb liegt. Lösen Sie die Kontermutter, drehen Sie die Einstellung, ziehen Sie die Kontermutter an, während Sie die Einstellung halten, und messen Sie noch einmal.
+w Schmieren Sie, was sich bewegt, mit Öl oder Fett aus dem Handbuch, wenig und nur im Gelenk. Bewegen Sie es mehrmals und wischen Sie den Rest ab. Füllen Sie Flüssigkeiten langsam bis zur oberen Marke auf, mit derselben Sorte wie vorher.
+w Entscheiden Sie: gut, beobachten oder vor der nächsten Fahrt erneuern. Testen Sie die Funktion im Stand und dann auf einer kurzen Fahrt.
+c Das Teil arbeitet über den ganzen Weg, ohne Geräusch und Lecks.
+c Jeder Wert ist aufgeschrieben und liegt im Bereich des Handbuchs.
+c Kein Tuch, Werkzeug oder Deckel ist übrig.

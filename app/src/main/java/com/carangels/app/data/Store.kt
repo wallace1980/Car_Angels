@@ -30,9 +30,9 @@ enum class CarPlan(override val limit: Int, override val product: Product? = nul
     INCLUDED(2), PLUS(10, Product.CARS_10), MAX(UNLIMITED, Product.CARS_UNLIMITED, Product.CARS_UPGRADE)
 }
 
-/** How many reference documents the garage can hold, over all cars together. */
+/** How many reference documents each car can have. */
 enum class DocumentPlan(override val limit: Int, override val product: Product? = null, override val upgrade: Product? = null) : Plan {
-    INCLUDED(50), PLUS(100, Product.DOCUMENTS_100), MAX(200, Product.DOCUMENTS_200, Product.DOCUMENTS_UPGRADE)
+    INCLUDED(70), PLUS(150, Product.DOCUMENTS_150), MAX(500, Product.DOCUMENTS_500, Product.DOCUMENTS_UPGRADE)
 }
 
 /** How many conversations with the assistant are stored, over all cars together. */

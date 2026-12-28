@@ -76,6 +76,17 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import com.carangels.app.data.Note
+import com.carangels.app.guide.ServiceNotes
+import com.carangels.app.service.ServicePlan
 import com.carangels.app.service.Due
 import com.carangels.app.service.FindStep
 import com.carangels.app.service.DueState
@@ -309,7 +320,28 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     var deleting by remember { mutableStateOf<ServiceItem?>(null) }
     var viewing by remember { mutableStateOf<ServiceWithRecords?>(null) }
     var removing by remember { mutableStateOf<ServiceRecord?>(null) }
+    var note by remember { mutableStateOf<Note?>(null) }
+    var needsModel by remember { mutableStateOf(false) }
+    val noteStates by viewModel.noteStates.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    fun writeNote(item: ServiceItem) = if (modelReady) viewModel.writeNote(item) else needsModel = true
+
+    /** The note of a service on a tap. When there is none, it is written first. */
+    fun openNote(service: ServiceWithRecords) {
+        if (service.note != null) note = service.note else if (noteStates[service.item.id].let { it == null || it is ServiceNotes.State.Failed }) writeNote(service.item)
+    }
+
+    // A note opens as soon as it is written, when the owner still waits for it here.
+    val awaited = viewModel.awaited
+    val written = awaited?.let { (id, before) -> state.plan.find { it.service.item.id == id }?.service?.note?.takeIf { it.id != before } }
+    LaunchedEffect(written?.id) {
+        if (written != null) {
+            note = written
+            viewModel.awaited = null
+        }
+    }
+    DisposableEffect(Unit) { onDispose { viewModel.awaited = null } }
 
     Panel(R.string.find_title) {
         Text(stringResource(R.string.find_body))
@@ -324,6 +356,7 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                 when (step) {
                     FindStep.Choosing -> stringResource(R.string.find_looking)
                     is FindStep.Reading -> stringResource(R.string.find_reading, step.page, step.pages, step.source)
+                    is FindStep.Missing -> stringResource(R.string.find_missing, stringResource(step.job.title))
                     FindStep.SearchingWeb -> stringResource(R.string.web_searching)
                     FindStep.Translating -> stringResource(R.string.find_ordering)
                 },
@@ -347,11 +380,24 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
         OutlinedButton({ adding = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.service_add)) }
     }
 
-    if (state.plan.isNotEmpty()) TimetablePanel(state, onOpen = { logging = it })
+    if (state.plan.isNotEmpty()) {
+        TimetablePanel(state, onOpen = ::openNote)
+        Panel(R.string.diy_title) {
+            val ready = state.plan.count { it.service.note != null }
+            Text(stringResource(R.string.diy_body, ready, state.plan.size))
+            LinearProgressIndicator({ ready.toFloat() / state.plan.size }, Modifier.fillMaxWidth())
+            val waiting = state.plan.any { it.service.note == null && noteStates[it.service.item.id].let { state -> state == null || state is ServiceNotes.State.Failed } }
+            if (waiting) OutlinedButton({ if (modelReady) viewModel.writeMissingNotes() else needsModel = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.diy_all)) }
+        }
+    }
 
-    state.plan.forEach { due ->
+    val ordered = ServicePlan.byImportance(state.plan)
+    val essentials = ordered.count { ServicePlan.isEssential(it.service.item.title) }
+    ordered.forEachIndexed { index, due ->
         val item = due.service.item
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest)) {
+        // One heading is enough when all services are of one kind.
+        if (index == 0 && essentials > 0) GroupTitle(R.string.service_group_essential) else if (index == essentials && index > 0) GroupTitle(R.string.service_group_other)
+        Card(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (due.service.note != null) R.string.diy_open else R.string.diy_write)) { openNote(due.service) }, colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest)) {
             Column(Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(item.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -359,6 +405,7 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                     IconButton({ deleting = item }) { Icon(Icons.Default.Delete, stringResource(R.string.models_delete, item.title)) }
                 }
                 Text(intervalText(item.everyKm, item.everyMonths, unit))
+                if (item.usual) Text(stringResource(R.string.service_usual), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 StateLabel(due.state)
                 if (due.state != DueState.NEVER_LOGGED) Meter(due.state, due.used)
                 Text(dueText(due, unit), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -373,8 +420,16 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                         TextButton({ removing = last }) { Text(stringResource(R.string.service_remove)) }
                     }
                 }
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                NoteProgress(noteStates[item.id], onStop = { viewModel.stopNote(item) })
+                FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    if (noteStates[item.id].let { it == null || it is ServiceNotes.State.Failed }) {
+                        FilledTonalButton({ openNote(due.service) }) {
+                            Icon(painterResource(R.drawable.ic_handyman), contentDescription = null, Modifier.padding(end = 8.dp).size(18.dp))
+                            Text(stringResource(if (due.service.note != null) R.string.diy_open else R.string.diy_write))
+                        }
+                    }
                     OutlinedButton({ logging = item }) { Text(stringResource(R.string.service_done)) }
+                    if (due.service.note != null && noteStates[item.id] == null) TextButton({ writeNote(item) }) { Text(stringResource(R.string.diy_again)) }
                     if (due.service.document != null) {
                         TextButton({ viewing = due.service }) { Text(stringResource(R.string.service_source_page, item.page ?: 1)) }
                     } else if (item.url != null) {
@@ -412,6 +467,24 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
             onConfirm = { viewModel.deleteRecord(it) }, onDismiss = { removing = null },
         )
     }
+    note?.let {
+        PageViewer(
+            pictures = viewModel.pictures,
+            viewed = it.viewed(viewModel.noteFile(it)),
+            startPage = 1,
+            onOpenFile = { context.open(it, viewModel.noteFile(it)) },
+            onClose = { note = null },
+        )
+    }
+    if (needsModel) {
+        AlertDialog(
+            onDismissRequest = { needsModel = false },
+            title = { Text(stringResource(R.string.diy_no_model_title)) },
+            text = { Text(stringResource(R.string.diy_no_model_body)) },
+            confirmButton = { TextButton({ needsModel = false; onOpenModels() }) { Text(stringResource(R.string.assistant_open_engine)) } },
+            dismissButton = { TextButton({ needsModel = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     viewing?.let { service ->
         val document = service.document ?: return@let
         PageViewer(
@@ -424,9 +497,35 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
     }
 }
 
+@Composable
+private fun GroupTitle(@StringRes title: Int) {
+    Text(stringResource(title), Modifier.fillMaxWidth().padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+}
+
+/** What the note of a service is doing, while it is being written or after it failed. */
+@Composable
+private fun NoteProgress(state: ServiceNotes.State?, onStop: () -> Unit) {
+    when (state) {
+        null -> Unit
+        is ServiceNotes.State.Failed -> Text(stringResource(R.string.diy_failed, explain(state.reason)), color = MaterialTheme.colorScheme.error)
+        else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
+                if (state is ServiceNotes.State.Writing) {
+                    Text(stringResource(R.string.diy_writing, (state.done + 1).coerceAtMost(state.all), state.all), style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator({ (state.done + 0.5f) / (state.all + 0.5f) }, Modifier.fillMaxWidth())
+                } else {
+                    Text(stringResource(R.string.diy_waiting), style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+            }
+            TextButton(onStop) { Text(stringResource(R.string.assistant_stop)) }
+        }
+    }
+}
+
 /** All coming services in one table, by distance or by date. */
 @Composable
-private fun TimetablePanel(state: ServiceViewModel.State, onOpen: (ServiceItem) -> Unit) {
+private fun TimetablePanel(state: ServiceViewModel.State, onOpen: (ServiceWithRecords) -> Unit) {
     var byDate by rememberSaveable { mutableStateOf(false) }
     val table = (if (byDate) state.byDate else state.byDistance) ?: state.byDate ?: state.byDistance
     Panel(R.string.timetable_title) {

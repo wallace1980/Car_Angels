@@ -26,7 +26,7 @@ class StoreTest {
     @Test fun withoutAPurchaseEverythingIsAtTheFreeLevel() {
         val store = store()
         assertEquals(2, store.cars.active.value.limit)
-        assertEquals(50, store.documents.active.value.limit)
+        assertEquals(70, store.documents.active.value.limit)
         assertEquals(5, store.conversations.active.value.limit)
         assertEquals(1, store.siteScans.value)
         assertEquals(Product.CARS_10, store.cars.productFor(CarPlan.PLUS))
@@ -50,7 +50,7 @@ class StoreTest {
 
     @Test fun aRefundClosesTheLevel() {
         val store = store()
-        store.setOwned(setOf(Product.CARS_10, Product.CARS_UPGRADE, Product.DOCUMENTS_200), complete = true)
+        store.setOwned(setOf(Product.CARS_10, Product.CARS_UPGRADE, Product.DOCUMENTS_500), complete = true)
         assertEquals(CarPlan.MAX, store.cars.active.value)
         assertEquals("Nothing cheaper is offered below the best level", null, store.documents.productFor(DocumentPlan.PLUS))
 

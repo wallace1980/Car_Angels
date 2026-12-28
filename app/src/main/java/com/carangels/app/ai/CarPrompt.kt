@@ -11,6 +11,9 @@ import com.carangels.app.data.FoundPage
 import com.carangels.app.data.HomeCountry
 import com.carangels.app.data.VideoReader
 import com.carangels.app.data.WebPage
+import com.carangels.app.data.PageSearch
+import com.carangels.app.guide.Procedures
+import com.carangels.app.notes.StepAction
 import com.carangels.app.notes.ValueCheck
 import java.util.Locale
 
@@ -19,7 +22,8 @@ object CarPrompt {
     private const val MAX_TITLES = 20
     private const val MAX_PAIRS = 2
     private const val MAX_FAULTS = 5
-    private const val MAX_OLD_MESSAGE = 600
+    private const val MAX_OLD_MESSAGE = 500
+    private const val MAX_LAST_MESSAGE = 1400
     private const val MAX_FACT_QUESTION = 100
 
     private val FACT = Regex(
@@ -35,6 +39,68 @@ object CarPrompt {
             """tun|machen|mache|schritte|anleitung|ursachen?|problem|wenn|wechseln|reparieren)(?![\p{L}])""",
         RegexOption.IGNORE_CASE,
     )
+
+    /** What the owner wants, which decides how the answer is written. */
+    enum class Kind {
+        /** One value or name. */
+        FACT,
+
+        /** Something does not work. */
+        FAULT,
+
+        /** Work to do. The answer is a job card, see [com.carangels.app.guide.JobGuide]. */
+        JOB,
+        OTHER,
+    }
+
+    private val FAULT = Regex(
+        """(?<!\p{L})(?:noise|noisy|leak|smok|vibrat|shak|overheat|stall|misfir|squeal|squeak|rattl|knock(?:s|ing)|hesitat|slip(?:s|ping)|stuck|broken|fault|problem|wrong|rough|surg|""" +
+            """(?:does|do|will|is|are|has|have)(?: not|n['’]t)|won['’]t|why|hard to start|loses? (?:power|oil|coolant|water|pressure)|""" +
+            """bruit|fuit|fum[ée]e|vibr|surchauff|cal(?:e|er)(?!\p{L})|broute|panne|défaut|problème|pourquoi|ne \p{L}+(?: \p{L}+)? (?:pas|plus)|n['’]\p{L}+ (?:pas|plus)|perd (?:de |du )|patine|grince|""" +
+            """ruido|fuga|pierde|humo|vibra|calienta|avería|falla|problema|por qué|no (?:arranca|funciona|carga|frena|enciende|entra)|patina|chirr|""" +
+            """rumor|perdit|perde|fum[oa](?!\p{L})|surriscald|guast|difett|perché|non (?:parte|funziona|carica|frena|si accende|entra)|slitta|cigol|""" +
+            """geräusch|undicht|leckt|verliert|rauch|qualm|überhitz|ruckel|defekt|kaputt|fehler|warum|wieso|springt \p{L}* ?(?:nicht|schlecht)|(?:läuft|geht|lädt|funktioniert|bremst|zündet)(?: \p{L}+)? (?:nicht|unrund)|rutscht|quietsch|klopft|klappert)""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** Questions that start like this want an explanation or a yes or no, also when they name some work. */
+    private val EXPLAIN = Regex(
+        """^\W*(?:where|who|is|are|should|may|must|do i (?:need|have)|does|explain|où|qui|est-ce que je (?:dois|peux)|faut-il|dois-je|peut-on|expliqu|dónde|quién|debo|tengo que|es |explic|dove|chi|devo|è |spiega|wo |wer|muss|soll|darf|ist|erklär)(?!\p{L}* how)""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val HOW = Regex("""(?<!\p{L})(?:how (?:to|do|can|should|would)|steps?|procedures?|instructions?|comment|étapes?|procédures?|marche à suivre|cómo|como|pasos|procedimiento|come (?:si|devo|posso|faccio)|passaggi|procedura|wie|schritte|anleitung)(?!\p{L})""", RegexOption.IGNORE_CASE)
+
+    /** Work that [StepAction] has no picture for. */
+    private val WORKING = Regex("""(?<!\p{L})(?:adjust|repair|rebuild|overhaul|restor|dismantl|align|synchroni|ajust|régl|répar|rénov|remis|repar|reconstru|regol|ripar|revision|einstell|justier|reparier|überhol|instandsetz|zerleg)|einstell""", RegexOption.IGNORE_CASE)
+
+    fun kind(question: String): Kind {
+        if (asksForFact(question)) return Kind.FACT
+        // "What do you mean in step 4?" goes on with a job card and does not want it again.
+        if (STEP_NUMBER.containsMatchIn(question)) return Kind.OTHER
+        if (FAULT.containsMatchIn(question)) return Kind.FAULT
+        val action = StepAction.of(question)
+        val works = WORKING.containsMatchIn(question) || HOW.containsMatchIn(question) || action !in setOf(StepAction.OTHER, StepAction.DRIVE, StepAction.WAIT)
+        val known = Procedures.of(question) != null || !PageSearch.forQuestion(VAGUE.replace(question, " ")).isEmpty
+        return if (works && known && !EXPLAIN.containsMatchIn(question)) Kind.JOB else Kind.OTHER
+    }
+
+    /** "How do I do the other side?" names no part. Only the question before it tells which one. */
+    private val VAGUE = Regex(
+        """(?<!\p{L})(?:it|them|this|that|one|ones|other|same|again|next|first|last|new|old|left|right|front|rear|side|part|parts|job|jobs|step|steps|thing|procedure|instructions?|by|myself|alone|start|begin|and|then|put|take|back|together|apart|refit|fit|reassemble|dismantle|open|close|tighten|loosen|undo|torque|""" +
+            """et|(?:re|dé)?monter|(?:re|dé)?poser|serrer|desserrer|ouvrir|fermer|couple|y|montar|desmontar|quitar|poner|apretar|aflojar|abrir|cerrar|par|e|(?:ri|s)?montare|togliere|mettere|serrare|allentare|aprire|chiudere|coppia|""" +
+            """und|dann|(?:ein|aus|ab|an|zusammen)bauen|(?:de)?montieren|anziehen|lösen|öffnen|schließen|drehmoment|""" +
+            """autre|même|encore|suivante?|gauche|droite?|avant|arrière|côté|pièces?|travail|étapes?|procédures?|commencer|tout|seule?|""" +
+            """otr[oa]s?|mism[oa]|siguiente|izquierd[oa]|derech[oa]|delanter[oa]s?|traser[oa]s?|lado|piezas?|trabajo|pasos?|procedimiento|empezar|sol[oa]|""" +
+            """altr[oaie]|stess[oa]|prossim[oa]|sinistr[oa]|destr[oa]|anteriori?|posteriori?|lato|pezz[oi]|lavoro|passaggi|procedura|iniziare|""" +
+            """andere[rnms]?|gleiche[rnms]?|nächste[rnms]?|linke[rnms]?|rechte[rnms]?|vorne?|hinten|seite|teile?|arbeit|schritte|anleitung|anfangen|selbst|allein)(?!\p{L})""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val STEP_NUMBER = Regex("""(?<!\p{L})(?:steps?|étapes?|pasos?|pass[oi]|passaggi[o]?|schritt(?:e|s)?|punto|point|punkt)\s*(?:n[°ºo.]\s*)?(\d{1,2})(?!\d)""", RegexOption.IGNORE_CASE)
+
+    /** What to look up. "And at the rear?" says too little without the question before it. */
+    fun searchWords(question: String, before: String?): String =
+        if (before != null && (STEP_NUMBER.containsMatchIn(question) || PageSearch.forQuestion(question).size < 2 && kind(question) != Kind.JOB)) "$before $question" else question
 
     /** Whether [question] is about one value or name, such as "Which oil does it need?", and not about a job. */
     fun asksForFact(question: String): Boolean {
@@ -74,6 +140,7 @@ object CarPrompt {
      * @param faults faults from the last official inspection that are not fixed yet
      * @param language what the app shows, and so what the assistant writes
      * @param fact true when the owner only asks for a fact, see [asksForFact]
+     * @param step true when the owner asks about one step, see [stepOf]
      * @param specLabel the spec's name in the user's language
      */
     fun instructions(
@@ -83,6 +150,7 @@ object CarPrompt {
         faults: List<String> = emptyList(),
         language: AppLanguage = AppLanguage.ENGLISH,
         fact: Boolean = false,
+        step: Boolean = false,
         specLabel: (CarSpec) -> String,
     ): String = buildString {
         appendLine("You are an experienced mechanic who guides the owner of one collector car through work on it with their own hands. Write like a good workshop manual: exact, practical, in working order. No general advice.")
@@ -91,6 +159,12 @@ object CarPrompt {
         if (fact) {
             // Small models fill in the templates for a job even when they are only asked for one value.
             appendLine("The owner asks for a fact. Answer in one to three full sentences: name the part, give the value and cite the excerpt. When several values answer the question, write one line for each. No headings, no tables, no steps.")
+        } else if (step) {
+            appendLine("The owner is at the car with a job card and does not understand one step of it. Explain only this step, in more detail than the card:")
+            appendLine("First one or two sentences: what this step is for, where the part is and how to recognise it.")
+            appendLine("Then a numbered list of four to eight lines. Each line is one movement of the hand: what to take hold of, which tool, which way to push or turn it, and what the owner sees, feels or hears when it is right.")
+            appendLine("Then one or two sentences: what usually goes wrong here, and what to do then.")
+            appendLine("Do not repeat the sentences of the card and do not explain the other steps. No headings, no tables.")
         } else {
             appendLine("When the owner wants to do a job, write four parts. Translate the titles to ${language.englishName} and write nothing else on the line of a title:")
             appendLine("## Preparation")
@@ -139,11 +213,12 @@ object CarPrompt {
      *
      * @param web pages found by web research, or null when the owner left it off
      * @param looksAt the numbers of the pages the model gets as pictures, in the same order
+     * @param step the step the question is about, see [stepOf]
      */
-    fun question(question: String, pages: List<FoundPage>, web: List<WebPage>? = null, looksAt: List<Int> = emptyList()): String = buildString {
+    fun question(question: String, pages: List<FoundPage>, web: List<WebPage>? = null, looksAt: List<Int> = emptyList(), step: String? = null): String = buildString {
         if (looksAt.isNotEmpty()) appendLine("The pictures above show ${looksAt.joinToString(" and ") { "[$it]" }}. Use what you see in them.").appendLine()
         if (pages.isEmpty()) {
-            appendLine("(No page in the owner's documents matches this question. If it is about repair or maintenance, say so first.)")
+            appendLine("(No page in the owner's documents matches this question. Say first in one sentence that the documents have no page about it.)")
         } else {
             appendLine("Excerpts from the owner's documents:")
             pages.forEachIndexed { index, found ->
@@ -168,16 +243,55 @@ object CarPrompt {
             }
         }
         appendLine()
+        if (step != null) appendLine("The step of the job card that the owner asks about:\n$step\n")
         append("Question: $question")
     }
 
-    /** The latest complete question-and-answer pairs, shortened to fit a phone model's memory. */
-    fun history(messages: List<ChatMessage>, pairs: Int = MAX_PAIRS): List<ChatMessage> =
+    /**
+     * The latest complete question-and-answer pairs, shortened to fit a phone model's memory.
+     *
+     * @param question the new one. When it names a step, that step is what remains of the last answer.
+     */
+    fun history(messages: List<ChatMessage>, pairs: Int = MAX_PAIRS, question: String = ""): List<ChatMessage> =
         messages.zipWithNext()
             .filter { (first, second) -> first.role == ChatRole.OWNER && second.role == ChatRole.ASSISTANT }
-            .takeLast(pairs)
+            .let { all -> (cardOf(messages, question)?.let { card -> all.filter { it.second.id == card.id } } ?: all).takeLast(pairs) }
             .flatMap { it.toList() }
-            .map { it.copy(text = ValueCheck.replaceMarked(it.text, "(see the manual)").take(MAX_OLD_MESSAGE)) }
+            .let { all ->
+                all.mapIndexed { index, it ->
+                    val text = ValueCheck.replaceMarked(it.text, "(see the manual)")
+                    val last = index == all.lastIndex
+                    it.copy(text = (if (last) step(text, question) else null) ?: text.take(if (last) MAX_LAST_MESSAGE else MAX_OLD_MESSAGE))
+                }
+            }
+
+    /** The step that [question] names, as the job card in this conversation has it, or null when it names none. */
+    fun stepOf(messages: List<ChatMessage>, question: String): String? =
+        cardOf(messages, question)?.let { card -> steps(card.text).first { it.first == stepNumber(question) }.second.trim() }?.let { ValueCheck.replaceMarked(it, "(see the manual)") }
+
+    /** The question that led to the job card with the step that [question] names. */
+    fun jobOf(messages: List<ChatMessage>, question: String): String? =
+        cardOf(messages, question)?.let { card -> messages.takeWhile { it.id != card.id }.lastOrNull { it.role == ChatRole.OWNER }?.text }
+
+    /** The latest answer with a step of this number. A job card, which has a title, goes before an explanation of one of its steps. */
+    private fun cardOf(messages: List<ChatMessage>, question: String): ChatMessage? {
+        val number = stepNumber(question) ?: return null
+        val answers = messages.filter { it.role == ChatRole.ASSISTANT && steps(it.text).any { step -> step.first == number } }
+        return answers.lastOrNull { it.text.startsWith("#") } ?: answers.lastOrNull()
+    }
+
+    private fun stepNumber(question: String): Int? = STEP_NUMBER.find(question)?.groupValues?.get(1)?.toInt()
+
+    private val NUMBERED = Regex("""^\s*(\d{1,2})[.)]\s""")
+    private fun steps(answer: String): List<Pair<Int, String>> = answer.lines().mapNotNull { line -> NUMBERED.find(line)?.let { it.groupValues[1].toInt() to line } }
+
+    /** The step of [answer] that [question] names, with the ones around it. */
+    private fun step(answer: String, question: String): String? {
+        val number = stepNumber(question) ?: return null
+        val steps = steps(answer)
+        if (steps.none { it.first == number }) return null
+        return steps.filter { it.first in number - 1..number + 1 }.joinToString("\n") { it.second }.take(MAX_LAST_MESSAGE)
+    }
 
     private fun StringBuilder.line(label: String, value: String) {
         if (value.isNotBlank()) appendLine("- $label: $value")

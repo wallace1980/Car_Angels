@@ -78,6 +78,7 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
     var addingSite by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<CarDocument?>(null) }
     var renaming by remember { mutableStateOf<CarDocument?>(null) }
+    var only by rememberSaveable { mutableStateOf<Readiness?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         if (viewModel.importing) {
@@ -117,8 +118,11 @@ fun DocumentsTab(viewModel: CarViewModel, onOpenStore: () -> Unit) {
                         AddButton(R.string.website_add) { addingSite = true }
                     }
                 }
+                if (documents.isNotEmpty()) item { ReadinessBar(documents, only, onOnly = { only = it }) }
                 items(webSites, key = { it.id }) { WebSiteRow(it, viewModel, onOpenStore) }
-                items(documents, key = { it.id }) { document ->
+                // A kind without documents left shows all of them again.
+                val shown = documents.filter { it.readiness == only }.ifEmpty { documents }
+                items(shown, key = { it.id }) { document ->
                     val file = viewModel.file(document)
                     DocumentRow(document, file, viewModel.pictures, study?.takeIf { it.documentId == document.id }, onOpen = { context.open(document, file) }, onRename = { renaming = document }, onDelete = { deleting = document }, modifier = Modifier.animateItem())
                 }

@@ -1,5 +1,6 @@
 package com.carangels.app.ui.car
 
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,6 +63,10 @@ import java.time.format.FormatStyle
 
 private const val PDF = "application/pdf"
 
+fun Note.viewed(file: File) = ViewedFile(title, file, DocumentKind.PDF, pageCount)
+
+fun Context.open(note: Note, file: File) = openFile(file, "${note.title}.pdf", PDF)
+
 /** The PDF notes written from this car's conversations. */
 @Composable
 fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
@@ -86,7 +91,7 @@ fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
                     note, file, viewModel.pictures, Modifier.animateItem(),
                     onOpen = { viewing = note },
                     onShare = { context.shareFile(file, "${note.title}.pdf", PDF) },
-                    onOpenElsewhere = { context.openFile(file, "${note.title}.pdf", PDF) },
+                    onOpenElsewhere = { context.open(note, file) },
                     onRename = { renaming = note },
                     onDelete = { deleting = note },
                 )
@@ -97,9 +102,9 @@ fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
     viewing?.let { note ->
         PageViewer(
             pictures = viewModel.pictures,
-            viewed = ViewedFile(note.title, viewModel.file(note), DocumentKind.PDF, note.pageCount),
+            viewed = note.viewed(viewModel.file(note)),
             startPage = 1,
-            onOpenFile = { context.openFile(viewModel.file(note), "${note.title}.pdf", PDF) },
+            onOpenFile = { context.open(note, viewModel.file(note)) },
             onClose = { viewing = null },
         )
     }

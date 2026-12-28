@@ -13,7 +13,8 @@ import java.util.Locale
 
 /**
  * The languages of the app. To add one: add it here, translate `values/strings.xml` into a new `values-xx` folder, add
- * the language to `localeFilters` in `app/build.gradle.kts`, and add its workshop words to `PageSearch`.
+ * the language to `localeFilters` in `app/build.gradle.kts`, translate a file of `assets/procedures`, and add its workshop
+ * words to `PageSearch`, `CarJob` and the procedures.
  *
  * @param ownName shown in the list, so that everyone finds their own language
  * @param englishName used to tell the assistant which language to write

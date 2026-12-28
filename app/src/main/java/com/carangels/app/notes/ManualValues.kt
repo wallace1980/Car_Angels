@@ -49,7 +49,9 @@ class ManualValues(pages: List<String>) {
                 found += found.removeAt(found.lastIndex).let { it.copy(value = "${it.value} / ${match.value.trim()}") }
                 continue
             }
-            var name = NoteText.sentences(before).last().trim(::isEdge).replace(LAST_WORD, "").trim(::isEdge)
+            val said = NoteText.sentences(before.replace(LIST_MARK, "")).map { it.trim(::isEdge).replace(LAST_WORD, "").trim(::isEdge) }
+            // "Refit the drain plug. Torque: 34 Nm": the sentence before says what is tightened.
+            var name = if (said.size > 1 && KIND.matches(said.last())) said[said.lastIndex - 1] else said.last()
             // "Lower the car, then tighten the nuts to": the last part says what the value is for.
             if (name.length > MAX_NAME) name = name.substringAfterLast(", ")
             // "Tighten the union to 14 Nm and the bleed nipple to 9 Nm"
@@ -70,8 +72,18 @@ class ManualValues(pages: List<String>) {
 
     private companion object {
         const val MAX_NAME = 70
+
+        /** "5. Refill" and "(b) Refill" */
+        val LIST_MARK = Regex("""^\s*(?:\d{1,2}[.)]|\(?[a-z]\))\s+""")
         const val MAX_NAMES = 3
         val LINK = Regex("""^(?:(?:and|then|et|puis|y|luego|e|poi|und|dann)\s)+(?:(?:the|le|la|les|el|los|las|il|i|gli|der|die|das|den)\s)?""")
+
+        /** Names that do not say of what. */
+        val KIND = Regex(
+            """(?:tightening )?torque|tighten|capacity|quantity|clearance|gap|pressure|couple(?: de serrage)?|serrage|serrer|capacité|quantité|contenance|jeu|pression|par(?: de apriete)?|apretar|capacidad|cantidad|holgura|presión|""" +
+                """coppia(?: di serraggio)?|serrare|capacità|quantità|gioco|pressione|(?:anzugs|dreh)moment|anziehen|füllmenge|menge|spiel|druck""",
+            RegexOption.IGNORE_CASE,
+        )
 
         /** "Minimum disc thickness is", "Tighten the plug to". */
         val LAST_WORD = Regex("""\s(?:is|to|at|of|for|with|about|est de|est|à|a|de|pour|es de|es|para|è di|è|di|per|beträgt|ist|mit|auf|von|für)$""", RegexOption.IGNORE_CASE)

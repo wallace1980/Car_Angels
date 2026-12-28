@@ -36,4 +36,9 @@ class ValueCheckTest {
         assertEquals(listOf("Caliper bolts", "Wheel nuts"), Sketches.of(answer).filterIsInstance<Sketch.Torques>().single().rows.map { it.name })
         assertTrue("200" !in ValueCheck.replaceMarked(answer, "?"))
     }
+
+    @Test fun `a value written as a formula is checked too`() {
+        assertEquals("Tighten to 20 Nm ⚠ and then 70 Nm.", check.mark("Tighten to $20 \\text{ Nm}$ and then $70\\text{ Nm}$."))
+        assertEquals("| Oil_filter | 8.5 litres |", check.mark("| Oil\\_filter | $8.5 \\mathrm{litres}$ |"))
+    }
 }

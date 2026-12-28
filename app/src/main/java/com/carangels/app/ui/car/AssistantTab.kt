@@ -236,7 +236,11 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
             if (draft != null) {
                 item {
                     val waiting = if (viewModel.searchingWeb) R.string.web_searching else R.string.assistant_thinking
-                    if (draft.isBlank()) Waiting(stringResource(waiting)) else Bubble(draft, fromOwner = false)
+                    val part = viewModel.guideStep?.let { (done, all) -> stringResource(R.string.guide_writing, (done + 1).coerceAtMost(all), all) }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (draft.isNotBlank()) Bubble(draft, fromOwner = false)
+                        if (draft.isBlank() || part != null) Waiting(part ?: stringResource(waiting))
+                    }
                 }
             }
             items(messages.asReversed(), key = { it.id }) { message ->

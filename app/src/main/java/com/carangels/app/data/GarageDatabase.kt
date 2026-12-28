@@ -25,9 +25,9 @@ import java.time.LocalDate
         ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
         SiteFile::class, Note::class, MessagePicture::class,
     ],
-    version = 5,
+    version = 6,
     // Room writes these itself because they only add tables or columns. 2 to 3 changes data, so it is written by hand.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
 )
 @TypeConverters(Dates::class)
 abstract class GarageDatabase : RoomDatabase() {
@@ -109,19 +109,16 @@ abstract class GarageDao {
     @Query("SELECT * FROM documents WHERE carId = :carId ORDER BY addedAt DESC")
     abstract fun observeDocuments(carId: String): Flow<List<CarDocument>>
 
-    @Query("SELECT COUNT(*) FROM documents")
-    abstract fun observeDocumentCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM documents")
-    protected abstract suspend fun documentCount(): Int
+    @Query("SELECT COUNT(*) FROM documents WHERE carId = :carId")
+    protected abstract suspend fun documentCount(carId: String): Int
 
     @Insert
     protected abstract suspend fun insertDocument(document: CarDocument)
 
-    /** Returns false, and adds nothing, when the garage already holds [limit] documents. */
+    /** Returns false, and adds nothing, when the car already has [limit] documents. */
     @Transaction
     open suspend fun addDocument(document: CarDocument, limit: Int): Boolean {
-        if (documentCount() >= limit) return false
+        if (documentCount(document.carId) >= limit) return false
         insertDocument(document)
         return true
     }
@@ -185,11 +182,12 @@ abstract class GarageDao {
         insertPage(page)
     }
 
-    @Query(
-        "SELECT pages.* FROM pages JOIN page_index ON pages.id = page_index.rowid " +
-            "WHERE page_index MATCH :match AND pages.carId = :carId LIMIT 3000",
-    )
-    abstract suspend fun findPages(carId: String, match: String): List<DocumentPage>
+    /** Only the numbers of the pages, so a car with hundreds of manuals can be searched without loading them all. */
+    @Query("SELECT pages.id FROM pages JOIN page_index ON pages.id = page_index.rowid WHERE page_index MATCH :match AND pages.carId = :carId")
+    abstract suspend fun findPageIds(carId: String, match: String): List<Long>
+
+    @Query("SELECT * FROM pages WHERE id IN (:ids)")
+    abstract suspend fun pages(ids: List<Long>): List<DocumentPage>
 
     // Websites
 

@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 /**
  * The coming services as a table: one row for each job, one column for each stop at the workshop.
  *
- * @param rows in the order of [ServicePlan]
+ * @param rows in the order of the plan it was made from
  */
 class Timetable(val columns: List<Column>, val rows: List<Row>) {
     /** @param distance at the stop, in the unit of the car, or null in a table by date */

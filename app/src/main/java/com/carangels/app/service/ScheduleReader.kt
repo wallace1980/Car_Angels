@@ -46,12 +46,16 @@ object ScheduleReader {
     private const val MAX_TITLE = 80
     private const val MAX_JOBS_BELOW = 30
 
+    /** How many sentences later "it" can still mean the part. */
+    private const val FAR = 3
+
     /** How much a page looks like a service schedule. 0 when it says nothing about intervals. */
     fun score(text: String): Int {
         val lines = text.lines()
-        val intervals = lines.count { line -> intervalsIn(line).isNotEmpty() && (EVERY.containsMatchIn(line) || SERVICE.containsMatchIn(line) || headings(line) != null) }
+        val headings = lines.indices.map { chart(lines, it) != null }
+        val intervals = lines.indices.count { intervalsIn(lines[it]).isNotEmpty() && (EVERY.containsMatchIn(lines[it]) || SERVICE.containsMatchIn(lines[it]) || headings[it]) }
         // A chart prints the distances without their unit beside them.
-        val charts = lines.count { headings(it) != null }
+        val charts = headings.count { it }
         if (intervals + charts == 0) return 0
         return intervals * 3 + charts * 6 + lines.count { JOB.containsMatchIn(it) }.coerceAtMost(20) + if (SERVICE.containsMatchIn(text)) 4 else 0
     }
@@ -59,20 +63,27 @@ object ScheduleReader {
     /** Jobs in the language of the page. */
     fun read(text: String): List<ServiceText.Task> {
         val found = mutableListOf<ServiceText.Task>()
-        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        var columns: List<Int>? = null // In kilometres.
+        val lines = joined(text.lines().map { it.trim() }.filter { it.isNotEmpty() })
+        val letters = Letters.of(text)
+        var columns: Chart? = null
+        var months: List<Int>? = null
         var below: Interval? = null
         var count = 0
-        for (line in lines) {
-            val chart = headings(line)
+        for ((index, line) in lines.withIndex()) {
+            val cells = line.split(PageLayout.CELL).map { it.trim() }
+            monthsRow(cells)?.let { months = it }
+            val chart = chart(lines, index)
             if (chart != null) {
                 columns = chart
                 below = null
                 continue
             }
-            val cells = line.split(PageLayout.CELL).map { it.trim() }
-            if (columns != null && cells.size == columns.size + 1) {
-                fromChart(cells, columns)?.let { found += it; continue }
+            if (columns != null && cells.size == columns.km.size + columns.lead) {
+                val rows = fromChart(cells, columns, months?.takeIf { it.size == columns.km.size }, letters)
+                if (rows.isNotEmpty()) {
+                    found += rows
+                    continue
+                }
             }
             val intervals = intervalsIn(line)
             if (intervals.isNotEmpty()) {
@@ -90,7 +101,7 @@ object ScheduleReader {
             val title = clean(line.substringBefore(PageLayout.CELL))
             if (JOB.containsMatchIn(title) && title.length <= MAX_TITLE * 2) found += task(title, heading)
         }
-        return join(found.filter { isJob(it.title) })
+        return join(found.filter { isJob(it.title) || CarJob.of(it.title) != null && !CHAT.containsMatchIn(it.title) })
     }
 
     /** Someone tells a story, as in forums. */
@@ -105,36 +116,123 @@ object ScheduleReader {
     /** Whether a text names something to do, such as "Change the engine oil" or "Front wheel bearings". */
     fun isJob(title: String): Boolean {
         val words = title.split(Regex("\\s+"))
-        if (words.size > MAX_WORDS || CHAT.containsMatchIn(title) || NO_WORK.containsMatchIn(title) || ANY_WORK.matches(title.trim()) || INTERVAL_WORD.containsMatchIn(title) || NEW_SENTENCE.containsMatchIn(title)) return false
+        if (words.size > MAX_WORDS || '?' in title || CHAT.containsMatchIn(title) || NO_WORK.containsMatchIn(title) || ANY_WORK.matches(title.trim()) || INTERVAL_WORD.containsMatchIn(title) || NEW_SENTENCE.containsMatchIn(title)) return false
         return words.size <= SHORT || JOB.containsMatchIn(words.take(4).joinToString(" "))
     }
 
     /** "Every", or a table row that starts with the job. */
     private val EVERY_OR_ROW = listOf(EVERY, Regex(Regex.escape(PageLayout.CELL)), Regex(":"), WORDS[0].first, WORDS[1].first, WORDS[2].first, WORDS[3].first)
 
-    /** The distances of a chart's columns, or null when this line is no such heading. The unit may stand in the row or not at all. */
-    private fun headings(line: String): List<Int>? {
-        val cells = line.split(PageLayout.CELL).map { it.trim() }
-        val numbers = cells.mapNotNull { cell -> Regex("""^(?:$NUMBER)(?=\s*(?:$KM|$MILES)?\.?$)""", RegexOption.IGNORE_CASE).find(cell)?.value?.filter(Char::isDigit)?.toIntOrNull() }
-        if (numbers.size < 3 || numbers.size < cells.size - 1 || numbers.zipWithNext().any { (a, b) -> b <= a }) return null
-        // Many charts count in thousands: "Miles x 1000 | 3 | 6 | 9 | 12".
-        val thousands = Regex("""[x×]\s*1[ .,]?000|\bthousand|1[ .,]?000\s*(?:$KM|$MILES)""", RegexOption.IGNORE_CASE).containsMatchIn(line)
-        val scaled = if (thousands && numbers.last() <= 200) numbers.map { it * 1000 } else numbers
-        if (scaled.first() < 500 || scaled.last() > 300_000) return null
-        val miles = Regex(MILES, RegexOption.IGNORE_CASE).containsMatchIn(line)
-        val km = Regex("(?:$KM)(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn(line)
-        if (!miles && !km) return null
-        return if (miles && !km) scaled.map(DistanceUnit.MILES::toKm) else scaled
+    /**
+     * The columns of a chart.
+     *
+     * @param km the distance of each column
+     * @param lead how many cells stand before the first distance: the job, and sometimes a page number or a part
+     */
+    private class Chart(val km: List<Int>, val lead: Int)
+
+    /** A sentence that goes on in the next line, such as "Renew the fuel filter element / every 12,000 miles", is one line again. */
+    private fun joined(lines: List<String>): List<String> {
+        val result = mutableListOf<String>()
+        for (line in lines) {
+            val before = result.lastOrNull()
+            val goesOn = before != null && line.first().isLowerCase() && before.last() !in ".:;" && PageLayout.CELL !in before && PageLayout.CELL !in line &&
+                intervalsIn(before).isEmpty() && intervalsIn(line).isNotEmpty() && before.length + line.length < 220
+            if (goesOn) result[result.lastIndex] = "$before $line" else result += line
+        }
+        return result
     }
 
-    private fun fromChart(cells: List<String>, columns: List<Int>): ServiceText.Task? {
+    /** "Months | 6 | 12 | 18", the second heading of many charts. */
+    private fun monthsRow(cells: List<String>): List<Int>? {
+        if (cells.size < 4 || !Regex("(?<!\\p{L})(?:$MONTHS)(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn(cells.first())) return null
+        val numbers = cells.drop(1).map { it.toIntOrNull() ?: return null }
+        return numbers.takeIf { it.zipWithNext().all { (a, b) -> b > a } && it.last() <= ServiceText.MAX_MONTHS }
+    }
+
+    /** The heading of a chart at line [index], or null. Its unit can also stand in a line close to it. */
+    private fun chart(lines: List<String>, index: Int): Chart? {
+        val line = lines[index]
+        if (PageLayout.CELL !in line) return null
+        val near = lines.subList((index - 3).coerceAtLeast(0), (index + 2).coerceAtMost(lines.size)).filter { it.length < 160 }.joinToString(" ")
+        return headings(line, "") ?: headings(line, near)
+    }
+
+    /** @param near text around the line that may say which unit counts */
+    private fun headings(line: String, near: String): Chart? {
+        val cells = line.split(PageLayout.CELL).map { it.trim() }
+        val numbers = cells.mapNotNull { cell -> Regex("""^(?:$NUMBER)(?=\s*(?:$KM|$MILES)?\.?$)""", RegexOption.IGNORE_CASE).find(cell)?.value?.filter(Char::isDigit)?.toIntOrNull() }
+        val lead = cells.size - numbers.size
+        if (numbers.size < 3 || lead > 2 || cells.take(lead).any { it.firstOrNull()?.isDigit() == true } || numbers.zipWithNext().any { (a, b) -> b <= a }) return null
+        // Many charts count in thousands: "Miles x 1000 | 3 | 6 | 9 | 12".
+        val thousands = Regex("""[x×]\s*1[ .,]?000|\bthousand|1[ .,]?000\s*(?:$KM|$MILES)""", RegexOption.IGNORE_CASE).containsMatchIn("$near $line")
+        val scaled = if (thousands && numbers.last() <= 200) numbers.map { it * 1000 } else numbers
+        if (scaled.first() < 500 || scaled.last() > 300_000) return null
+        val miles = Regex("(?<!\\p{L})(?:$MILES)", RegexOption.IGNORE_CASE).containsMatchIn("$near $line")
+        val km = Regex("(?<!\\p{L})(?:$KM)(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn("$near $line")
+        if (!miles && !km) return null
+        return Chart(if (miles && !km) scaled.map(DistanceUnit.MILES::toKm) else scaled, lead.coerceAtLeast(1)).takeIf { lead >= 1 }
+    }
+
+    /** What the letters in a chart stand for: "R = Replace, I = Inspect". */
+    private class Letters(private val change: Set<String>, private val check: Set<String>) {
+        fun kind(cell: String): ServiceText.Kind? {
+            val parts = cell.uppercase().split('/', ' ')
+            return if (parts.any { it in change }) ServiceText.Kind.CHANGE else if (parts.any { it in check }) ServiceText.Kind.CHECK else null
+        }
+
+        companion object {
+            private val LEGEND = Regex("""(?<![\p{L}\d])(\p{Lu})\s*(?:[=:–-]|\|)\s*(\p{L}{4,}(?:\s\p{L}+)?)""")
+
+            fun of(text: String): Letters {
+                val legend = LEGEND.findAll(text).associate { it.groupValues[1] to it.groupValues[2] }
+                val change = legend.filterValues { !CarJob.isOnlyCheck(it) && !CarJob.saysNoAction(it) && Regex("(?i)chang|repl|renew|rempl|vidang|cambi|sustit|reempl|sostit|wechs|ersetz|erneu").containsMatchIn(it) }.keys
+                val check = legend.filterValues(CarJob::isOnlyCheck).keys
+                // Nearly every English chart uses these, often with the explanation on another page.
+                return if (change.isEmpty() && check.isEmpty()) Letters(setOf("R"), setOf("I")) else Letters(change, check)
+            }
+        }
+    }
+
+    /** One task, or two when a chart has a part looked at often and renewed now and then. */
+    private fun fromChart(cells: List<String>, chart: Chart, months: List<Int>?, letters: Letters): List<ServiceText.Task> {
         val title = clean(cells.first())
-        val ticked = columns.indices.filter { cells[it + 1] != PageLayout.EMPTY && TICK.matches(cells[it + 1]) }
-        if (ticked.isEmpty() || title.count(Char::isLetter) < 4) return null
-        val at = ticked.map { columns[it] }
+        val marks = cells.drop(chart.lead)
+        val ticked = marks.indices.filter { marks[it] != PageLayout.EMPTY && TICK.matches(marks[it]) }
+        if (ticked.isEmpty() || title.count(Char::isLetter) < 4) return emptyList()
         // The distance between ticks is the interval. A single tick stands for its own distance.
-        val steps = (listOf(0) + at).zipWithNext { a, b -> b - a }.drop(if (at.size > 1) 1 else 0)
-        return ServiceText.Task(short(title), steps.min(), null)
+        fun step(all: List<Int>, at: List<Int>): Int = (listOf(0) + at.map { all[it] }).zipWithNext { a, b -> b - a }.drop(if (at.size > 1) 1 else 0).min()
+        fun task(at: List<Int>, kind: ServiceText.Kind?) = ServiceText.Task(short(title), step(chart.km, at), months?.let { step(it, at) }, kind)
+        val changes = ticked.filter { letters.kind(marks[it]) == ServiceText.Kind.CHANGE }
+        return when {
+            changes.isEmpty() -> listOf(task(ticked, ServiceText.Kind.CHECK.takeIf { ticked.all { letters.kind(marks[it]) == ServiceText.Kind.CHECK } }))
+            changes.size == ticked.size -> listOf(task(ticked, ServiceText.Kind.CHANGE.takeIf { CarJob.saysNoAction(title) }))
+            else -> listOf(task(changes, ServiceText.Kind.CHANGE), task(ticked, ServiceText.Kind.CHECK))
+        }
+    }
+
+    /**
+     * The interval that a page prints for one job, also in the middle of a text: "The element should be renewed every
+     * 12,000 miles". Null when no sentence gives both.
+     */
+    fun intervalFor(job: CarJob, text: String): Interval? {
+        read(text).firstOrNull { task -> task.kind != ServiceText.Kind.CHECK && job in CarJob.all(task.title) }?.let { return Interval(it.everyKm, it.everyMonths) }
+        if (!job.isNamedIn(text)) return null
+        val sentences = text.replace(Regex("""\s*\n\s*"""), " ").split(Regex("""(?<=[.;!?])\s+(?=\p{Lu})"""))
+        // "AIR CLEANER. The paper element cannot be washed. It must be renewed every 12,000 miles." names the part before.
+        fun isAbout(index: Int): Boolean {
+            if (job.isNamedIn(sentences[index])) return true
+            if (CarJob.entries.any { it.isNamedIn(sentences[index]) } || job.isChange && !CarJob.asksForChange(sentences[index])) return false
+            val named = (index - 1 downTo maxOf(0, index - FAR)).firstOrNull { before -> CarJob.entries.any { it.isNamedIn(sentences[before]) } } ?: return false
+            return CarJob.entries.filter { it.isNamedIn(sentences[named]) } == listOf(job)
+        }
+        return sentences.filterIndexed { index, it -> it.length < 400 && !ONCE.containsMatchIn(it) && !CHAT.containsMatchIn(it) && intervalsIn(it).isNotEmpty() && isAbout(index) }.firstNotNullOfOrNull { sentence ->
+            // "Clean it every 3,000 miles and renew it every 12,000 miles": the part with the right verb counts.
+            val parts = sentence.split(Regex("""(?:,|;|\band\b|\bet\b|\by\b|\be\b|\bund\b)(?=[^\d]*\p{L}{3})""")).filter { intervalsIn(it).isNotEmpty() }
+            val fitting = if (!job.isChange) parts else parts.filterNot(CarJob::isOnlyCheck)
+            val chosen = fitting.firstOrNull { !job.isChange || !CarJob.saysNoAction(it) } ?: fitting.singleOrNull()
+            chosen?.takeIf { EVERY.containsMatchIn(it) || WORDS.any { (word, _) -> word.containsMatchIn(it) } }?.let { merge(intervalsIn(it)) }
+        }
     }
 
     private fun intervalsIn(line: String): List<Interval> {
@@ -190,7 +288,7 @@ object ScheduleReader {
 
     /** The same job can have its distance and its time in two places. */
     private fun join(tasks: List<ServiceText.Task>): List<ServiceText.Task> =
-        tasks.groupBy { it.title.lowercase() }.values.map { same ->
-            ServiceText.Task(same.first().title, same.firstNotNullOfOrNull { it.everyKm }, same.firstNotNullOfOrNull { it.everyMonths })
+        tasks.groupBy { it.title.lowercase() to it.kind }.values.map { same ->
+            ServiceText.Task(same.first().title, same.firstNotNullOfOrNull { it.everyKm }, same.firstNotNullOfOrNull { it.everyMonths }, same.first().kind)
         }
 }

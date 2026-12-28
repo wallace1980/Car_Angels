@@ -1,0 +1,859 @@
+=STANDS No trabajes nunca debajo de un coche sujeto solo por un gato. Apóyalo en borriquetas en los puntos de apoyo del manual, sobre suelo firme y llano, con las otras ruedas calzadas.
+=FIRE Los vapores de gasolina arden de forma explosiva. Trabaja fuera o con las puertas abiertas, con el motor frío, sin llamas, chispas, cigarrillos ni lámparas de bombilla caliente, y con un extintor a mano.
+=BRAKE De los frenos depende tu vida. Si un paso no está claro o una pieza no se parece a lo descrito, encarga el trabajo o su revisión a un profesional.
+=DUST Los forros de freno antiguos pueden contener amianto. Nunca soples el polvo ni lo cepilles en seco. Mójalo con limpiafrenos, recógelo con un trapo y lleva mascarilla.
+@ENGINE_OIL
+n Cambiar el aceite del motor y el filtro de aceite
+s $STANDS
+s Vacía el aceite templado, no a plena temperatura: el aceite muy caliente quema la piel.
+s El aceite usado daña la piel y contamina el agua. Lleva guantes y entrega el aceite y el filtro viejo en un punto de recogida.
+t Vaso hexagonal o llave de estrella que encaje sin holgura en el tapón de vaciado. Algunos tapones piden una llave Allen o cuadrada
+t Llave para filtros de aceite, de cinta o de cazoleta
+t Bandeja en la que quepa más que todo el aceite
+t Embudo y jarra medidora
+t Llave dinamométrica
+t Trapos sin pelusa y guantes
+p Aceite de motor del grado que indica el manual
+p Filtro de aceite con sus juntas: de rosca, o un elemento para una carcasa
+p Arandela de junta nueva para el tapón de vaciado
+w Calienta el motor unos cinco minutos y páralo. Quita el tapón de llenado para que el aceite salga bien. Levanta y asegura el coche de forma que quede horizontal.
+w Busca el tapón de vaciado en el punto más bajo del cárter de aceite. No lo confundas con el de la caja de cambios o el del puente: el cárter está atornillado debajo del motor. Pon la bandeja un poco hacia un lado, porque el aceite sale primero en arco.
+w Afloja el tapón en sentido contrario a las agujas del reloj con una herramienta sin holgura. Desenrosca los últimos hilos a mano, empujando el tapón hacia dentro, y retíralo con un gesto rápido. Deja salir el aceite al menos diez minutos, hasta que solo gotee.
+w Mira el aceite viejo y el tapón. Las virutas de metal indican cojinetes gastados, un color lechoso agua, y un olor a gasolina una mezcla rica. Limpia el tapón y su asiento en el cárter, pon una arandela nueva, enrosca varios hilos a mano y aprieta al par.
+w Pon la bandeja debajo del filtro de aceite. Un filtro de rosca se afloja en sentido contrario a las agujas del reloj con la llave para filtros. Si es un elemento en carcasa, afloja el tornillo central y saca la carcasa recta, porque está llena de aceite. Comprueba que ha salido también la junta de goma vieja: dos juntas una sobre otra se salen y el motor pierde el aceite.
+w Limpia el asiento del motor y moja la junta nueva con aceite limpio. Enrosca el filtro a mano hasta que la junta toque, y después lo que indique el filtro, normalmente otros tres cuartos de vuelta, solo a mano. Si es un elemento, cambia las juntas de la carcasa y del tornillo central, asienta la carcasa por igual en su ranura y aprieta el tornillo al par.
+w Echa unas tres cuartas partes de la cantidad por la boca de llenado. Espera unos minutos, mira la varilla y añade poco a poco hasta que el nivel quede justo por debajo de la marca superior. Cierra el tapón.
+w Arranca el motor sin acelerar. La luz de aceite debe apagarse o el manómetro subir en unos diez segundos. Si no, para enseguida y busca la causa. Déjalo al ralentí dos minutos y busca fugas en el tapón y el filtro.
+w Para el motor, espera cinco minutos en suelo llano y vuelve a leer la varilla. El filtro ha tomado algo de aceite: rellena hasta la marca superior, nunca por encima.
+c El tapón y el filtro siguen secos tras un trayecto corto.
+c El nivel está entre las marcas, cerca de la superior.
+c La presión de aceite sube como siempre.
+c La fecha, los kilómetros y el grado del aceite están anotados.
+@AIR_FILTER
+n Cambiar el filtro de aire
+s Trabaja con el motor parado y frío y la llave de contacto fuera.
+s Nada debe caer en la admisión abierta. Una tuerca o una arandela ahí dentro destruye el motor.
+t Destornillador o llave pequeña para la tapa, a menudo solo grapas o una palomilla
+t Aspiradora o brocha
+t Trapo limpio sin pelusa para tapar la admisión
+t Lámpara
+p Elemento de filtro de aire del mismo tipo y altura
+p Junta de la tapa si la vieja está dura o rota
+p Aceite de motor para la cubeta, solo en un filtro de baño de aceite
+w Busca el filtro de aire: una caja redonda encima del carburador, o una caja al lado con un manguito ancho hacia el motor. Haz una foto de los manguitos, las grapas y la posición de la tapa. Limpia el exterior para que no caiga suciedad al abrir.
+w Abre las grapas, los tornillos o la palomilla de la tapa. Suelta los manguitos del respiradero o del aire caliente solo si estorban, y marca cada uno. Levanta la tapa recta y guarda las arandelas con ella.
+w Saca el elemento sin inclinarlo, para que la suciedad se quede encima. Tapa enseguida la boca del carburador o la admisión con el trapo limpio.
+w Valora el elemento viejo. Pon una lámpara detrás de un elemento de papel: cámbialo si pasa poca luz, si está roto o mojado de aceite. Ese aceite puede venir de un respiradero obstruido. Un elemento de espuma se lava, se seca y se aceita ligeramente. Un filtro de baño de aceite se vacía; lava y seca la cubeta y la malla, y llena la cubeta con aceite de motor hasta su marca.
+w Aspira la caja y limpia los bordes de asiento. Busca grietas en la caja, la junta y los manguitos: un motor que aspira polvo por ahí se desgasta deprisa.
+w Compara el elemento nuevo con el viejo: la misma altura y el mismo diámetro. Colócalo en el sentido correcto, con la junta plana en todo el borde. Saca el trapo de la admisión.
+w Pon la tapa con su marca o flecha en la posición de antes. Cierra las grapas una frente a otra, o aprieta la palomilla a mano. Mete cada manguito en su sitio.
+c El trapo está fuera de la admisión y no sobra ninguna herramienta.
+c La tapa no gira con la mano.
+c El motor va regular al ralentí, sin silbido en el filtro de aire.
+@FUEL_FILTER
+n Cambiar el filtro de combustible
+s $FIRE
+s Los coches de inyección guardan presión en la tubería, también con el motor parado. Descárgala antes de abrir nada y lleva gafas de protección.
+t Dos llaves fijas para los racores, una para sujetar y otra para girar, o un destornillador para las abrazaderas
+t Pinzas para los manguitos, o tapones para cerrarlos
+t Bandeja que resista la gasolina
+t Trapos y gafas de protección
+t Extintor
+p Filtro de combustible del mismo tipo y tamaño
+p Abrazaderas nuevas del tipo para manguitos de combustible
+p Arandelas de junta nuevas si el filtro tiene racores de banjo
+p Manguito apto para la gasolina actual si el viejo está duro o agrietado
+w Busca el filtro. Con carburador está en el manguito entre la bomba de gasolina y el carburador, en el vaso de cristal de la bomba o detrás del racor de entrada del carburador. Con inyección es un bote metálico cerca del depósito o en el vano motor. Fíjate en su flecha: indica el sentido del combustible, hacia el motor.
+w Quita la presión. Con inyección, saca el fusible o el relé de la bomba y deja el motor en marcha hasta que se pare. Con carburador, abre un momento el tapón del depósito. Después desconecta el cable de masa de la batería.
+w Pon la bandeja debajo del filtro y un trapo alrededor de la unión. Pinza los manguitos a ambos lados sin aplastarlos, o ten los tapones preparados.
+w Suelta las abrazaderas o los racores. Sujeta el filtro con la segunda llave para que la tubería no se retuerza. Saca un manguito pegado girándolo, no con una herramienta puntiaguda. Deja caer el combustible en la bandeja y cierra los extremos.
+w Vacía el filtro viejo a contracorriente en un bote de cristal. Óxido o suciedad significan que hay que limpiar el depósito. Dobla los extremos de los manguitos: corta o cambia el que tenga grietas.
+w Monta el filtro nuevo con la flecha hacia el motor. Mete los manguitos hasta pasar los rebordes, coloca las abrazaderas nuevas detrás de ellos y apriétalas hasta que la goma empiece a abombarse. En racores de banjo pon una arandela nueva a cada lado y aprieta al par sujetando el filtro.
+w Si hay vaso de cristal, quítalo, lava el tamiz y el vaso con gasolina limpia, cambia la junta y aprieta el estribo a mano.
+w Quita las pinzas, seca cada gota y deja que se vaya el vapor. Conecta la batería y la bomba. Da el contacto varias veces, o acciona la palanca manual de la bomba, para llenar la tubería. Revisa las dos uniones con un trapo seco antes de arrancar.
+c Las dos uniones siguen secas con el motor en marcha y otra vez tras un trayecto corto.
+c El manguito no toca el escape ni piezas en movimiento.
+c Los trapos con gasolina se secan fuera, nunca en un cubo dentro de casa.
+@SPARK_PLUGS
+n Cambiar las bujías
+s Deja enfriar el motor. La rosca de una culata de aluminio caliente se arranca con facilidad.
+s Quita el contacto y saca la llave. Los encendidos electrónicos dan tensiones peligrosas.
+t Vaso de bujías con goma interior, en motores antiguos casi siempre para hexágono de 21 mm, en los más nuevos a menudo de 16 mm
+t Carraca con alargador, y una articulación para bujías escondidas
+t Galga de alambre para la separación de electrodos
+t Llave dinamométrica
+t Brocha o aire comprimido
+t Cinta y bolígrafo para los cables
+p Juego de bujías del tipo y grado térmico que indica el manual
+w Marca cada cable de bujía con el número de su cilindro y haz una foto. Un cable cambiado altera el orden de encendido.
+w Saca cada capuchón girándolo por la goma, nunca tirando del cable. Mira los capuchones: grietas, cobre verde o marcas quemadas piden un cable nuevo.
+w Limpia los huecos con brocha o aire antes de aflojar una bujía. Si no, la suciedad cae en el cilindro.
+w Pon el vaso recto y afloja la bujía en sentido contrario a las agujas del reloj. Si se agarra, vuelve un poco atrás, pon una gota de aflojatodo en la rosca y muévela a un lado y a otro. Deja las bujías en el orden de los cilindros.
+w Lee las bujías viejas. Marrón claro a gris es sano. Negro y seco es demasiada gasolina, negro y mojado es aceite, blanco o con ampollas es demasiado calor o poca gasolina. Una bujía distinta de las demás señala un cilindro con un problema.
+w Compara las bujías nuevas con el manual: tipo, grado térmico y longitud de la rosca. Comprueba la separación de cada una con la galga y corrígela doblando solo el electrodo lateral.
+w Enrosca cada bujía con el vaso y el alargador a mano, sin carraca, varias vueltas. Si no gira con facilidad, sácala y empieza de nuevo: una rosca cruzada estropea la culata. Después aprieta al par. Sin llave dinamométrica: una bujía nueva con arandela plana, de un cuarto a media vuelta después de tocar; una de asiento cónico, solo un dieciseisavo de vuelta.
+w Mete los capuchones hasta que hagan clic o queden firmes, cada uno en su cilindro. Aparta los cables del escape.
+c El motor arranca enseguida y va regular en todos los cilindros.
+c Acelera sin fallos.
+c El tipo de bujía y los kilómetros están anotados.
+@COOLANT
+n Cambiar el refrigerante
+s No abras nunca el radiador ni el vaso de expansión con el motor caliente. Salen vapor y agua hirviendo.
+s El refrigerante es tóxico y sabe dulce. Mantén lejos a personas y animales y seca cada gota.
+s Un ventilador eléctrico puede arrancar solo, también sin contacto. Desconéctalo cuando tengas las manos cerca.
+t Bandeja en la que quepa todo el líquido
+t Destornillador o alicates para las abrazaderas
+t Llave para el tapón de vaciado del bloque
+t Embudo y manguera de jardín
+t Comprobador de anticongelante
+p Anticongelante del tipo que indica el manual
+p Agua destilada
+p Abrazaderas, y manguitos blandos, agrietados o hinchados
+p Arandela para el tapón de vaciado del bloque
+w Con el motor frío, pon la calefacción al máximo para que su circuito también se vacíe. Pon un trapo sobre el tapón y ábrelo en dos tiempos.
+w Pon la bandeja debajo del radiador. Abre el grifo de vaciado, o suelta el manguito inferior por su extremo más bajo. Abre después el tapón de vaciado del lateral del bloque, si lo hay: hasta un tercio del líquido se queda ahí. Abre los tornillos de purga en los puntos más altos.
+w Enjuaga desde arriba con agua limpia hasta que salga clara. Si hay mucho óxido o lodo, enjuaga el radiador y el bloque por separado y a contracorriente.
+w Aprieta con la mano cada manguito: los blandos, duros o agrietados se cambian ahora. Mira la junta del tapón, las abrazaderas, la bomba de agua por si gotea en su eje, y la caja del termostato.
+w Cierra el grifo, el tapón del bloque con una arandela nueva y el manguito inferior. Coloca la abrazadera detrás del reborde del tubo.
+w Mezcla anticongelante y agua destilada. Mitad y mitad va bien en la mayoría de los climas. Los motores antiguos con radiador de latón suelen necesitar el tipo clásico con silicatos. No lo mezcles con los modernos de larga duración: pueden formar lodo.
+w Llena despacio, con los tornillos de purga abiertos, hasta que salga líquido sin burbujas. Cierra los tornillos del más bajo al más alto y llena hasta la marca.
+w Deja el motor en ralentí acelerado con el tapón flojo. Cuando se abre el termostato, el manguito superior se calienta y el nivel baja. Aprieta el manguito unas cuantas veces para mover el aire, rellena y cierra el tapón.
+c La temperatura sigue normal en una prueba y la calefacción echa aire caliente.
+c Todos los manguitos, el grifo y el tapón están secos.
+c El nivel sigue bien cuando el motor se ha enfriado del todo.
+c El líquido viejo va a un punto de recogida, nunca al desagüe.
+@BRAKE_FLUID
+n Cambiar el líquido de frenos y purgar los frenos
+s $BRAKE
+s El líquido de frenos quita la pintura y quema los ojos. Cubre la aleta, lleva gafas y guantes, y enjuaga lo derramado con mucha agua.
+s $STANDS
+s Usa solo líquido de un envase precintado, del tipo que pone en el tapón del depósito. No mezcles nunca líquido de silicona con los demás.
+t Llave de estrella para los purgadores, casi siempre de 7 a 11 mm
+t Tubo transparente que ajuste bien en el purgador
+t Botella con un poco de líquido nuevo
+t Jeringa o botella de aspiración para el depósito
+t Un ayudante para el pedal, o un purgador a presión
+t Taco de madera para debajo del pedal
+p Líquido de frenos del tipo que pone en el tapón del depósito
+p Capuchones de goma para los purgadores
+w Limpia el depósito y su tapón antes de abrirlo. Saca el líquido viejo con la jeringa, dejando cubiertas las salidas, y llena con líquido nuevo hasta la marca superior.
+w Pon el coche en borriquetas y quita las ruedas donde no se llegue a los purgadores. Pon un taco de madera debajo del pedal: en una bomba antigua las gomas se rompen al pasar por el óxido del final del cilindro.
+w Empieza por la rueda con la tubería más larga desde la bomba y termina por la más corta, salvo que el manual dé otro orden.
+w Limpia el purgador y quita su capuchón. Pon un poco de aflojatodo y espera. Coloca primero la llave, luego el tubo, y mantén el extremo del tubo dentro del líquido de la botella, más alto que el purgador.
+w Tu ayudante pisa el pedal despacio y lo mantiene. Abre el purgador media vuelta: el líquido viejo y las burbujas pasan por el tubo. Ciérralo antes de que el pedal suba, o entra aire. Di las órdenes en voz alta. Repite hasta que el líquido salga claro y sin burbujas.
+w Cada cinco pisadas, rellena el depósito. Si se vacía, entra aire en la bomba y hay que volver a empezar por la primera rueda.
+w Cierra el purgador al par. Es hueco y se rompe con facilidad, así que no lo fuerces. Sécalo y pon el capuchón. Sigue con la rueda siguiente.
+w Si el embrague es hidráulico, púrgalo igual en su bombín. A menudo comparte el depósito.
+w Llena el depósito hasta la marca superior, limpia el respiradero del tapón y ciérralo. Enjuaga con agua todo lo que se haya mojado.
+c El pedal está firme y alto, y no se hunde al pisar fuerte durante un minuto.
+c Todos los purgadores y tuberías están secos.
+c Prueba los frenos primero al paso y después en una carretera vacía.
+c El líquido viejo va a un punto de recogida.
+@GEARBOX_OIL
+n Cambiar el aceite de la caja de cambios
+s $STANDS
+s El aceite caliente quema. Lleva guantes y entrega el aceite viejo en un punto de recogida.
+t Llave o vaso para los tapones de llenado y vaciado, a menudo cuadrado o Allen
+t Bandeja de vaciado
+t Bomba de llenado o jeringa con tubo
+t Llave dinamométrica
+t Cepillo metálico
+p Aceite de caja exactamente del grado que indica el manual
+p Arandelas nuevas para los dos tapones
+p En un cambio automático: filtro y junta del cárter
+w Conduce unos kilómetros para que el aceite esté caliente y arrastre la suciedad. Después levanta el coche de forma que quede horizontal.
+w Busca los dos tapones de la caja: el de llenado a media altura en el lateral, el de vaciado abajo. Limpia alrededor con el cepillo metálico.
+w Abre primero el tapón de llenado. Si no se afloja, para aquí: una caja vaciada que no se puede volver a llenar no anda.
+w Pon la bandeja debajo y abre el tapón de vaciado. Deja salir el aceite al menos quince minutos.
+w Mira el aceite y el imán del tapón. Una pasta gris fina es desgaste normal. Virutas o trozos de latón indican daños en dientes o anillos sincronizadores. Limpia el tapón.
+w Pon una arandela nueva, enrosca el tapón de vaciado a mano y apriétalo al par.
+w Llena por el agujero superior con la bomba hasta que el aceite empiece a rebosar, o echa la cantidad del manual. Espera a que deje de gotear. Muchas cajas antiguas con anillos de latón necesitan un aceite GL-4 suave: un GL-5 puede atacarlos, así que sigue exactamente el manual.
+w Cierra el tapón de llenado con una arandela nueva y apriétalo al par. En un cambio automático, cambia también el filtro y la junta del cárter, y lee el nivel como dice el manual, casi siempre con el motor en marcha.
+c Todas las marchas entran con facilidad, en frío y en caliente.
+c Los dos tapones están secos después de circular.
+c El grado del aceite y los kilómetros están anotados.
+@AXLE_OIL
+n Cambiar el aceite del puente trasero
+s $STANDS
+s El aceite hipoide huele fuerte e irrita la piel. Lleva guantes y entrega el aceite viejo en un punto de recogida.
+t Llave o vaso para los tapones, a menudo cuadrado o Allen
+t Bandeja de vaciado
+t Bomba de llenado o jeringa con tubo
+t Llave dinamométrica
+t Bomba de aspiración si no hay tapón de vaciado
+p Aceite hipoide del grado que indica el manual, con el aditivo para diferencial autoblocante si el coche lo tiene
+p Arandelas nuevas
+w Conduce unos kilómetros para calentar el aceite. Levanta el coche de forma que quede horizontal, no solo por detrás, o el nivel será falso.
+w Limpia alrededor del tapón de llenado, en el lateral o la parte trasera de la carcasa del puente, y ábrelo primero. Si no se afloja, para aquí.
+w Abre el tapón de vaciado de abajo y deja salir el aceite quince minutos. Sin tapón de vaciado, aspira el aceite por el agujero de llenado, o afloja los tornillos inferiores de la tapa.
+w Mira el imán y el aceite. Una pasta fina es normal, las virutas indican daños en los engranajes o los rodamientos. Un aceite lechoso significa que ha entrado agua.
+w Limpia el respiradero de encima de la carcasa. Si está obstruido, empuja el aceite por los retenes hasta los frenos.
+w Aprieta el tapón de vaciado con una arandela nueva al par. Llena despacio hasta el borde inferior del agujero de llenado y espera a que no salga más aceite. Cierra el tapón de llenado al par.
+c No hay aceite en los tapones, la tapa ni la cara interior de las ruedas traseras después de circular.
+c El puente no aúlla al acelerar ni al levantar el pie.
+@TIMING_BELT
+n Cambiar la correa de distribución
+s En muchos motores las válvulas golpean los pistones si la correa está uno o dos dientes desplazada. Haz este trabajo solo con el manual de este motor y sus útiles de bloqueo. Si no, déjalo en manos de un especialista.
+s Trabaja con el motor frío y la batería desconectada.
+s No gires nunca el motor por el árbol de levas ni en contra de su sentido de giro.
+t Útiles de bloqueo del árbol de levas y del cigüeñal de este motor
+t Útil para el tensor
+t Vaso grande y barra larga para el tornillo del cigüeñal
+t Llave dinamométrica y goniómetro
+t Rotulador de pintura
+p Correa de distribución
+p Tensor y rodillos guía
+p Bomba de agua, si la mueve la correa
+p Retenes que pierdan aceite
+p Tornillo de la polea del cigüeñal si el manual pide uno nuevo
+w Desconecta la batería. Quita las bujías para que el motor gire fácil a mano. Desmonta las correas auxiliares, las poleas y las tapas delante de la correa de distribución. Si estorba un soporte del motor, sujeta antes el motor con un gato y un taco de madera.
+w Gira el motor por el tornillo del cigüeñal en su sentido de giro hasta que el cilindro uno esté en el punto muerto superior y coincidan todas las marcas de las ruedas del cigüeñal y del árbol de levas. Haz una foto y añade tus propias marcas de pintura en la correa y las ruedas.
+w Bloquea el árbol de levas y el cigüeñal con los útiles. Afloja el tensor y quita la correa. Desde ahora no gires ninguno de los dos ejes.
+w Gira cada rodillo a mano: asperezas, ruido u holgura piden cambio. Busca aceite en los retenes y refrigerante en la bomba de agua. El aceite destruye la correa nueva, así que cambia lo que pierda. Lo habitual es cambiar el tensor, los rodillos y la bomba con la correa.
+w Monta la correa nueva en su sentido de marcha y no la dobles nunca en ángulo cerrado. Empieza por el cigüeñal y mantén tenso el lado sin tensor, para que la parte floja quede solo en el tensor.
+w Tensa la correa exactamente como dice el manual y aprieta el tensor al par. Quita todos los útiles de bloqueo.
+w Gira el motor dos vueltas completas a mano por el cigüeñal. Si notas resistencia, para: una válvula toca un pistón. Todas las marcas deben volver a coincidir. Comprueba otra vez la tensión y corrígela.
+w Monta las tapas, las poleas, el soporte del motor y las correas auxiliares, y aprieta cada tornillo a su par. Monta las bujías y conecta la batería.
+c El motor ha dado dos vueltas completas a mano sin resistencia y las marcas coinciden.
+c Arranca enseguida y va regular, sin silbidos ni golpeteo.
+c La fecha y los kilómetros están anotados en una etiqueta en el vano motor.
+@VALVES
+n Comprobar y ajustar la holgura de válvulas
+s Quita el contacto y saca la llave antes de girar el motor a mano.
+s Mide a la temperatura que indica el manual, en frío o en caliente. A la otra, el valor es falso.
+t Galgas de espesores
+t Llave de estrella para la contratuerca y destornillador o llave para el tornillo de ajuste
+t Vaso para el tornillo del cigüeñal
+t Vaso de bujías
+t Llave dinamométrica
+p Junta de la tapa de balancines
+p Juntas o arandelas para sus tuercas
+p Pastillas de reglaje si el motor no tiene tornillos
+w Deja que el motor alcance la temperatura que pide el manual, casi siempre del todo frío. Quita las bujías para que gire fácil a mano.
+w Desconecta el respiradero y lo que pase por encima de la tapa de balancines. Afloja sus tuercas por igual, de fuera hacia el centro, y levántala. Si está pegada, golpéala con un mazo de goma. No hagas palanca en el asiento de la junta.
+w Gira el motor en su sentido de giro hasta que el cilindro uno esté en el punto muerto superior de la compresión: sus dos balancines tienen juego. En ese momento, las válvulas de su cilindro pareja están en cruce.
+w Mete la galga del espesor correcto entre el balancín o la leva y el vástago de la válvula. Admisión y escape tienen a menudo valores distintos: la válvula de escape está en el lado del colector de escape. La galga debe deslizar con un roce ligero y regular. La medida siguiente no debe entrar.
+w Para ajustar, sujeta el tornillo y afloja la contratuerca. Gira el tornillo hasta que la galga roce ligeramente. Mantén quieto el tornillo mientras aprietas la tuerca al par y mide otra vez: la tuerca casi siempre cambia un poco el ajuste.
+w Sigue con el cilindro siguiente en el orden de encendido. Gira el motor media vuelta cada vez con cuatro cilindros, un tercio de vuelta con seis. Anota cada valor.
+w Limpia los dos asientos, pon una junta nueva sin retorcerla, coloca la tapa y aprieta sus tuercas por igual del centro hacia fuera. Demasiada fuerza dobla la tapa y pierde aceite.
+c Cada valor está anotado y dentro del margen del manual.
+c El motor suena con un tictac ligero y regular. El silencio en una válvula puede significar que no cierra.
+c La tapa sigue seca después de circular.
+@IGNITION
+n Cambiar los platinos y ajustar el punto de encendido
+s Quita el contacto antes de tocar el distribuidor. Con la llave puesta, la bobina se calienta y da descargas.
+s Mantén pelo, mangas y cables lejos del ventilador y las correas con el motor en marcha.
+t Galgas de espesores
+t Destornilladores pequeños
+t Vaso para el tornillo del cigüeñal
+t Lámpara estroboscópica, o lámpara de pruebas
+t Medidor de ángulo de leva si lo tienes
+t Llave para el tornillo de la brida del distribuidor
+p Platinos
+p Condensador
+p Rotor y tapa del distribuidor si están quemados o agrietados
+p Un poco de grasa de alto punto de fusión
+w Marca los cables de bujía en la tapa y suelta sus grapas. Mira dentro: las líneas negras finas son grietas que desvían la corriente. Contactos quemados piden una tapa nueva. Saca el rotor recto hacia arriba.
+w Haz una foto de los cables de los platinos. Suelta el tornillo de los platinos y el cable, y apunta el orden de las arandelas aislantes. Una arandela mal puesta y no hay chispa. No dejes caer ningún tornillo dentro del distribuidor.
+w Limpia la leva y dale una capa fina de grasa, y pon una gota de aceite en el fieltro o el eje. Monta los platinos nuevos y el condensador con los cables como antes. Quita el aceite de los contactos con papel limpio.
+w Gira el motor a mano hasta que el talón de los platinos esté en el punto más alto de una leva. Mide la separación con la galga, mueve el contacto fijo hasta que la galga roce ligeramente, aprieta el tornillo y mide otra vez. Con un medidor de ángulo, compruébalo con el motor en marcha.
+w Ajusta siempre la separación antes que el encendido, porque lo cambia. Monta el rotor y la tapa hasta que encajen.
+w Busca las marcas de encendido en la polea del cigüeñal o en el volante y márcalas con tiza. En el método estático, lleva el motor a la marca y conecta la lámpara de pruebas entre el borne de los platinos y masa.
+w Afloja la brida del distribuidor lo justo para girarlo a mano. En estático: gira el distribuidor hasta que la lámpara se encienda justo. Con la estroboscópica: motor caliente al ralentí, tubo de vacío suelto y tapado si lo dice el manual, y gira despacio el distribuidor hasta que las marcas queden quietas en el valor correcto.
+w Aprieta la brida y mira otra vez las marcas. Sube el régimen: la marca debe desplazarse por igual hacia el avance, lo que muestra que el avance funciona.
+c El motor arranca enseguida, va regular al ralentí y tira sin picar.
+c Las marcas siguen bien con la brida apretada.
+c La separación y el punto de encendido están anotados.
+@DRIVE_BELTS
+n Revisar, tensar o cambiar las correas auxiliares
+s Saca la llave de contacto antes de acercar las manos a las correas. Un ventilador eléctrico puede arrancar solo.
+s No toques nunca una correa con el motor en marcha.
+t Llaves para el tornillo de giro y el de ajuste del alternador
+t Barra de madera o palanca protegida
+t Regla
+t Lámpara
+p Correa del mismo ancho y largo
+w Gira la correa con los dedos y mira sus flancos y su interior con una lámpara. Grietas, bordes deshilachados, nervios que faltan, aceite o flancos cristalizados piden una correa nueva.
+w Pon la regla sobre el tramo libre más largo y aprieta en el centro con el pulgar, con firmeza. Compara cuánto cede con el valor del manual. Demasiado floja, chilla y carga mal; demasiado tensa, gasta los rodamientos del alternador y de la bomba de agua.
+w Para aflojarla, suelta primero un poco el tornillo de giro y después el de la pletina ranurada. Mueve el alternador hacia el motor.
+w Quita la correa a mano. Algunas hay que pasarlas por las palas del ventilador. No hagas nunca palanca sobre el borde de una polea: rompe los hilos de dentro. Gira las poleas a mano y busca asperezas y holgura. Limpia el aceite y el óxido de las gargantas.
+w Compara la correa nueva con la vieja y ponla en todas las gargantas. Tiene que tocar los flancos de la garganta, no el fondo.
+w Tira del alternador hacia fuera, con la palanca solo contra su tapa delantera resistente, hasta que la tensión sea correcta. Aprieta primero el tornillo de la pletina y después el de giro, al par. Aprieta otra vez la correa con el dedo.
+w Deja el motor en marcha unos minutos y comprueba otra vez la tensión. Una correa nueva se estira, así que repítelo tras los primeros viajes.
+c La correa gira recta y sin ruido, también con las luces y el ventilador de calefacción.
+c La luz de carga se apaga.
+c La temperatura sigue normal.
+@BRAKES
+n Revisar los frenos
+s $BRAKE
+s $DUST
+s $STANDS
+t Llave de ruedas y llave dinamométrica
+t Calibre o medidor de profundidad
+t Lámpara y espejo
+t Limpiafrenos y trapos
+t Útil para el ajuste de los frenos de tambor
+p Pastillas o zapatas si están gastadas, siempre para las dos ruedas de un eje
+p Líquido de frenos
+p Pasadores y grapas
+w Pisa fuerte el pedal con el motor parado y mantenlo un minuto. Debe estar firme y no hundirse. Mira el nivel del líquido: un nivel bajo indica pastillas gastadas o una fuga.
+w Afloja un poco las tuercas de rueda con el coche en el suelo. Después levanta y asegura el coche y quita las ruedas, un eje después de otro.
+w Frenos de disco: mira por la abertura de la pinza y mide el forro de las dos pastillas en el punto más fino. Compáralo con el mínimo del manual. Una diferencia entre la interior y la exterior indica un pistón o una guía agarrotados.
+w Mide el grosor del disco en varios puntos, no en el borde gastado. Busca surcos con el dedo, y grietas, manchas azules y óxido con la vista. Gira el buje: el disco no debe alabear.
+w Frenos de tambor: suelta el freno de mano, afloja el ajuste y saca el tambor. Mide los forros. Levanta los guardapolvos del bombín: humedad dentro pide un bombín nuevo. El aceite en los forros viene del retén del eje.
+w Dobla cada latiguillo entre los dedos y busca grietas, bultos y zonas mojadas. Sigue los tubos metálicos en toda su longitud y rasca la suciedad donde haya óxido.
+w Ajusta los frenos de tambor: gira el ajuste hasta que la rueda se bloquee, y después vuelve atrás hasta que gire libre, como mucho con un ligero roce. Haz lo mismo en cada zapata con ajuste propio.
+w Monta las ruedas, enrosca las tuercas a mano, baja el coche y apriétalas en cruz al par. Bombea el pedal hasta que esté firme antes de conducir.
+c El pedal está firme y a su altura habitual.
+c Todas las ruedas giran libres con el freno suelto.
+c El coche frena recto al paso y después en una carretera vacía.
+c Los valores medidos están anotados para la próxima vez.
+@BRAKE_PADS
+n Cambiar las pastillas de freno
+s $BRAKE
+s $DUST
+s $STANDS
+s Cambia siempre las pastillas de las dos ruedas de un eje. Haz un lado cada vez, así el otro enseña cómo va montado.
+t Llave de ruedas y llave dinamométrica
+t Botador y martillo pequeño, o llaves para los tornillos de las guías
+t Separador de pistones, o un sargento con una tabla
+t Alambre o gancho para colgar la pinza
+t Cepillo metálico, limpiafrenos y trapos
+t Jeringa para el depósito
+p Juego de pastillas para un eje
+p Pasadores, muelles, láminas y chavetas nuevos
+p Grasa para frenos resistente al calor
+w Afloja un poco las tuercas de rueda en el suelo, levanta y asegura el coche y quita la rueda. Gira la dirección hacia fuera para llegar mejor a la pinza delantera.
+w Haz una foto de las pastillas, los muelles y las láminas. Saca algo de líquido del depósito con la jeringa, porque sube cuando retroceden los pistones.
+w Pinza fija: quita las chavetas o grapas, saca los pasadores con el botador y sujeta el muelle con un dedo. Pinza flotante: suelta un tornillo de guía y gira la pinza hacia arriba, o suelta los dos y quítala. No la dejes nunca colgando del latiguillo. Átala con el alambre.
+w Saca las pastillas viejas, la interior y la exterior, y apunta cuál es cuál y dónde van las láminas. Mide los forros y compara los dos lados.
+w Limpia las guías con el cepillo metálico y limpiafrenos hasta ver metal limpio. Mira los guardapolvos de los pistones: rotos o mojados piden una reparación de la pinza. Mide el disco y compáralo con el mínimo.
+w Empuja cada pistón hacia atrás despacio y recto, con una pastilla vieja o la madera en medio. Vigila el pistón de enfrente, para que no se salga, y el nivel del depósito.
+w Pon una capa muy fina de grasa para frenos solo en los bordes y el dorso de las placas metálicas. Mete las pastillas nuevas: deben moverse con facilidad en las guías. Monta las láminas en su sentido, los muelles, los pasadores y las chavetas nuevos.
+w Vuelve a girar la pinza a su sitio, con las guías limpias y engrasadas, y aprieta los tornillos al par. El latiguillo no debe quedar retorcido.
+w Pisa el pedal varias veces con recorridos cortos hasta que esté firme. Solo entonces la pastilla ha llegado al disco. Llena el depósito hasta la marca superior. Haz el otro lado de la misma forma.
+w Monta las ruedas y aprieta las tuercas en cruz al par con el coche en el suelo.
+c El pedal está firme antes de mover el coche.
+c La rueda gira libre, como mucho con un ligero roce.
+c Haz el rodaje de las pastillas: unas frenadas suaves con pausas para enfriar, sin frenar fuerte al principio.
+c Revisa otra vez las tuercas de rueda y el nivel del líquido tras el primer viaje.
+@BRAKE_SHOES
+n Cambiar las zapatas de un freno de tambor
+s $BRAKE
+s $DUST
+s $STANDS
+s Los muelles tienen mucha tensión. Lleva gafas de protección.
+s Trabaja un lado cada vez, así el otro enseña cómo van los muelles.
+t Llave de ruedas y llave dinamométrica
+t Alicates para muelles de freno
+t Llave o útil para el ajuste
+t Goma elástica o grapa para el bombín
+t Extractor para un tambor pegado
+t Limpiafrenos y trapos
+p Juego de zapatas para un eje
+p Juego de muelles de retorno y grapas de sujeción
+p Bombines si están mojados por dentro
+p Grasa para frenos resistente al calor
+w Afloja las tuercas de rueda, levanta y asegura el coche, suelta el freno de mano y quita la rueda. Afloja el ajuste del todo.
+w Saca el tambor recto. Si está pegado, golpéalo alrededor del buje con un mazo de goma, o sácalo con dos tornillos si tiene roscas para ello. Si lo retiene un reborde, afloja más el ajuste.
+w Haz una foto de los dos lados: dónde engancha cada muelle, qué extremo es más largo y qué zapata tiene el forro más largo.
+w Desengancha los muelles de retorno con los alicates, aprieta las grapas de sujeción y gíralas. Saca las zapatas del bombín y desengancha el cable del freno de mano. Pon la goma alrededor del bombín para que los pistones no se salgan.
+w Limpia el plato y el ajuste. Levanta los guardapolvos del bombín: cualquier líquido ahí pide un bombín nuevo. Busca surcos y grietas en el tambor y mide su diámetro. No pises el pedal ahora.
+w Pon una capa fina de grasa para frenos donde las zapatas deslizan sobre el plato y en la rosca del ajuste. Nada debe llegar al forro: tócalo solo con las manos limpias.
+w Engancha el cable del freno de mano y los muelles, en el banco o en el coche, como en tu foto. Coloca las zapatas en el bombín y en el apoyo inferior, y pon las grapas de sujeción. Compara con el otro lado.
+w Monta el tambor, pisa el pedal unas veces para centrar las zapatas y gira el ajuste hasta que la rueda se bloquee. Vuelve atrás hasta que la rueda quede justo libre. Haz el otro lado igual y después ajusta el freno de mano.
+w Monta las ruedas y aprieta las tuercas en cruz al par con el coche en el suelo.
+c El pedal está firme y alto. Un recorrido largo significa que las zapatas no están ajustadas.
+c La rueda gira libre después de frenar.
+c El freno de mano aguanta en una cuesta.
+c Prueba primero al paso, y ajusta otra vez tras unos días de uso.
+@TYRES
+n Revisar los neumáticos y las ruedas
+s Mide la presión con los neumáticos fríos. No quites nunca aire de un neumático caliente.
+s $STANDS
+s Un neumático viejo puede reventar aunque tenga dibujo. La goma se endurece con los años, sin importar los kilómetros.
+t Manómetro
+t Medidor de profundidad del dibujo
+t Llave dinamométrica
+t Gato y borriquetas
+t Lámpara
+p Tapones de válvula
+p Neumáticos de la medida y el índice de velocidad de los papeles, dos por eje
+w Mide la presión de todas las ruedas y de la de repuesto por la mañana, antes de conducir. Compárala con los valores delantero y trasero del manual y corrígela.
+w Mide la profundidad del dibujo por dentro, en el centro y por fuera. Desgaste en el centro es demasiada presión, en los dos bordes poca, en un solo lado una mala alineación, a manchas un amortiguador cansado.
+w Lee la edad en el flanco: las cuatro últimas cifras tras DOT son la semana y el año. Tres cifras indican un neumático anterior al año 2000, que hay que retirar.
+w Mira los dos flancos, también el interior, en busca de grietas, bultos y cortes. Saca las piedras del dibujo.
+w Levanta una rueda tras otra y gírala. Observa la llanta respecto a un punto fijo: si oscila, la llanta está doblada o el neumático dañado. Muévela por arriba y por abajo para notar el rodamiento.
+w Cuando cambies una rueda: afloja las tuercas en el suelo, levanta el coche, quita la rueda, limpia el asiento del buje, enrosca todas las tuercas a mano con el cono hacia la llanta, baja el coche y aprieta en cruz al par.
+c Todas las presiones coinciden con el manual, también la de repuesto.
+c Las tuercas de rueda están reapretadas tras el primer trayecto corto.
+c El coche va recto y sin vibraciones.
+@CHASSIS_GREASE
+n Engrasar el chasis y la dirección
+s $STANDS
+s Mantén la grasa lejos de forros, discos y neumáticos.
+t Bomba de engrase con una boquilla que encaje en los engrasadores
+t Cepillo metálico y trapos
+t Aceitera
+t Lámpara y el esquema de engrase del manual
+p Grasa de chasis del tipo que indica el manual
+p Engrasadores nuevos para los obstruidos
+w Toma el esquema de engrase del manual y marca cada punto. Lugares habituales: pivotes o rótulas, extremos de las barras de dirección, brazo auxiliar de dirección, crucetas del árbol de transmisión y su pieza deslizante, varillaje del freno de mano, ejes de los pedales. Cuéntalos para no olvidar ninguno.
+w Levanta el coche para que las ruedas delanteras cuelguen. Así la grasa llega también al lado cargado de las articulaciones.
+w Limpia cada engrasador antes de poner la bomba. La suciedad que tenga va directa a la articulación.
+w Aprieta la boquilla recta y bombea despacio hasta que salga grasa limpia por el borde. En articulaciones con fuelle de goma, para cuando el fuelle empiece a hincharse, o revienta.
+w Si no entra grasa, desenrosca el engrasador, limpia el agujero y pon uno nuevo. Gira la dirección a los dos lados, o mueve la articulación, y bombea otra vez.
+w Limpia toda la grasa que haya salido: retiene arena y agua. Pon unas gotas de aceite en bisagras, cerraduras y varillajes del acelerador y del freno de mano.
+c El número de puntos engrasados coincide con el esquema.
+c La dirección gira con facilidad de tope a tope.
+c No hay grasa en los frenos ni en los neumáticos.
+@BATTERY
+n Revisar y cuidar la batería
+s Una batería desprende un gas explosivo. Nada de llamas ni chispas cerca, tampoco mientras carga.
+s El ácido quema la piel, los ojos y la ropa. Lleva gafas y guantes.
+s Quita primero el cable de masa y ponlo el último. Mira en el manual qué polo va a masa: muchos ingleses antiguos tienen el positivo a masa.
+t Llave para los bornes
+t Cepillo de batería o lija fina
+t Voltímetro
+t Densímetro para una batería con tapones
+t Cargador adecuado para la batería
+p Agua destilada
+p Grasa para bornes
+w Deja el coche parado unas horas y mide la tensión entre los polos con todo apagado. Una batería cargada de doce voltios marca algo más de doce y medio.
+w Apaga todo y suelta primero el borne del cable de masa y después el otro. Levántalos girándolos. No los golpees.
+w Limpia los polos y el interior de los bornes hasta que brillen. Enjuaga la costra blanca o verde con agua templada y bicarbonato, sin que entre nada en las celdas.
+w Con tapones, mira en cada celda: las placas deben estar cubiertas. Rellena solo con agua destilada, hasta la marca. Compara la densidad de las celdas: una claramente distinta anuncia una batería que se muere.
+w Mira si hay óxido en la bandeja, la brida de sujeción y la trenza de masa entre la carrocería y el motor. Una batería suelta o una trenza corroída causa muchos fallos eléctricos.
+w Pon primero el borne con corriente y el de masa el último, apriétalos hasta que no giren con la mano y cúbrelos con grasa para bornes.
+w Arranca el motor y mide otra vez con el ralentí acelerado. La tensión debe subir con claridad. Si no, mira la correa, el alternador o la dinamo, y el regulador.
+c El reloj, el código de la radio y las luces funcionan otra vez.
+c La luz de carga se apaga por encima del ralentí.
+c La batería no se mueve en su bandeja.
+@CARBURETTOR
+n Limpiar y ajustar el carburador
+s $FIRE
+s Los gases de escape matan. Ajusta el motor fuera, nunca en un garaje cerrado.
+t Destornilladores que encajen exactamente en los surtidores
+t Llaves pequeñas
+t Limpiador de carburadores y aire comprimido
+t Cuentarrevoluciones
+t Vacuómetro o medidor de caudal de aire si hay varios carburadores
+t Bandeja con compartimentos
+p Juego de juntas para este tipo de carburador
+p Válvula de aguja del flotador
+p Junta de la brida
+w Antes de tocar el carburador, revisa el encendido, las bujías, la holgura de válvulas y el filtro de aire. La mayoría de los fallos vienen de ahí. Pulveriza un poco de limpiador alrededor de la brida al ralentí: si cambia el régimen, toma aire falso.
+w Lee el número de tipo en el cuerpo o en su placa. Haz fotos del varillaje y los manguitos, cierra la entrada de gasolina y quita el filtro de aire.
+w Quita la tapa de la cuba. Apunta la posición del flotador y de su eje. Busca agua, óxido y lodo en el fondo. Agita el flotador: si suena líquido, tiene un agujero.
+w Enrosca con suavidad el tornillo de mezcla hasta que toque, contando las vueltas, y sácalo. Desenrosca los surtidores con un destornillador que encaje, y apunta el número y el sitio de cada uno.
+w Pulveriza limpiador en todos los conductos y sóplalos. No metas nunca un alambre en un surtidor: un arañazo cambia su medida. Mira si la punta del tornillo de mezcla tiene un surco.
+w Móntalo todo con juntas nuevas. Enrosca el tornillo de mezcla hasta que toque ligeramente y vuelve atrás las vueltas contadas. Ajusta el nivel del flotador al valor del manual.
+w Calienta el motor del todo, con el estárter abierto. Ajusta el ralentí con el tornillo de tope de la mariposa. Gira despacio el tornillo de mezcla hasta el punto en que el motor va más rápido y más fino, y ajusta otra vez el ralentí. Repite las dos cosas una vez.
+w Con varios carburadores, sincronízalos primero con el medidor de caudal en el varillaje, y después ajusta la mezcla de cada uno en la misma medida.
+c El motor caliente va regular al ralentí y sube de vueltas sin huecos.
+c No hay fugas de gasolina en la tapa, los racores ni la brida.
+c La mariposa se cierra sola desde cualquier posición.
+@STEERING
+n Revisar la dirección y la suspensión
+s $STANDS
+s Una rótula que se rompe deja el coche sin dirección. Cambia las piezas dudosas y haz medir la alineación tras cualquier trabajo en la dirección.
+s Los muelles de suspensión tienen una fuerza enorme. No sueltes nunca un muelle sin el compresor adecuado.
+t Gato y borriquetas
+t Palanca larga
+t Llave dinamométrica
+t Lámpara
+t Un ayudante al volante
+p Rótulas, silentblocks y amortiguadores con holgura o fugas, por parejas en un eje
+p Pasadores y tuercas autoblocantes nuevos
+w Con las ruedas en el suelo, que tu ayudante mueva un poco el volante a un lado y a otro. Mira y toca cada articulación desde la caja de dirección hasta las ruedas. Todas deben moverse en el mismo instante.
+w Empuja con fuerza cada esquina del coche hacia abajo y suéltala. Debe subir una vez y quedarse quieta. Más oscilaciones indican amortiguadores cansados. Busca aceite en ellos.
+w Levanta la parte delantera para que las ruedas cuelguen. Coge una rueda por arriba y por abajo y muévela: la holgura está en el rodamiento o en las rótulas. Cógela después por la izquierda y la derecha: la holgura está en las barras o en la caja de dirección. Que el ayudante pise el freno: la holgura que desaparece está en el rodamiento.
+w Pon la palanca entre los brazos de suspensión y la carrocería y aprieta con suavidad. Los silentblocks pueden ceder, pero no golpear, y no deben estar rotos.
+w Mira todos los fuelles de goma. Un fuelle roto deja entrar agua y la articulación se gasta en meses.
+w Busca grietas en los muelles y óxido en sus asientos. Compara la altura de los dos lados del coche.
+w Comprueba que cada tuerca almenada tiene su pasador y aprieta los tornillos de la caja de dirección y la suspensión al par. Aprieta los silentblocks solo con el peso del coche sobre las ruedas.
+c La dirección no tiene holgura en línea recta y vuelve sola.
+c Nada golpea en un camino con baches.
+c El coche va recto con la mano suave en el volante.
+@CLUTCH
+n Revisar y ajustar el embrague
+s Pon el punto muerto y calza las ruedas antes de que nadie toque el pedal.
+s $STANDS
+t Dos llaves para el ajuste y su contratuerca
+t Regla
+t Tubo y botella de purga para un embrague hidráulico
+t Lámpara
+p Cable de embrague si está deshilachado
+p Líquido de frenos para un embrague hidráulico
+p Grasa
+w Aprieta el pedal con la mano hasta notar la resistencia del embrague y mide ese juego libre en el pedal con una regla. Compáralo con el manual. Sin juego, el embrague patina y se gasta el cojinete; con demasiado, rascan las marchas.
+w Busca el ajuste: en el extremo del cable o en la varilla del bombín, junto a la palanca de embrague en la caja. Limpia la rosca y ponle aflojatodo.
+w Sujeta el ajuste con una llave y afloja la contratuerca con la otra. Gíralo en pasos pequeños, pisa el pedal unas veces y mide otra vez. Mantenlo quieto mientras aprietas la contratuerca.
+w Busca en todo el cable hilos rotos y dobleces cerrados, y engrasa sus extremos. En un sistema hidráulico, busca líquido en el pedal y debajo del guardapolvo del bombín. Púrgalo si el pedal está blando.
+w Prueba si patina: con el freno de mano bien puesto y el motor caliente, mete la tercera y suelta despacio el embrague con el ralentí acelerado. El motor debe calarse. Si sigue en marcha, el forro está gastado o con aceite.
+c El juego libre coincide con el manual.
+c La marcha atrás entra sin rascar tres segundos después de pisar el pedal.
+c El embrague agarra a mitad del recorrido, no al final.
+@HAND_BRAKE
+n Ajustar el freno de mano
+s $STANDS
+s Calza las ruedas delanteras. El coche no está frenado mientras trabajas en el freno de mano.
+t Llaves para el ajuste y su contratuerca
+t Útil para el ajuste de los frenos
+t Aflojatodo y grasa
+t Alicates para pasadores
+p Cable del freno de mano si está deshilachado o va duro
+p Pasadores nuevos
+w Ajusta primero los frenos traseros en las ruedas, con el freno de mano suelto. Un recorrido largo de la palanca viene casi siempre de forros gastados o mal ajustados, no del cable.
+w Levanta la parte trasera y gira las dos ruedas a mano. Deben ir libres. Si una roza, el cable o la palanca de la rueda están oxidados.
+w Sigue el cable desde la palanca hasta las ruedas. Engrasa las guías y el compensador que reparte la fuerza entre los dos lados. Debe quedar recto cuando tiras.
+w Sube la palanca hasta el diente que indica el manual. Afloja la contratuerca y gira el ajuste hasta que las dos ruedas ya no se puedan girar a mano. Aprieta la contratuerca.
+w Suelta la palanca. Las dos ruedas deben girar libres otra vez. Tira y suelta varias veces y repite la prueba.
+c Las dos ruedas se bloquean en el mismo diente.
+c El coche se queda quieto en una cuesta en punto muerto.
+c Los tambores no están muy calientes después de circular.
+@WHEEL_BEARINGS
+n Engrasar y ajustar los rodamientos de rueda
+s $STANDS
+s $DUST
+s Una tuerca de buje que se afloja te cuesta la rueda. Pon siempre un pasador o un freno de tuerca nuevo.
+t Vaso grande para la tuerca del buje
+t Llave dinamométrica
+t Alicates para el pasador
+t Botador y martillo para las pistas del rodamiento
+t Reloj comparador si el manual da un juego axial
+t Bandeja limpia y desengrasante
+p Grasa para rodamientos de rueda
+p Retén del buje
+p Pasador o freno de tuerca nuevo
+p Rodamientos, siempre con sus pistas exteriores
+w Levanta y asegura el coche y quita la rueda. Con frenos de disco, desmonta la pinza y cuélgala con alambre; con tambores, afloja el ajuste.
+w Quita la tapa de grasa, saca el pasador y desenrosca la tuerca y la arandela. Saca el buje recto y recoge el rodamiento exterior con la mano.
+w Extrae el retén viejo y saca el rodamiento interior. Lava todas las piezas y déjalas secar. No hagas girar un rodamiento seco con aire comprimido.
+w Mira los rodillos y las pistas con una lámpara. Color azul, picaduras, rayas o tacto áspero piden rodamientos nuevos. Saca las pistas exteriores por igual desde dentro, y mete las nuevas hasta que suenen macizas.
+w Mete grasa en la jaula del rodamiento con la palma de la mano hasta que salga por el otro lado. Llena el hueco del buje solo en parte, o la grasa se calienta.
+w Coloca el rodamiento interior y mete el retén nuevo a ras, con el labio hacia dentro. Desliza el buje recto y monta el rodamiento exterior, la arandela y la tuerca.
+w Gira el buje mientras aprietas la tuerca, para que se asienten los rodillos. Después aflójala y ajústala como dice el manual. Lo normal es un buje que gira fácil con una holgura que apenas se nota.
+w Pon un pasador nuevo, dobla sus puntas y coloca la tapa. Monta el freno y la rueda, y aprieta las tuercas de rueda en cruz al par.
+c La rueda gira en silencio, con apenas un rastro de holgura en la llanta.
+c El buje solo está templado después de circular.
+c El pedal de freno está firme antes de conducir.
+@WATER_PUMP
+n Cambiar la bomba de agua
+s No abras nunca el circuito de refrigeración con el motor caliente. Salen vapor y agua hirviendo.
+s El refrigerante es tóxico y sabe dulce. Mantén lejos a personas y animales y seca cada gota.
+s Saca la llave de contacto y desconecta el cable de masa de la batería antes de acercar las manos al ventilador y las correas.
+t Vasos y llaves de estrella que encajen sin holgura
+t Bandeja de vaciado
+t Rasqueta de plástico o madera, y cepillo de latón
+t Llave dinamométrica
+t Regla rectificada y lámpara
+p Bomba de agua
+p Junta plana o tórica de la bomba, y el sellador que indica el manual
+p Correa y manguitos si están agrietados o blandos
+p Anticongelante del tipo que indica el manual y agua destilada
+w Busca la bomba: está en la parte delantera del motor, detrás del ventilador o de una polea, o detrás de la tapa de la correa de distribución. Si la mueve esa correa, haz este trabajo junto con el cambio de correa y con el manual del motor.
+w Con el motor frío, vacía el refrigerante por el radiador en la bandeja. Quita el manguito inferior de la bomba. Suelta un manguito pegado girándolo, o córtalo a lo largo si lo vas a cambiar.
+w Haz sitio: afloja la correa, quita el ventilador y la polea, y el canalizador del ventilador si hace falta. Sujeta la polea con la correa vieja mientras aflojas sus tornillos. Mantén de pie un ventilador con acoplamiento viscoso.
+w Afloja los tornillos de la bomba poco a poco, uno frente a otro. A menudo tienen largos distintos y algunos llegan al agua: clava cada uno en un cartón con el contorno de la bomba, para devolverlo a su sitio.
+w Suelta la bomba con golpes suaves de un mazo de goma en su cuerpo. No hagas palanca entre los asientos. Queda refrigerante detrás, así que ten la bandeja debajo.
+w Rasca los dos asientos sin rayar el metal, con un trapo en la abertura para que no caiga nada. Pon la regla de lado a lado del asiento. Busca óxido y lodo en la carcasa. Limpia las roscas de los tornillos y los agujeros.
+w Compara la bomba nueva con la vieja: los agujeros, la altura del cubo y la forma de las palas. Gira su eje: debe ir suave y sin holgura. Pon la junta en seco, o con una capa fina del sellador que indica el manual.
+w Coloca la bomba recta, empieza cada tornillo a mano en su agujero y apriétalos en cruz en dos o tres rondas al par. Gira otra vez el eje: no debe rozar.
+w Monta la polea, el ventilador, la correa y el manguito, y tensa la correa. Llena despacio con los purgadores y la calefacción abiertos, deja el motor en marcha con el tapón flojo hasta que abra el termostato, rellena y cierra el tapón.
+c No sale ni una gota de la bomba, su junta y los manguitos, en frío y en caliente.
+c La temperatura sigue normal en una prueba.
+c La correa gira recta y sin ruido.
+c El nivel sigue bien cuando el motor se ha enfriado del todo.
+@THERMOSTAT
+n Cambiar el termostato y los manguitos del radiador
+s No abras nunca el circuito de refrigeración con el motor caliente. Salen vapor y agua hirviendo.
+s El refrigerante es tóxico y sabe dulce. Mantén lejos a personas y animales y seca cada gota.
+t Vaso o llave de estrella para los tornillos de la caja
+t Destornillador o alicates para las abrazaderas
+t Bandeja de vaciado
+t Rasqueta de plástico o madera
+t Llave dinamométrica
+t Olla con agua y termómetro para probar el termostato
+p Termostato con la temperatura de apertura del manual
+p Junta de la caja
+p Manguitos del radiador y abrazaderas nuevas
+p Anticongelante del tipo que indica el manual y agua destilada
+w Busca la caja: sigue el manguito superior del radiador hasta el motor. En algunos motores el termostato está en el manguito inferior o en la bomba de agua. Haz una foto de los manguitos y las abrazaderas.
+w Con el motor frío, vacía refrigerante hasta que el nivel quede por debajo de la caja. Afloja las abrazaderas y saca el manguito girándolo. No hagas palanca en la boca del radiador: el latón soldado y el plástico viejos se rompen con facilidad.
+w Afloja los tornillos de la caja por igual. Si uno se resiste, pon aflojatodo, espera y muévelo a un lado y a otro: estos tornillos suelen estar corroídos y se parten. Levanta la tapa con golpes suaves.
+w Fíjate en el sentido del termostato: el lado con el muelle y la cápsula de cera mira al motor. Fíjate también en la posición del agujerito de aire o del pasador, casi siempre arriba.
+w Rasca los dos asientos con un trapo en la abertura. Busca picaduras y grietas en la tapa. Limpia el óxido y la goma vieja de las bocas donde van los manguitos.
+w Prueba el termostato nuevo: cuélgalo en la olla de agua y caliéntala. Debe estar cerrado en frío y bien abierto cuando el agua hierve. Compara la temperatura grabada con el manual.
+w Pon el termostato en su alojamiento con la cápsula hacia el motor y el agujero de aire arriba. Coloca la junta nueva, la tapa recta y aprieta los tornillos por igual al par. Si la tapa no asienta plana, el termostato se ha salido de su alojamiento.
+w Mete los manguitos hasta pasar los rebordes, pon las abrazaderas detrás y apriétalas. Llena despacio, calienta el motor con el tapón flojo y la calefacción al máximo, aprieta el manguito para mover el aire, rellena y cierra el tapón.
+c El manguito superior sigue frío al principio y luego se calienta deprisa: el termostato abre.
+c La caja y todos los manguitos están secos con el motor caliente.
+c La temperatura sigue normal y la calefacción echa aire caliente.
+@BRAKE_DISCS
+n Cambiar los discos de freno
+s $BRAKE
+s $DUST
+s $STANDS
+s Cambia siempre los discos de las dos ruedas de un eje, y monta pastillas nuevas con ellos.
+t Llave de ruedas y llave dinamométrica
+t Vaso o llave para los tornillos del soporte de la pinza
+t Destornillador de impacto o llave adecuada para el tornillo pequeño del disco
+t Alambre para colgar la pinza
+t Cepillo metálico, limpiafrenos y trapos
+t Reloj comparador si el manual da un límite de alabeo
+p Dos discos del diámetro y grosor correctos
+p Juego de pastillas para el eje
+p Tornillos nuevos para el soporte de la pinza si el manual los pide
+p Pasador nuevo y grasa si el disco es de una pieza con el buje
+w Afloja un poco las tuercas de rueda en el suelo, levanta y asegura el coche y quita la rueda. Haz un lado cada vez.
+w Saca las pastillas como para cambiarlas. Suelta los dos tornillos gruesos que sujetan la pinza a la mangueta o al eje, quita la pinza y cuélgala con el alambre. El latiguillo no debe aguantar ningún peso.
+w Mide el disco viejo y mira cómo va sujeto: con un tornillo pequeño en el buje, solo con la rueda, o de una pieza con el buje. En este último caso quita la tapa de grasa, el pasador y la tuerca del buje, y saca el disco junto con el rodamiento.
+w Saca el disco. Si está pegado por el óxido, pon aflojatodo alrededor del buje y golpéalo por detrás con un mazo de goma, cada vez un poco más allá. Si tiene dos agujeros roscados, sácalo por igual con dos tornillos.
+w Limpia la cara del buje con el cepillo metálico hasta ver metal limpio: una miga de óxido hace oscilar el disco y vibrar el pedal. Pon una capa muy fina de pasta antigripante sin cobre solo alrededor del centro.
+w Quita el aceite protector del disco nuevo con limpiafrenos por las dos caras y no toques más las pistas. Ponlo bien plano y monta su tornillo. Con un disco de buje, engrasa y ajusta el rodamiento como dice el manual y pon un pasador nuevo.
+w Sujeta el disco con dos tuercas de rueda y gíralo. Mide el alabeo cerca del borde con el reloj y compáralo con el manual. Sin reloj, observa el hueco con la pinza: debe ser igual en toda la vuelta.
+w Empuja los pistones hacia atrás, coloca la pinza sobre el disco, aprieta sus tornillos al par y monta las pastillas nuevas. Pisa el pedal con recorridos cortos hasta que esté firme y rellena el líquido.
+w Haz el otro lado de la misma forma. Monta las ruedas y aprieta las tuercas en cruz al par con el coche en el suelo.
+c El pedal está firme antes de mover el coche y no vibra al frenar.
+c La rueda gira libre, como mucho con un ligero roce.
+c Haz el rodaje de discos y pastillas: unas frenadas suaves con pausas para enfriar, sin frenar fuerte al principio.
+c Revisa otra vez las tuercas de rueda tras el primer viaje.
+@BRAKE_CYLINDERS
+n Reparar o cambiar una pinza de freno o un bombín de rueda
+s $BRAKE
+s $DUST
+s $STANDS
+s El líquido de frenos quita la pintura y quema los ojos. Lleva gafas y guantes y enjuaga lo derramado con mucha agua.
+s No pongas nunca los dedos delante de un pistón que sacas con aire. Sale con mucha fuerza.
+t Llave para tubos de freno que agarre el racor por casi todas sus caras
+t Tapón o pinza para el latiguillo
+t Llave dinamométrica
+t Punta de plástico o madera para las juntas
+t Bandeja limpia, trapos sin pelusa y líquido de frenos nuevo para lavar
+t Tubo y botella de purga
+p Kit de reparación con juntas y guardapolvos para esta pinza o bombín, o la pieza nueva
+p Pistones si los viejos están picados
+p Arandelas de cobre nuevas para un latiguillo con tornillo hueco
+p Líquido de frenos del tipo que pone en el tapón del depósito
+w Levanta y asegura el coche, quita la rueda, y saca las pastillas, o el tambor y las zapatas. Limpia la zona con limpiafrenos. Afloja el racor del latiguillo o del tubo un cuarto de vuelta mientras la pieza aún está atornillada.
+w Pon un trozo de film debajo del tapón del depósito, así sale menos líquido. Suelta el racor, tapa el tubo y desmonta la pinza o el bombín. Un racor oxidado tiene que girar sobre el tubo, o el tubo se retuerce y se parte: aflojatodo y paciencia.
+w Saca los pistones con cuidado: pon un trozo de madera delante y usa poco aire en el agujero del tubo. Marca el sitio de cada pistón. No separes las mitades de una pinza si el manual no lo permite.
+w Saca las juntas viejas con la punta de plástico, nunca con acero. Lava todas las piezas solo con líquido de frenos nuevo o limpiafrenos. El aceite mineral y la gasolina hinchan las juntas.
+w Mira los pistones y los cilindros con una lámpara. Las manchas leves se pulen. Picaduras de óxido y rayas donde trabaja la junta piden un pistón nuevo o un bombín nuevo.
+w Moja las juntas nuevas y los cilindros con líquido de frenos nuevo. Pon las juntas en sus ranuras sin retorcerlas, con el labio hacia el lado de la presión en un bombín. Mete los pistones rectos con los dedos. Si uno se ladea, sácalo y empieza de nuevo.
+w Monta los guardapolvos en sus ranuras, atornilla la pieza al par y conecta el latiguillo o el tubo: empieza el racor a mano varias vueltas, usa arandelas nuevas en un tornillo hueco y aprieta al par. El latiguillo no debe quedar retorcido en ninguna posición de la dirección.
+w Monta las pastillas, o las zapatas y el tambor. Llena el depósito, quita el film y purga esta rueda hasta que no salgan burbujas, y después las otras en el orden del manual. Repara también el otro lado del eje: tiene la misma edad.
+c El pedal está firme y alto y no se hunde al pisar fuerte durante un minuto.
+c El racor, el latiguillo y los guardapolvos están secos después de pisar fuerte el pedal.
+c La rueda vuelve a girar libre después de frenar.
+c El coche frena recto al paso y después en una carretera vacía.
+@DAMPERS
+n Cambiar los amortiguadores
+s $STANDS
+s Una columna de suspensión sujeta un muelle comprimido con una fuerza enorme. No sueltes nunca su tuerca central sin un compresor de muelles adecuado, o lleva la columna a un taller.
+s El amortiguador limita a menudo cuánto baja el eje. Sujeta el eje o el brazo con un gato antes de soltarlo.
+t Llaves y vasos, y una llave para sujetar el vástago
+t Gato para el eje o el brazo, y borriquetas
+t Aflojatodo y cepillo metálico
+t Compresor de muelles, solo para una columna de suspensión
+t Llave dinamométrica
+p Amortiguadores, siempre los dos de un eje
+p Casquillos de goma, arandelas y tuercas autoblocantes nuevas
+p Copelas superiores y topes de goma si están agrietados
+w Mide la altura del coche en los cuatro pasos de rueda y anótala. Afloja las tuercas de rueda, levanta y asegura el coche y quita la rueda. Pon aflojatodo en las tuercas del amortiguador y deja que actúe.
+w Pon el gato debajo del eje o del brazo inferior y levántalo un poco, hasta que el muelle cargue parte del peso. Así el amortiguador queda sin tensión.
+w Suelta la fijación superior: en el maletero, bajo el capó o en el chasis. Sujeta el vástago con la llave mientras giras la tuerca. Deja arandelas y gomas en su orden y haz una foto.
+w Suelta la fijación inferior y saca el amortiguador. Desengancha antes el latiguillo de freno o el cable que lleve sujeto. Con un amortiguador de palanca, desconecta la bieleta y desatornilla el cuerpo.
+w Con una columna de suspensión, marca la posición del muelle, comprímelo por igual hasta que sus asientos queden libres, y solo entonces suelta la tuerca central. Pasa el muelle, la copela y el tope a la columna nueva en la misma posición.
+w Compara el amortiguador nuevo con el viejo: largo, fijaciones, casquillos. Tenlo de pie y muévelo varias veces en todo su recorrido hasta que trabaje sin huecos. Así sale el aire.
+w Monta el amortiguador con las gomas y arandelas como en tu foto. Pon las tuercas a mano. En gomas simples, aprieta solo hasta que la goma se abombe un poco, o lo que diga el manual.
+w Monta la rueda y baja el coche. Muévelo adelante y atrás, empújalo hacia abajo unas veces, y solo ahora aprieta al par los tornillos que pasan por casquillos de goma. Apretados en el aire, se rompen.
+c El coche sube una vez al empujar una esquina y después se queda quieto.
+c Nada golpea en un camino con baches.
+c Los dos lados tienen la misma altura que antes.
+c Haz medir la alineación después de trabajar en una columna.
+@ALTERNATOR
+n Cambiar el alternador o la dinamo
+s Desconecta primero el cable de masa de la batería. El cable grueso del alternador siempre tiene corriente y quema metal y piel si toca la carrocería.
+s No desconectes nunca la batería ni el alternador con el motor en marcha. La tensión destruye la electrónica.
+t Llaves y vasos
+t Barra de madera o palanca protegida
+t Voltímetro
+t Cepillo metálico y spray de contactos
+t Llave dinamométrica
+t Cinta y bolígrafo para los cables
+p Alternador o dinamo con la misma tensión, polaridad y sentido de giro
+p Correa
+p Escobillas o regulador, si solo están gastados ellos
+w Prueba antes de desmontar. Con la batería cargada y el ralentí acelerado, la tensión en la batería debe subir con claridad. Si no, mira primero la correa, los enchufes, la luz de carga y la trenza de masa: fallan más a menudo que el alternador.
+w Desconecta el cable de masa de la batería. Marca cada cable del alternador con cinta, haz una foto y suéltalos. Guarda juntas las tuercas y las arandelas aislantes.
+w Afloja el tornillo de giro y el de la pletina ranurada, mueve el alternador hacia el motor y quita la correa. Sujeta el alternador y saca los dos tornillos. Fíjate en dónde van los separadores.
+w Compara la pieza nueva con la vieja: fijaciones, polea, conexiones, polaridad. Pasa la polea a la pieza nueva si hace falta: debe tener el mismo ancho y quedar en la misma línea. Gira el eje: va sin ruido.
+w Si solo están gastadas las escobillas, quita su soporte, limpia los anillos o el colector con lija fina y monta escobillas nuevas que se muevan libres en sus guías.
+w Cuelga el alternador con los dos tornillos y los separadores. Limpia el contacto entre la carcasa y el motor, porque la corriente vuelve por ahí. Pon la correa, tira del alternador hacia fuera por su tapa delantera resistente y aprieta los tornillos al par.
+w Limpia los terminales y conéctalos como en tu foto, con las arandelas aislantes y el capuchón de goma en el cable grueso. Ningún cable debe tocar el escape o la correa. Una dinamo cambiada hay que polarizarla como dice el manual antes del primer arranque.
+w Conecta la batería y arranca. Mide la tensión en la batería con el ralentí acelerado, primero sin y después con las luces y el ventilador. Compárala con el manual.
+c La luz de carga se enciende con el contacto y se apaga por encima del ralentí.
+c La tensión también aguanta con las luces encendidas.
+c La correa gira recta y sin ruido.
+c Los cables están fríos después de circular.
+@STARTER
+n Cambiar el motor de arranque
+s Desconecta primero el cable de masa de la batería. El cable grueso del motor de arranque siempre tiene corriente y no lleva fusible.
+s $STANDS
+s El motor de arranque pesa mucho. Sujétalo antes de sacar el último tornillo.
+t Llaves, vasos y un alargador largo
+t Voltímetro
+t Cepillo metálico y spray de contactos
+t Llave dinamométrica
+t Cinta y bolígrafo para los cables
+p Motor de arranque del mismo tipo, con el mismo número de dientes
+p Tuercas y arandelas nuevas para los cables si están corroídas
+w Prueba primero. Si solo hace clic o gira despacio, mide la tensión en la batería y directamente en el motor de arranque mientras un ayudante gira la llave. Una gran diferencia indica cables o bornes malos, no un arranque malo. Mira la trenza de masa entre el motor y la carrocería.
+w Desconecta el cable de masa de la batería. Busca el motor de arranque: está en la campana, donde se unen el motor y la caja de cambios. Levanta y asegura el coche si solo se llega desde abajo.
+w Marca los cables con cinta y haz una foto. Suelta el cable grueso y el fino del solenoide. Quita las chapas térmicas o el soporte que estorben.
+w Afloja los tornillos de la campana. A menudo a uno solo se llega desde el lado de la caja con el alargador largo. Sujeta el motor de arranque, saca el último tornillo y sácalo recto. Guarda las láminas y apunta cuántas hay.
+w Mira por la abertura la corona del volante con una lámpara, y gira el motor a mano por el cigüeñal. Dientes gastados o rotos en un punto hacen rascar a cualquier arranque nuevo.
+w Compara el motor de arranque nuevo con el viejo: dientes, brida, sentido y conexiones. Limpia la brida y la cara de la campana hasta ver metal limpio, porque la corriente vuelve por ahí.
+w Mete el motor de arranque recto con sus láminas, empieza los tornillos a mano y apriétalos al par. Conecta los cables como en tu foto, firmes y limpios, con los capuchones de goma. Monta la chapa térmica.
+w Conecta la batería, pon la caja en punto muerto y arranca varias veces seguidas. Si rasca, para enseguida y revisa otra vez las láminas y los dientes.
+c El arranque engrana sin rascar y gira deprisa.
+c Se para en cuanto sueltas la llave.
+c Los cables no se calientan ni tocan nada.
+@CLUTCH_PLATE
+n Cambiar el embrague
+s $STANDS
+s Una caja de cambios pesa mucho y vuelca con facilidad. Usa un gato para cajas y un ayudante, y no te metas nunca debajo mientras esté suelta.
+s Los forros de embrague antiguos pueden contener amianto. No soples el polvo. Mójalo, recógelo con un trapo y lleva mascarilla.
+t Gato para cajas o gato de carretilla con apoyo ancho
+t Gato y taco de madera para sujetar el motor
+t Vasos con alargadores largos
+t Centrador para el disco de embrague
+t Llave dinamométrica
+t Útil para bloquear el volante motor
+t Regla rectificada y galgas de espesores
+p Disco, plato de presión y cojinete de empuje en un kit
+p Cojinete piloto del cigüeñal
+p Retenes del cigüeñal y de la caja si están húmedos
+p Tornillos nuevos para el volante o el plato si el manual los pide
+p Aceite de caja si hay que vaciarla
+w Lee en el manual si la caja sale sola o con el motor. Desconecta la batería. Quita o desconecta por orden: palanca de cambios, árbol de transmisión o semiejes con marcas de posición, cable del velocímetro, cable de embrague o bombín, luz de marcha atrás, motor de arranque, tubo de escape si estorba.
+w Sujeta el motor por debajo del cárter de aceite con un gato y un taco ancho de madera. Pon el gato para cajas debajo de la caja y átala. Suelta el soporte de la caja y el travesaño.
+w Suelta los tornillos de la campana y apunta sus largos. Lleva la caja hacia atrás totalmente recta hasta que el eje salga del disco, y bájala. No debe colgar nunca del eje: eso dobla el disco.
+w Marca el plato de presión respecto al volante. Bloquea el volante y afloja los tornillos en cruz, una vuelta cada vez, hasta que el muelle quede sin tensión. Sujeta el disco para que no se caiga.
+w Valora las piezas. El aceite en el forro viene de un retén, que hay que cambiar ahora. Busca grietas, manchas azules y surcos en el volante y compruébalo con la regla. Gira el cojinete piloto y el de empuje: si van ásperos, se cambian.
+w Limpia el volante y el plato nuevo con limpiafrenos. Desliza una vez el disco en el eje de la caja para probarlo, y pon una pizca de grasa de alta temperatura en las estrías. Limpia lo que sobre.
+w Sujeta el disco contra el volante, con la cara marcada para el volante hacia él. El cubo más largo casi siempre mira a la caja. Céntralo con el útil. Pon el plato y aprieta sus tornillos en cruz en varias rondas al par. Después saca el centrador.
+w Monta el cojinete de empuje nuevo en su guía con un poco de grasa, y revisa la horquilla y su pivote. Debe deslizar libre.
+w Sube la caja exactamente al mismo ángulo que el motor y empújala recta. Gira un poco el eje hasta que entren las estrías. La campana debe cerrar a mano: no la arrimes nunca con los tornillos. Después apriétalos al par.
+w Monta lo demás en orden inverso con las marcas alineadas, aprieta al par, echa el aceite de la caja, y ajusta el juego libre del pedal o purga el embrague hidráulico.
+c Todas las marchas entran sin rascar con el motor en marcha.
+c El embrague agarra de forma progresiva, sin tirones ni patinar.
+c No gotea aceite de la campana después de circular.
+c Conduce con suavidad los primeros días, para que el forro se asiente.
+@FUEL_PUMP
+n Cambiar la bomba de gasolina
+s $FIRE
+s Los coches de inyección guardan presión en la tubería, también con el motor parado. Descárgala antes de abrir nada y lleva gafas de protección.
+t Llaves para racores y vasos
+t Pinzas o tapones para los manguitos
+t Bandeja que resista la gasolina
+t Manómetro de combustible
+t Llave dinamométrica
+t Trapos y extintor
+p Bomba de gasolina del mismo tipo y presión
+p Junta y separador aislante para una bomba mecánica
+p Abrazaderas nuevas y manguitos aptos para la gasolina actual
+p Filtro de combustible
+w Prueba primero. Suelta el manguito del carburador, llévalo a una botella y gira el motor con el arranque y la bobina desconectada. La gasolina debe salir a chorros fuertes y regulares. Con una bomba eléctrica, escúchala al dar el contacto y revisa su fusible, relé y masa.
+w Quita la presión, abre un momento el tapón del depósito y desconecta el cable de masa de la batería. Si el depósito está más alto que la bomba, pinza el manguito que viene del depósito.
+w Marca la entrada y la salida. Pon la bandeja debajo, suelta los manguitos o racores sujetando el lado de la bomba con una segunda llave, y tapa los extremos.
+w Bomba mecánica: gira el motor a mano hasta que su palanca quede sin tensión, afloja las dos tuercas por igual y sácala con su separador. Bomba eléctrica: suelta el enchufe y la abrazadera, y fíjate en el sentido de la flecha. Una bomba en el depósito sale por su tapa con el aro suelto.
+w Limpia el asiento en el motor con un trapo en la abertura. Mira la palanca y las juntas viejas: gasolina en el aceite del motor viene de una membrana rota. En ese caso cambia el aceite antes de arrancar.
+w Compara la bomba nueva con la vieja: palanca, grosor del separador, conexiones, presión. Un separador de otro grosor cambia el recorrido de la bomba.
+w Monta la bomba. Pon la palanca en el lado correcto de su leva, aprieta la bomba con la mano hasta que asiente plana, y aprieta las tuercas por igual al par. Una bomba eléctrica lleva la flecha hacia el motor y goma debajo de su abrazadera.
+w Conecta los manguitos en su lado con abrazaderas nuevas detrás de los rebordes, y cambia el filtro. Conecta la batería, llena la tubería con la palanca manual o dando el contacto varias veces, y busca zonas húmedas antes de arrancar.
+c Todas las uniones están secas con el motor en marcha y otra vez después de circular.
+c El motor tira por igual a pleno gas.
+c La presión coincide con el manual.
+c No hay fugas de aceite en la brida de la bomba.
+@HEAD_GASKET
+n Cambiar la junta de culata
+s Trabaja con el motor totalmente frío. Una culata templada se deforma al soltar sus tornillos.
+s Haz este trabajo solo con el manual de este motor: el orden de los tornillos, el par y los ángulos cambian de un motor a otro.
+s La culata pesa mucho. Levántala con un ayudante o una grúa.
+t Llave dinamométrica y goniómetro
+t Vasos y llaves que encajen exactamente en los tornillos de culata
+t Regla rectificada y galgas de espesores
+t Rasqueta de plástico y limpiador de juntas
+t Galgas para la holgura de válvulas
+t Compresímetro
+t Cajas y etiquetas para todas las piezas pequeñas
+p Juego de juntas para la culata de este motor
+p Tornillos de culata nuevos si el manual los pide
+p Refrigerante, aceite de motor y filtro
+p Correa o piezas de la cadena de distribución si les toca
+w Asegúrate de que es la junta: agua en el aceite, aceite en el agua, humo blanco, burbujas en el radiador, o dos cilindros vecinos con poca compresión. Mide la compresión de todos los cilindros y anótala.
+w Desconecta la batería y vacía el refrigerante por el radiador y el bloque. Quita el filtro de aire, el carburador o la inyección, el tubo de escape en el colector, manguitos y cables. Etiqueta todo y haz fotos.
+w Lleva el cilindro uno al punto muerto superior y marca la distribución. Quita la tapa de balancines y suelta la correa o la cadena como dice el manual. Saca los balancines y los empujadores y guárdalos en su orden.
+w Afloja los tornillos de culata en el orden del manual, casi siempre de fuera hacia el centro, un cuarto de vuelta cada vez. Fíjate en dónde van los más largos. Levanta la culata recta. Si está pegada, golpéala con madera y un mazo en un punto fuerte, y no metas nunca un destornillador en la ranura.
+w Pon la culata sobre madera, para no doblar ninguna válvula. Mira la junta vieja: un rastro quemado muestra por dónde perdía. Busca grietas entre las válvulas y alrededor de las roscas de las bujías.
+w Limpia los dos planos sin rayarlos, con trapos en los cilindros y conductos. Seca los agujeros de los tornillos con aire: aceite o agua en un agujero ciego raja el bloque. Pon la regla a lo largo, a lo ancho y en diagonal, y mide el hueco con la galga. Si pasa del límite del manual, haz rectificar la culata.
+w Pon la junta nueva en seco, con la palabra TOP u OBEN hacia arriba y todos los agujeros libres. Usa sellador solo donde lo diga el manual. Aparta los pistones del punto superior si el manual lo pide. Baja la culata recta sobre sus guías.
+w Aceita ligeramente las roscas y la cara bajo la cabeza de los tornillos, o como diga el manual. Apriétalos en el orden del manual, del centro hacia fuera, en todas las etapas con el par y el ángulo.
+w Monta empujadores, balancines y la distribución en sus marcas. Gira el motor dos vueltas completas a mano y comprueba otra vez las marcas. Ajusta la holgura de válvulas. Monta lo demás con juntas nuevas.
+w Cambia el aceite y el filtro, porque puede haber entrado agua. Echa refrigerante y purga el circuito. Arranca y vigila la presión de aceite, la temperatura y las fugas. Reaprieta los tornillos tras la distancia del manual, si lo pide.
+c La compresión de todos los cilindros es parecida.
+c Sin burbujas en el refrigerante, sin agua en el aceite, sin humo blanco en caliente.
+c El nivel del refrigerante sigue igual durante varios viajes.
+c La temperatura sigue normal.
+@GENERAL
+s $STANDS
+s Desconecta el cable de masa de la batería antes de trabajar cerca de piezas eléctricas, combustible o el motor de arranque.
+s Si el trabajo toca los frenos, la dirección, la suspensión o el combustible y un paso no está claro, encárgalo o hazlo revisar por un profesional.
+t Llaves y vasos que encajen sin holgura
+t Llave dinamométrica
+t Aflojatodo y cepillo metálico
+t Rasqueta de plástico o madera para los asientos de junta
+t Bandeja con compartimentos, etiquetas y teléfono para las fotos
+t Lámpara
+p La propia pieza, comparada con la vieja antes de montarla
+p Juntas, retenes, pasadores y tuercas autoblocantes nuevos
+p Los líquidos que salen y hay que volver a echar
+w Mira la pieza y todo lo que va fijado a ella: qué tornillos, cables, manguitos y varillas llegan, y qué la tapa. Haz fotos desde varios lados antes de aflojar nada. Busca el dibujo de este conjunto en el manual.
+w Hazlo seguro: contacto quitado, motor frío, batería desconectada si hay cables cerca. Vacía los líquidos que saldrían, o pinza los manguitos. Quita antes la presión y la tensión de los muelles. Limpia la zona para que no caiga suciedad en los agujeros.
+w Quita lo que estorba, de fuera hacia dentro. Marca cada cable y manguito con cinta y deja los tornillos en la bandeja en el orden del trabajo. Si tienen largos distintos, clávalos en un cartón con el contorno de la pieza.
+w Afloja las fijaciones de la pieza. Limpia las roscas con el cepillo metálico y deja actuar el aflojatodo. Aflójalas todas un poco, en cruz, antes de sacar ninguna. Si una no se mueve, gírala a un lado y a otro y caliéntala en vez de hacer más fuerza. Sujeta la pieza antes de sacar la última.
+w Saca la pieza recta. Si está pegada, golpéala con un mazo de goma y busca un tornillo escondido. No hagas nunca palanca entre asientos de junta. Fíjate en la posición de láminas, arandelas y juntas.
+w Valora la pieza vieja: desgaste, grietas, holgura, marcas de calor. Averigua por qué falló, o la nueva fallará también. Mira las vecinas a las que solo se llega ahora: retenes, rodamientos, manguitos.
+w Limpia los asientos y las roscas hasta ver metal limpio, sin rayarlos. Compara la pieza nueva con la vieja, agujero por agujero, en largo, grosor y conexiones. Gírala o muévela: debe ir suave.
+w Monta la pieza nueva con juntas y retenes nuevos. Aceita o engrasa solo lo que se mueve o lo que diga el manual, y mantén secas las superficies de fricción y los contactos eléctricos. Coloca la pieza sin forzar y empieza cada tornillo a mano varias vueltas.
+w Aprieta los tornillos en cruz en dos o tres rondas al par del manual. Los que pasan por casquillos de goma se aprietan con el coche sobre sus ruedas. Pon pasadores y frenos de tuerca nuevos.
+w Conecta todo en orden inverso con tus fotos. Echa y purga los líquidos. Ajusta la pieza como dice el manual. Cuenta los tornillos y herramientas que quedan: no debe sobrar ninguno.
+c Nada pierde, roza, golpea ni sobra.
+c Prueba la función primero parado, después al paso y luego en una carretera vacía.
+c Revisa otra vez tornillos y niveles tras el primer viaje.
+c La fecha, los kilómetros y la referencia de la pieza están anotados.
+@GENERAL_CARE
+s $STANDS
+s Trabaja con el motor parado y frío y la llave fuera, salvo que la revisión pida el motor en marcha. Entonces mantén manos, pelo y mangas lejos del ventilador y las correas.
+s Si algo en los frenos, la dirección, la suspensión o el combustible no tiene buen aspecto, no sigas conduciendo y enséñaselo a un profesional.
+t Lámpara y espejo pequeño
+t Trapos, brocha y un limpiador adecuado para el material
+t Llaves que encajen sin holgura
+t Herramienta de medida adecuada para el valor del manual, como regla, galga o voltímetro
+t Libreta o teléfono para los valores
+p Aceite, grasa o líquido del tipo que indica el manual
+p Piezas pequeñas que suelen gastarse: grapas, pasadores, juntas, bombillas
+w Busca la pieza y todo lo que va con ella en el dibujo del manual. Mírala antes de limpiarla: aceite fresco, agua con óxido, polvo y marcas brillantes de roce muestran dónde está el fallo.
+w Límpiala, para poder ver y medir. Mantén el agua y el limpiador lejos de rodamientos, enchufes, forros de freno y la admisión.
+w Mírala con la lámpara por todos los lados, y con el espejo también por detrás. Busca grietas, desgaste, goma rota, grapas sueltas, cables rozados y fugas. Compara el lado izquierdo con el derecho del coche.
+w Muévela con la mano: empuja, tira, gira y sacude. Debe moverse fácil y por igual en todo su recorrido, sin holgura, asperezas ni ruido. Aprieta las fijaciones flojas al par del manual.
+w Mide aquello para lo que el manual da un valor, a la temperatura y en la posición que pide. Mide dos veces y anota el valor con la fecha. Un valor que ha cambiado mucho desde la última vez dice más que uno que está justo en el límite.
+w Ajusta en pasos pequeños si el valor está fuera del margen. Afloja la contratuerca, gira el ajuste, aprieta la contratuerca sujetando el ajuste y mide otra vez.
+w Lubrica lo que se mueve con el aceite o la grasa del manual, poco y solo en la articulación. Muévela varias veces y limpia lo que sobre. Rellena los líquidos despacio hasta la marca superior, con el mismo tipo que antes.
+w Decide: bien, vigilar, o cambiar antes del próximo viaje. Prueba la función parado y después en un trayecto corto.
+c La pieza funciona en todo su recorrido, sin ruido ni fugas.
+c Cada valor está anotado y dentro del margen del manual.
+c No queda ningún trapo, herramienta ni tapón olvidado.

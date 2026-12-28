@@ -1,0 +1,859 @@
+=STANDS Ne travaillez jamais sous une voiture tenue seulement par un cric. Posez-la sur des chandelles aux points de levage du manuel, sur un sol plat et ferme, les autres roues calées.
+=FIRE Les vapeurs d'essence s'enflamment en explosant. Travaillez dehors ou portes ouvertes, moteur froid, sans flamme, étincelle, cigarette ni lampe à ampoule chaude, avec un extincteur à portée de main.
+=BRAKE Votre vie dépend des freins. Si une étape n'est pas claire ou si une pièce ne ressemble pas à la description, faites faire ou contrôler le travail par un professionnel.
+=DUST Les anciennes garnitures de frein peuvent contenir de l'amiante. Ne soufflez jamais la poussière et ne la brossez pas à sec. Mouillez-la avec du nettoyant pour freins, essuyez-la et portez un masque.
+@ENGINE_OIL
+n Vidanger l'huile moteur et changer le filtre à huile
+s $STANDS
+s Vidangez l'huile tiède, pas à pleine température : l'huile brûlante blesse la peau.
+s L'huile usagée abîme la peau et pollue l'eau. Portez des gants et déposez l'huile et l'ancien filtre dans un point de collecte.
+t Douille à six pans ou clé polygonale qui va sur le bouchon de vidange sans jeu. Certains bouchons demandent une clé à six pans mâles ou carrée
+t Clé à filtre à huile, à sangle ou à cloche
+t Bac de vidange plus grand que tout le contenu d'huile
+t Entonnoir et broc gradué
+t Clé dynamométrique
+t Chiffons non pelucheux et gants
+p Huile moteur du grade indiqué dans le manuel
+p Filtre à huile avec ses joints : cartouche à visser, ou élément pour un boîtier
+p Joint neuf pour le bouchon de vidange
+w Faites chauffer le moteur environ cinq minutes, puis arrêtez-le. Retirez le bouchon de remplissage pour que l'huile s'écoule librement. Levez et sécurisez la voiture de façon qu'elle soit à l'horizontale.
+w Repérez le bouchon de vidange au point le plus bas du carter d'huile. Ne le confondez pas avec celui de la boîte ou du pont : le carter est vissé sous le moteur. Placez le bac un peu de côté, car l'huile jaillit d'abord en arc.
+w Desserrez le bouchon dans le sens inverse des aiguilles d'une montre avec un outil sans jeu. Dévissez les derniers filets à la main en poussant le bouchon vers l'intérieur, puis retirez-le d'un geste vif. Laissez couler au moins dix minutes, jusqu'à ce que l'huile ne fasse plus que goutter.
+w Examinez l'huile usagée et le bouchon. Des paillettes de métal indiquent des coussinets usés, une couleur laiteuse de l'eau, une odeur d'essence un mélange trop riche. Nettoyez le bouchon et sa portée sur le carter, mettez un joint neuf, engagez le bouchon de plusieurs filets à la main, puis serrez-le au couple.
+w Placez le bac sous le filtre à huile. Une cartouche à visser se desserre dans le sens inverse des aiguilles d'une montre avec la clé à filtre. Avec un élément en boîtier, desserrez la vis centrale et retirez le boîtier bien droit, car il est plein d'huile. Vérifiez que l'ancien joint est venu avec : deux joints l'un sur l'autre sont chassés et le moteur perd son huile.
+w Essuyez la portée sur le moteur et mouillez le joint neuf avec de l'huile propre. Vissez la cartouche à la main jusqu'au contact du joint, puis comme indiqué sur le filtre, en général encore trois quarts de tour, à la main seulement. Pour un élément, changez les joints du boîtier et de la vis centrale, placez le boîtier bien à plat dans sa gorge et serrez la vis au couple.
+w Versez environ les trois quarts de la quantité par l'orifice de remplissage. Attendez quelques minutes, regardez la jauge, puis ajoutez par petites quantités jusqu'à ce que le niveau soit juste sous le repère supérieur. Fermez le bouchon.
+w Démarrez le moteur sans accélérer. Le voyant d'huile doit s'éteindre ou le manomètre monter en dix secondes environ. Sinon, arrêtez tout de suite et cherchez la cause. Laissez tourner au ralenti deux minutes et cherchez des fuites au bouchon et au filtre.
+w Arrêtez le moteur, attendez cinq minutes sur un sol plat et relisez la jauge. Le filtre a pris un peu d'huile : complétez jusqu'au repère supérieur, jamais au-dessus.
+c Le bouchon et le filtre restent secs après un court trajet.
+c Le niveau est entre les repères, près du repère supérieur.
+c La pression d'huile monte comme d'habitude.
+c La date, le kilométrage et le grade d'huile sont notés.
+@AIR_FILTER
+n Remplacer le filtre à air
+s Travaillez moteur arrêté et froid, clé de contact retirée.
+s Rien ne doit tomber dans l'admission ouverte. Un écrou ou une rondelle y détruit le moteur.
+t Tournevis ou petite clé pour le couvercle, souvent seulement des agrafes ou un écrou papillon
+t Aspirateur ou pinceau
+t Chiffon propre non pelucheux pour couvrir l'admission
+t Lampe
+p Élément de filtre à air du même type et de la même hauteur
+p Joint du couvercle si l'ancien est dur ou déchiré
+p Huile moteur pour la cuve, seulement pour un filtre à bain d'huile
+w Repérez le filtre à air : un boîtier rond sur le carburateur, ou une boîte sur le côté reliée au moteur par une grosse durite. Photographiez les durites, les agrafes et la position du couvercle. Nettoyez l'extérieur pour que rien ne tombe dedans à l'ouverture.
+w Ouvrez les agrafes, les vis ou l'écrou papillon du couvercle. Débranchez les durites de reniflard ou d'air chaud seulement si elles gênent, et marquez chacune. Soulevez le couvercle bien droit et gardez les rondelles avec lui.
+w Sortez l'élément sans l'incliner, pour que la saleté reste dessus. Couvrez aussitôt la bouche du carburateur ou l'admission avec le chiffon propre.
+w Jugez l'ancien élément. Tenez une lampe derrière un élément en papier : changez-le si peu de lumière passe, s'il est déchiré ou mouillé d'huile. Cette huile peut venir d'un reniflard bouché. Un élément en mousse se lave, se sèche et se huile légèrement. Un filtre à bain d'huile se vide ; lavez et séchez la cuve et la grille, puis remplissez la cuve d'huile moteur jusqu'au repère.
+w Aspirez le boîtier et essuyez les portées des joints. Cherchez des fissures sur le boîtier, le joint et les durites : un moteur qui aspire de la poussière par là s'use vite.
+w Comparez l'élément neuf à l'ancien : même hauteur, même diamètre. Placez-le dans le bon sens, le joint à plat sur tout le tour. Retirez le chiffon de l'admission.
+w Remettez le couvercle avec son repère ou sa flèche dans la position d'origine. Fermez les agrafes l'une en face de l'autre, ou serrez l'écrou papillon à la main. Enfoncez chaque durite à sa place.
+c Le chiffon n'est plus dans l'admission et il ne reste aucun outil.
+c Le couvercle ne tourne pas à la main.
+c Le moteur tourne rond au ralenti, sans sifflement au filtre à air.
+@FUEL_FILTER
+n Remplacer le filtre à essence
+s $FIRE
+s Une voiture à injection garde de la pression dans la conduite, même moteur arrêté. Évacuez-la avant d'ouvrir quoi que ce soit et portez des lunettes de protection.
+t Deux clés plates pour les raccords, une pour tenir et une pour tourner, ou un tournevis pour les colliers
+t Pinces pour les durites, ou bouchons pour les fermer
+t Bac qui résiste à l'essence
+t Chiffons et lunettes de protection
+t Extincteur
+p Filtre à essence du même type et de la même taille
+p Colliers neufs, du modèle prévu pour les durites d'essence
+p Joints neufs si le filtre a des raccords banjo
+p Durite d'essence adaptée aux carburants actuels si l'ancienne est dure ou fissurée
+w Repérez le filtre. Avec un carburateur, il se trouve dans la durite entre la pompe à essence et le carburateur, dans la cuve en verre de la pompe ou derrière le raccord d'arrivée du carburateur. Avec une injection, c'est un boîtier métallique près du réservoir ou dans le compartiment moteur. Notez la flèche dessus : elle montre le sens de l'essence, vers le moteur.
+w Faites tomber la pression. Avec une injection, retirez le fusible ou le relais de la pompe et laissez tourner le moteur jusqu'à ce qu'il cale. Avec un carburateur, ouvrez un instant le bouchon du réservoir. Débranchez ensuite le câble de masse de la batterie.
+w Placez le bac sous le filtre et un chiffon autour du raccord. Pincez les durites des deux côtés sans les écraser, ou préparez les bouchons.
+w Ouvrez les colliers ou les raccords. Tenez le filtre avec la deuxième clé pour ne pas tordre la conduite. Retirez une durite collée en la tournant, pas avec un outil pointu. Laissez couler l'essence dans le bac et fermez les extrémités.
+w Videz l'ancien filtre à contre-courant dans un bocal en verre. De la rouille ou de la saleté indique un réservoir à nettoyer. Pliez les bouts des durites : coupez ou changez une durite fissurée.
+w Montez le filtre neuf, flèche vers le moteur. Enfoncez les durites à fond au-delà des bourrelets, placez les colliers neufs derrière les bourrelets et serrez-les jusqu'à ce que le caoutchouc commence à gonfler. Sur des raccords banjo, mettez un joint neuf de chaque côté et serrez au couple en tenant le filtre.
+w Avec une cuve en verre, retirez la cuve, lavez la crépine et la cuve à l'essence propre, changez le joint et serrez l'étrier à la main.
+w Retirez les pinces, essuyez chaque goutte et laissez partir les vapeurs. Rebranchez la batterie et la pompe. Mettez plusieurs fois le contact, ou actionnez le levier manuel de la pompe, pour remplir la conduite. Contrôlez les deux raccords avec un chiffon sec avant de démarrer.
+c Les deux raccords restent secs moteur tournant, et encore après un court trajet.
+c La durite ne touche ni l'échappement ni une pièce en mouvement.
+c Les chiffons imbibés sèchent dehors, jamais dans une poubelle à l'intérieur.
+@SPARK_PLUGS
+n Remplacer les bougies
+s Laissez refroidir le moteur. Les filets d'une culasse en aluminium chaude s'arrachent facilement.
+s Coupez le contact et retirez la clé. Les allumages électroniques donnent des tensions dangereuses.
+t Clé à bougie avec insert en caoutchouc, sur les moteurs anciens le plus souvent pour un six pans de 21 mm, sur les plus récents souvent 16 mm
+t Cliquet avec rallonge, et un cardan pour les bougies cachées
+t Jauge à fils pour l'écartement des électrodes
+t Clé dynamométrique
+t Pinceau ou air comprimé
+t Ruban adhésif et stylo pour les fils
+p Jeu de bougies du type et de l'indice thermique indiqués dans le manuel
+w Marquez chaque fil de bougie avec le numéro de son cylindre et prenez une photo. Un fil interverti change l'ordre d'allumage.
+w Retirez chaque embout en le tournant, en tirant sur le capuchon et jamais sur le câble. Regardez les capuchons : des fissures, du cuivre verdi ou des traces de brûlure demandent un fil neuf.
+w Nettoyez les puits au pinceau ou à l'air avant de desserrer une bougie. Sinon la saleté tombe dans le cylindre.
+w Placez la clé bien droite et desserrez la bougie dans le sens inverse des aiguilles d'une montre. Si elle force, revenez un peu en arrière, mettez une goutte de dégrippant sur le filet et faites des allers-retours. Posez les bougies dans l'ordre des cylindres.
+w Lisez les anciennes bougies. Brun clair à gris est sain. Noir et sec veut dire trop d'essence, noir et gras de l'huile, blanc ou cloqué trop chaud ou trop peu d'essence. Une bougie différente des autres désigne un cylindre à problème.
+w Comparez les bougies neuves au manuel : type, indice thermique, longueur du filet. Contrôlez l'écartement de chacune avec la jauge à fils et corrigez-le en ne pliant que l'électrode de masse.
+w Vissez chaque bougie avec la douille et la rallonge à la main, sans cliquet, sur plusieurs tours. Si elle ne tourne pas facilement, sortez-la et recommencez : un filet croisé détruit la culasse. Serrez ensuite au couple. Sans clé dynamométrique : une bougie neuve à joint plat d'un quart à un demi-tour après le contact, une bougie à siège conique seulement un seizième de tour.
+w Enfoncez les embouts jusqu'au déclic ou jusqu'à ce qu'ils tiennent bien, chacun sur son cylindre. Éloignez les fils de l'échappement.
+c Le moteur démarre tout de suite et tourne rond sur tous les cylindres.
+c Il accélère sans raté.
+c Le type de bougie et le kilométrage sont notés.
+@COOLANT
+n Remplacer le liquide de refroidissement
+s N'ouvrez jamais le radiateur ou le vase d'expansion moteur chaud. De la vapeur et de l'eau bouillante jaillissent.
+s Le liquide de refroidissement est toxique et a un goût sucré. Éloignez les personnes et les animaux et essuyez chaque goutte.
+s Un ventilateur électrique peut démarrer tout seul, même contact coupé. Débranchez-le quand vos mains sont à côté.
+t Bac de vidange qui contient tout le liquide
+t Tournevis ou pince pour les colliers
+t Clé pour le bouchon de vidange du bloc-moteur
+t Entonnoir et tuyau d'arrosage
+t Testeur d'antigel
+p Antigel du type indiqué dans le manuel
+p Eau distillée
+p Colliers, et durites molles, fissurées ou gonflées
+p Joint pour le bouchon de vidange du bloc
+w Moteur froid, réglez le chauffage sur chaud pour que son circuit se vide aussi. Posez un chiffon sur le bouchon et ouvrez-le en deux temps.
+w Placez le bac sous le radiateur. Ouvrez le robinet de vidange, ou débranchez la durite inférieure à son point le plus bas. Ouvrez ensuite le bouchon de vidange sur le côté du bloc-moteur, s'il y en a un : jusqu'à un tiers du liquide y reste. Ouvrez les vis de purge aux points hauts.
+w Rincez par le haut à l'eau claire jusqu'à ce qu'elle ressorte propre. S'il y a beaucoup de rouille ou de boue, rincez le radiateur et le bloc séparément, à contre-courant.
+w Pressez chaque durite : les molles, dures ou fissurées se changent maintenant. Regardez le joint du bouchon, les colliers, l'axe de la pompe à eau pour des gouttes, et le boîtier du thermostat.
+w Fermez le robinet, le bouchon du bloc avec un joint neuf, et la durite inférieure. Placez le collier derrière le bourrelet du tube.
+w Mélangez l'antigel et l'eau distillée. Moitié-moitié convient à la plupart des climats. Les moteurs anciens à radiateur en laiton demandent en général le type classique aux silicates. Ne le mélangez pas avec les types modernes longue durée : ils peuvent former de la boue.
+w Remplissez lentement, vis de purge ouvertes, jusqu'à ce que du liquide sans bulles en sorte. Fermez les vis de la plus basse à la plus haute et complétez jusqu'au repère.
+w Faites tourner le moteur au ralenti accéléré, bouchon desserré. Quand le thermostat s'ouvre, la durite supérieure chauffe et le niveau baisse. Pressez la durite plusieurs fois pour chasser l'air, complétez et fermez le bouchon.
+c La température reste normale pendant un essai, et le chauffage souffle chaud.
+c Toutes les durites, le robinet et le bouchon sont secs.
+c Le niveau est encore bon une fois le moteur complètement froid.
+c L'ancien liquide va dans un point de collecte, jamais à l'égout.
+@BRAKE_FLUID
+n Remplacer le liquide de frein et purger les freins
+s $BRAKE
+s Le liquide de frein attaque la peinture et brûle les yeux. Couvrez l'aile, portez des lunettes et des gants, et rincez tout liquide renversé à grande eau.
+s $STANDS
+s Utilisez seulement du liquide d'un bidon scellé, du type inscrit sur le bouchon du réservoir. Ne mélangez jamais un liquide silicone avec les autres.
+t Clé polygonale pour les vis de purge, le plus souvent de 7 à 11 mm
+t Tuyau transparent qui serre bien sur la vis de purge
+t Bouteille avec un peu de liquide neuf
+t Seringue ou bouteille d'aspiration pour le réservoir
+t Un assistant pour la pédale, ou un purgeur sous pression
+t Cale en bois à mettre sous la pédale
+p Liquide de frein du type inscrit sur le bouchon du réservoir
+p Capuchons en caoutchouc pour les vis de purge
+w Nettoyez le réservoir et son bouchon avant de l'ouvrir. Aspirez l'ancien liquide à la seringue en laissant les orifices couverts, et remplissez de liquide neuf jusqu'au repère supérieur.
+w Posez la voiture sur chandelles et retirez les roues là où les vis de purge ne sont pas accessibles. Mettez une cale en bois sous la pédale : dans un vieux maître-cylindre, les joints se déchirent en passant sur la rouille au fond de l'alésage.
+w Commencez par la roue dont la conduite est la plus longue depuis le maître-cylindre et finissez par la plus courte, sauf si le manuel donne un autre ordre.
+w Nettoyez la vis de purge et retirez son capuchon. Mettez un peu de dégrippant et attendez. Placez d'abord la clé, puis le tuyau, et gardez le bout du tuyau dans le liquide de la bouteille, plus haut que la vis.
+w Votre assistant appuie lentement sur la pédale et la maintient. Ouvrez la vis d'un demi-tour : le vieux liquide et les bulles passent dans le tuyau. Fermez avant que la pédale remonte, sinon de l'air rentre. Dites les ordres à voix haute. Répétez jusqu'à ce que le liquide soit clair et sans bulles.
+w Tous les cinq coups de pédale, complétez le réservoir. S'il se vide, de l'air entre dans le maître-cylindre et il faut tout reprendre à la première roue.
+w Serrez la vis de purge au couple. Elle est creuse et casse facilement, ne forcez pas. Essuyez-la et remettez le capuchon. Passez à la roue suivante.
+w Si l'embrayage est hydraulique, purgez-le de la même façon à son cylindre récepteur. Il partage souvent le réservoir.
+w Remplissez le réservoir jusqu'au repère supérieur, nettoyez l'évent du bouchon et fermez-le. Rincez à l'eau toutes les parties mouillées.
+c La pédale est ferme et haute, et ne s'enfonce pas quand vous appuyez fort pendant une minute.
+c Toutes les vis de purge et conduites sont sèches.
+c Essayez d'abord les freins au pas, puis sur une route vide.
+c L'ancien liquide va dans un point de collecte.
+@GEARBOX_OIL
+n Changer l'huile de boîte de vitesses
+s $STANDS
+s L'huile chaude brûle. Portez des gants et déposez l'ancienne huile dans un point de collecte.
+t Clé ou douille pour les bouchons de remplissage et de vidange, souvent un carré ou un six pans mâle
+t Bac de vidange
+t Pompe de remplissage ou seringue avec tuyau
+t Clé dynamométrique
+t Brosse métallique
+p Huile de boîte exactement du grade indiqué dans le manuel
+p Joints neufs pour les deux bouchons
+p Pour une boîte automatique : filtre et joint de carter
+w Roulez quelques kilomètres, pour que l'huile soit chaude et emporte la saleté. Levez ensuite la voiture de façon qu'elle soit à l'horizontale.
+w Repérez les deux bouchons sur la boîte : celui de remplissage à mi-hauteur sur le côté, celui de vidange en bas. Nettoyez autour à la brosse métallique.
+w Ouvrez d'abord le bouchon de remplissage. S'il ne se desserre pas, arrêtez là : une boîte vidée qu'on ne peut plus remplir ne roule pas.
+w Placez le bac dessous et ouvrez le bouchon de vidange. Laissez couler l'huile au moins quinze minutes.
+w Regardez l'huile et l'aimant du bouchon. Une fine pâte grise est une usure normale. Des copeaux ou des morceaux de laiton indiquent des dents ou des bagues de synchro abîmées. Nettoyez le bouchon.
+w Mettez un joint neuf, engagez le bouchon de vidange à la main et serrez-le au couple.
+w Remplissez par le trou supérieur avec la pompe jusqu'à ce que l'huile commence à en sortir, ou versez la quantité du manuel. Attendez qu'elle ne goutte plus. Beaucoup de vieilles boîtes à bagues en laiton demandent une huile GL-4 douce : une huile GL-5 peut les attaquer, suivez donc exactement le manuel.
+w Fermez le bouchon de remplissage avec un joint neuf et serrez-le au couple. Sur une boîte automatique, changez aussi le filtre et le joint du carter, et lisez le niveau comme l'indique le manuel, le plus souvent moteur tournant.
+c Toutes les vitesses passent facilement, à froid et à chaud.
+c Les deux bouchons sont secs après un trajet.
+c Le grade de l'huile et le kilométrage sont notés.
+@AXLE_OIL
+n Changer l'huile du pont arrière
+s $STANDS
+s L'huile hypoïde sent fort et irrite la peau. Portez des gants et déposez l'ancienne huile dans un point de collecte.
+t Clé ou douille pour les bouchons, souvent un carré ou un six pans mâle
+t Bac de vidange
+t Pompe de remplissage ou seringue avec tuyau
+t Clé dynamométrique
+t Pompe d'aspiration s'il n'y a pas de bouchon de vidange
+p Huile hypoïde du grade indiqué dans le manuel, avec l'additif pour différentiel à glissement limité si la voiture en a un
+p Joints neufs
+w Roulez quelques kilomètres pour chauffer l'huile. Levez la voiture à l'horizontale, pas seulement à l'arrière, sinon le niveau sera faux.
+w Nettoyez autour du bouchon de remplissage, sur le côté ou l'arrière du carter de pont, et ouvrez-le en premier. S'il ne vient pas, arrêtez là.
+w Ouvrez le bouchon de vidange en bas et laissez couler l'huile quinze minutes. Sans bouchon de vidange, aspirez l'huile par le trou de remplissage, ou desserrez les vis inférieures du couvercle.
+w Regardez l'aimant et l'huile. Une pâte fine est normale, des copeaux indiquent des pignons ou des roulements abîmés. Une huile laiteuse veut dire que de l'eau est entrée.
+w Nettoyez le reniflard sur le dessus du carter. Bouché, il pousse l'huile à travers les joints d'arbre jusque sur les freins.
+w Serrez le bouchon de vidange avec un joint neuf au couple. Remplissez lentement jusqu'au bord inférieur du trou de remplissage et attendez que l'huile ne coule plus. Fermez le bouchon de remplissage au couple.
+c Pas d'huile aux bouchons, au couvercle ni sur la face intérieure des roues arrière après un trajet.
+c Le pont ne hurle pas quand vous accélérez ou levez le pied.
+@TIMING_BELT
+n Remplacer la courroie de distribution
+s Dans beaucoup de moteurs, les soupapes heurtent les pistons si la courroie est décalée d'une ou deux dents. Ne faites ce travail qu'avec le manuel de ce moteur et ses outils de calage. Sinon, confiez-le à un spécialiste.
+s Travaillez moteur froid, batterie débranchée.
+s Ne tournez jamais le moteur par l'arbre à cames, ni contre son sens de rotation.
+t Outils de calage de l'arbre à cames et du vilebrequin de ce moteur
+t Outil pour le tendeur
+t Grosse douille et long levier pour la vis du vilebrequin
+t Clé dynamométrique et rapporteur d'angle
+t Feutre à peinture
+p Courroie de distribution
+p Tendeur et galets
+p Pompe à eau si la courroie l'entraîne
+p Joints d'arbre qui fuient
+p Vis de poulie de vilebrequin si le manuel en demande une neuve
+w Débranchez la batterie. Retirez les bougies pour que le moteur tourne facilement à la main. Déposez les courroies d'accessoires, les poulies et les carters devant la courroie de distribution. Si un support moteur gêne, soutenez d'abord le moteur avec un cric et une cale en bois.
+w Tournez le moteur par la vis du vilebrequin dans son sens de rotation jusqu'à ce que le cylindre un soit au point mort haut et que tous les repères des roues de vilebrequin et d'arbre à cames soient alignés. Prenez une photo et ajoutez vos propres marques de peinture sur la courroie et les roues.
+w Bloquez l'arbre à cames et le vilebrequin avec les outils spéciaux. Desserrez le tendeur et retirez la courroie. À partir de maintenant, ne tournez plus aucun des deux arbres.
+w Tournez chaque galet à la main : un point dur, du bruit ou du jeu demande un remplacement. Cherchez de l'huile aux joints d'arbre et du liquide à la pompe à eau. L'huile détruit la courroie neuve : changez donc ce qui fuit. L'usage est de changer le tendeur, les galets et la pompe avec la courroie.
+w Posez la courroie neuve dans son sens de marche sans jamais la plier fortement. Commencez au vilebrequin et gardez tendu le brin sans tendeur, pour que le mou soit seulement au tendeur.
+w Tendez la courroie exactement comme le dit le manuel et serrez le tendeur au couple. Retirez tous les outils de calage.
+w Faites deux tours complets du moteur à la main par le vilebrequin. Si vous sentez une résistance, arrêtez : une soupape touche un piston. Tous les repères doivent retomber en face. Contrôlez encore la tension et corrigez-la.
+w Remontez les carters, les poulies, le support moteur et les courroies d'accessoires, et serrez chaque vis à son couple. Remettez les bougies et rebranchez la batterie.
+c Le moteur a fait deux tours complets à la main sans résistance, et les repères sont alignés.
+c Il démarre tout de suite et tourne rond, sans sifflement ni claquement.
+c La date et le kilométrage sont notés sur une étiquette dans le compartiment moteur.
+@VALVES
+n Contrôler et régler le jeu aux soupapes
+s Coupez le contact et retirez la clé avant de tourner le moteur à la main.
+s Mesurez à la température indiquée par le manuel, à froid ou à chaud. À l'autre, la valeur est fausse.
+t Cales d'épaisseur
+t Clé polygonale pour le contre-écrou et tournevis ou clé pour la vis de réglage
+t Douille pour la vis du vilebrequin
+t Clé à bougie
+t Clé dynamométrique
+p Joint de cache-culbuteurs
+p Joints ou rondelles pour ses écrous
+p Pastilles de réglage si le moteur n'a pas de vis
+w Laissez le moteur atteindre la température demandée par le manuel, le plus souvent tout à fait froid. Retirez les bougies pour qu'il tourne facilement à la main.
+w Débranchez le reniflard et ce qui passe sur le cache-culbuteurs. Desserrez ses écrous régulièrement, de l'extérieur vers le milieu, et soulevez-le. S'il colle, tapez avec un maillet en caoutchouc. Ne faites pas levier sur la portée du joint.
+w Tournez le moteur dans son sens de rotation jusqu'à ce que le cylindre un soit au point mort haut de la compression : ses deux culbuteurs ont du jeu. À ce moment, les soupapes du cylindre jumeau sont en bascule.
+w Glissez la cale de la bonne épaisseur entre le culbuteur ou la came et la queue de soupape. Admission et échappement ont souvent des valeurs différentes : la soupape d'échappement est du côté du collecteur d'échappement. La cale doit glisser avec un léger frottement régulier. La taille au-dessus ne doit pas entrer.
+w Pour régler, tenez la vis et desserrez le contre-écrou. Tournez la vis jusqu'à ce que la cale frotte légèrement. Gardez la vis immobile pendant que vous serrez l'écrou au couple, puis mesurez encore : l'écrou change presque toujours un peu le réglage.
+w Passez au cylindre suivant dans l'ordre d'allumage. Tournez le moteur d'un demi-tour à chaque fois avec quatre cylindres, d'un tiers de tour avec six. Notez chaque valeur.
+w Nettoyez les deux portées, posez un joint neuf sans le vriller, remettez le cache et serrez ses écrous régulièrement du milieu vers l'extérieur. Trop de force tord le cache et il fuit.
+c Chaque valeur est notée et dans la plage du manuel.
+c Le moteur tourne avec un léger cliquetis régulier. Une soupape silencieuse peut être une soupape qui ne ferme pas.
+c Le cache reste sec après un trajet.
+@IGNITION
+n Changer le rupteur et régler le point d'allumage
+s Coupez le contact avant de toucher l'allumeur. Clé mise, la bobine chauffe et donne des décharges.
+s Éloignez cheveux, manches et câbles du ventilateur et des courroies quand le moteur tourne.
+t Cales d'épaisseur
+t Petits tournevis
+t Douille pour la vis du vilebrequin
+t Lampe stroboscopique, ou lampe témoin
+t Dwellmètre si vous en avez un
+t Clé pour la vis de blocage de l'allumeur
+p Rupteur (vis platinées)
+p Condensateur
+p Doigt et tête d'allumeur s'ils sont brûlés ou fissurés
+p Un peu de graisse à haut point de fusion
+w Marquez les fils de bougie sur la tête d'allumeur et déclipsez-la. Regardez dedans : de fines lignes noires sont des fissures qui dévient le courant. Des plots brûlés demandent une tête neuve. Retirez le doigt bien droit vers le haut.
+w Photographiez les fils du rupteur. Desserrez la vis du rupteur et le fil, et notez l'ordre des rondelles isolantes. Une seule rondelle mal placée, et il n'y a plus d'étincelle. Ne laissez pas tomber de vis dans l'allumeur.
+w Essuyez la came et déposez un mince film de graisse, puis une goutte d'huile sur le feutre ou l'axe. Montez le rupteur neuf et le condensateur avec les fils comme avant. Dégraissez les contacts avec du papier propre.
+w Tournez le moteur à la main jusqu'à ce que le toucheau soit au sommet d'une came. Mesurez l'écartement avec la cale, déplacez le contact fixe jusqu'à ce que la cale frotte légèrement, serrez la vis et mesurez encore. Avec un dwellmètre, contrôlez l'angle moteur tournant.
+w Réglez toujours l'écartement avant l'avance, car il la modifie. Remettez le doigt et la tête jusqu'au déclic.
+w Repérez les marques de calage sur la poulie de vilebrequin ou le volant et marquez-les à la craie. En méthode statique, amenez le moteur sur la marque et branchez la lampe témoin entre la borne du rupteur et la masse.
+w Desserrez la bride de l'allumeur juste assez pour le tourner à la main. En statique, tournez-le jusqu'à ce que la lampe s'allume juste. Avec la lampe stroboscopique : moteur chaud au ralenti, durite de dépression débranchée et bouchée si le manuel le dit, puis tournez lentement l'allumeur jusqu'à ce que les marques soient immobiles à la bonne valeur.
+w Serrez la bride et regardez encore les marques. Accélérez : la marque doit se déplacer régulièrement vers l'avance, ce qui montre que l'avance automatique fonctionne.
+c Le moteur démarre tout de suite, tourne rond et tire sans cliqueter.
+c Les marques sont encore justes une fois la bride serrée.
+c L'écartement et l'avance sont notés.
+@DRIVE_BELTS
+n Contrôler, tendre ou remplacer les courroies d'accessoires
+s Retirez la clé de contact avant de mettre les mains près des courroies. Un ventilateur électrique peut démarrer tout seul.
+s Ne touchez jamais une courroie moteur tournant.
+t Clés pour la vis de pivot et la vis de réglage de l'alternateur
+t Barre en bois ou levier protégé
+t Règle
+t Lampe
+p Courroie de la même largeur et de la même longueur
+w Retournez la courroie avec les doigts et regardez ses flancs et l'intérieur avec une lampe. Des fissures, des bords effilochés, des nervures manquantes, de l'huile ou des flancs glacés demandent une courroie neuve.
+w Posez la règle sur le plus long brin libre et appuyez au milieu avec le pouce, fermement. Comparez la flèche avec la valeur du manuel. Trop lâche, elle siffle et charge mal ; trop tendue, elle use les roulements de l'alternateur et de la pompe à eau.
+w Pour la détendre, desserrez d'abord un peu la vis de pivot, puis la vis de la patte à lumière. Basculez l'alternateur vers le moteur.
+w Retirez la courroie à la main. Certaines doivent passer par-dessus les pales du ventilateur. Ne faites jamais levier sur le bord d'une poulie : cela casse les câbles à l'intérieur. Tournez les poulies à la main et cherchez un point dur ou du jeu. Nettoyez l'huile et la rouille des gorges.
+w Comparez la courroie neuve à l'ancienne et placez-la dans toutes les gorges. Elle doit toucher les flancs de la gorge, pas le fond.
+w Tirez l'alternateur vers l'extérieur, le levier seulement contre son flasque avant solide, jusqu'à la bonne tension. Serrez d'abord la vis de la patte, puis la vis de pivot, au couple. Appuyez encore sur la courroie.
+w Faites tourner le moteur quelques minutes et contrôlez encore la tension. Une courroie neuve s'allonge : recommencez après les premiers trajets.
+c La courroie tourne droit et sans bruit, aussi avec les phares et la soufflerie.
+c Le voyant de charge s'éteint.
+c La température reste normale.
+@BRAKES
+n Contrôler les freins
+s $BRAKE
+s $DUST
+s $STANDS
+t Clé de roue et clé dynamométrique
+t Pied à coulisse ou jauge de profondeur
+t Lampe et miroir
+t Nettoyant pour freins et chiffons
+t Outil pour le réglage des freins à tambour
+p Plaquettes ou mâchoires si elles sont usées, toujours pour les deux roues d'un essieu
+p Liquide de frein
+p Goupilles et agrafes
+w Appuyez fort sur la pédale moteur arrêté et tenez une minute. Elle doit être ferme et ne pas s'enfoncer. Regardez le niveau du liquide : un niveau bas indique des plaquettes usées ou une fuite.
+w Desserrez un peu les écrous de roue, voiture au sol. Levez et sécurisez ensuite la voiture et retirez les roues, un essieu après l'autre.
+w Freins à disque : regardez par l'ouverture de l'étrier et mesurez la garniture des deux plaquettes à l'endroit le plus mince. Comparez avec le minimum du manuel. Une différence entre la plaquette intérieure et l'extérieure indique un piston ou une colonnette grippés.
+w Mesurez l'épaisseur du disque à plusieurs endroits, pas sur le bord usé. Cherchez au toucher des rayures, et à l'œil des fissures, des taches bleues et de la rouille. Tournez le moyeu : le disque ne doit pas voiler.
+w Freins à tambour : desserrez le frein à main, détendez le réglage et retirez le tambour. Mesurez les garnitures. Soulevez les cache-poussière du cylindre de roue : de l'humidité dedans demande un cylindre neuf. De l'huile sur les garnitures vient du joint de l'essieu.
+w Pliez chaque flexible de frein entre les doigts et cherchez des fissures, des gonflements et des traces humides. Suivez les conduites métalliques sur toute leur longueur et grattez la saleté là où elles rouillent.
+w Réglez les freins à tambour : tournez le dispositif de réglage jusqu'à bloquer la roue, puis revenez en arrière jusqu'à ce qu'elle tourne librement, avec tout au plus un léger frottement. Faites de même pour chaque mâchoire qui a son propre réglage.
+w Remontez les roues, vissez les écrous à la main, descendez la voiture et serrez-les en croix au couple. Pompez avec la pédale jusqu'à ce qu'elle soit ferme avant de rouler.
+c La pédale est ferme et à sa hauteur habituelle.
+c Toutes les roues tournent librement, frein lâché.
+c La voiture freine droit au pas, puis sur une route vide.
+c Les valeurs mesurées sont notées pour la prochaine fois.
+@BRAKE_PADS
+n Remplacer les plaquettes de frein
+s $BRAKE
+s $DUST
+s $STANDS
+s Changez toujours les plaquettes des deux roues d'un essieu. Faites un côté à la fois : l'autre montre le montage.
+t Clé de roue et clé dynamométrique
+t Chasse-goupille et petit marteau, ou clés pour les vis de colonnettes
+t Repousse-piston, ou serre-joint avec une planchette
+t Fil de fer ou crochet pour suspendre l'étrier
+t Brosse métallique, nettoyant pour freins et chiffons
+t Seringue pour le réservoir
+p Jeu de plaquettes pour un essieu
+p Axes, ressorts, cales et goupilles neufs
+p Graisse pour freins résistante à la chaleur
+w Desserrez un peu les écrous de roue au sol, levez et sécurisez la voiture et retirez la roue. Braquez vers l'extérieur pour mieux atteindre l'étrier avant.
+w Photographiez les plaquettes, les ressorts et les cales. Aspirez un peu de liquide du réservoir à la seringue, car le niveau monte quand les pistons reculent.
+w Étrier fixe : retirez les goupilles ou les agrafes, chassez les axes au chasse-goupille en retenant le ressort du doigt. Étrier flottant : dévissez une colonnette et basculez l'étrier vers le haut, ou les deux et retirez-le. Ne le laissez jamais pendre à son flexible. Attachez-le avec le fil de fer.
+w Sortez les anciennes plaquettes, intérieure et extérieure, et notez laquelle est où et où se trouvent les cales. Mesurez les garnitures et comparez les deux côtés.
+w Nettoyez les guides à la brosse métallique et au nettoyant jusqu'au métal nu. Regardez les cache-poussière des pistons : déchirés ou humides, ils demandent une révision de l'étrier. Mesurez le disque et comparez avec le minimum.
+w Repoussez chaque piston lentement et bien droit, avec une vieille plaquette ou la planchette entre les deux. Surveillez le piston d'en face pour qu'il ne sorte pas, et le niveau du réservoir.
+w Mettez un très mince film de graisse pour freins seulement sur les bords et le dos des plaques métalliques. Glissez les plaquettes neuves : elles doivent coulisser facilement dans les guides. Remettez les cales dans le bon sens, les ressorts, les axes et les goupilles neufs.
+w Rabattez l'étrier, colonnettes nettoyées et graissées, et serrez les vis au couple. Le flexible ne doit pas être vrillé.
+w Appuyez plusieurs fois sur la pédale à petits coups jusqu'à ce qu'elle soit ferme. C'est seulement là que les plaquettes touchent le disque. Remplissez le réservoir jusqu'au repère supérieur. Faites l'autre côté de la même façon.
+w Remontez les roues et serrez les écrous en croix au couple, voiture au sol.
+c La pédale est ferme avant que la voiture bouge.
+c La roue tourne librement, avec tout au plus un léger frottement.
+c Rodez les plaquettes : quelques freinages doux avec des pauses pour refroidir, pas de freinage fort au début.
+c Contrôlez encore les écrous de roue et le niveau du liquide après le premier trajet.
+@BRAKE_SHOES
+n Remplacer les mâchoires d'un frein à tambour
+s $BRAKE
+s $DUST
+s $STANDS
+s Les ressorts sont fortement tendus. Portez des lunettes de protection.
+s Travaillez un côté à la fois : l'autre montre la place des ressorts.
+t Clé de roue et clé dynamométrique
+t Pince à ressorts de frein
+t Clé ou outil pour le réglage
+t Élastique ou agrafe pour le cylindre de roue
+t Extracteur pour un tambour collé
+t Nettoyant pour freins et chiffons
+p Jeu de mâchoires pour un essieu
+p Jeu de ressorts de rappel et d'agrafes de maintien
+p Cylindres de roue s'ils sont humides à l'intérieur
+p Graisse pour freins résistante à la chaleur
+w Desserrez les écrous de roue, levez et sécurisez la voiture, desserrez le frein à main et retirez la roue. Détendez complètement le réglage.
+w Retirez le tambour bien droit. S'il colle, tapez autour du moyeu avec un maillet en caoutchouc, ou chassez-le avec deux vis s'il a des filets prévus pour cela. Si un rebord le retient, reprenez le réglage.
+w Photographiez les deux côtés : où s'accroche chaque ressort, quelle extrémité est la plus longue, et quelle mâchoire a la garniture la plus longue.
+w Décrochez les ressorts de rappel avec la pince, enfoncez les agrafes de maintien et tournez-les. Dégagez les mâchoires du cylindre de roue et décrochez le câble de frein à main. Mettez l'élastique autour du cylindre pour que les pistons restent dedans.
+w Nettoyez le flasque et le réglage. Soulevez les cache-poussière du cylindre : la moindre trace de liquide demande un cylindre neuf. Cherchez des rayures et des fissures dans le tambour et mesurez son diamètre. N'appuyez pas sur la pédale maintenant.
+w Mettez un mince film de graisse pour freins aux endroits où les mâchoires glissent sur le flasque et sur le filet du réglage. Rien ne doit toucher la garniture : tenez-la seulement avec des mains propres.
+w Accrochez le câble de frein à main et les ressorts, sur l'établi ou sur la voiture, comme sur votre photo. Placez les mâchoires dans le cylindre et l'appui inférieur, et remettez les agrafes de maintien. Comparez avec l'autre côté.
+w Remettez le tambour, appuyez plusieurs fois sur la pédale pour centrer les mâchoires, et tournez le réglage jusqu'à bloquer la roue. Revenez en arrière jusqu'à ce qu'elle soit juste libre. Faites l'autre côté de la même façon, puis réglez le frein à main.
+w Remontez les roues et serrez les écrous en croix au couple, voiture au sol.
+c La pédale est ferme et haute. Une longue course veut dire que les mâchoires ne sont pas réglées.
+c La roue tourne librement après un freinage.
+c Le frein à main tient en pente.
+c Essayez d'abord au pas, et réglez encore après quelques jours de route.
+@TYRES
+n Contrôler les pneus et les roues
+s Mesurez la pression pneus froids. Ne dégonflez jamais un pneu chaud.
+s $STANDS
+s De vieux pneus peuvent éclater malgré un profil profond. Le caoutchouc durcit après quelques années, quelle que soit la distance.
+t Manomètre
+t Jauge de profondeur de profil
+t Clé dynamométrique
+t Cric et chandelles
+t Lampe
+p Bouchons de valve
+p Pneus de la dimension et de l'indice de vitesse des papiers, deux par essieu
+w Mesurez la pression de toutes les roues et de la roue de secours le matin, avant de rouler. Comparez avec les valeurs avant et arrière du manuel et corrigez.
+w Mesurez la profondeur du profil à l'intérieur, au milieu et à l'extérieur. Une usure au milieu indique trop de pression, aux deux bords pas assez, d'un seul côté un mauvais parallélisme, par plaques un amortisseur fatigué.
+w Lisez l'âge sur le flanc : les quatre derniers chiffres après DOT sont la semaine et l'année. Trois chiffres désignent un pneu d'avant l'an 2000, à remplacer.
+w Regardez les deux flancs, aussi celui de l'intérieur : fissures, hernies, coupures. Retirez les cailloux du profil.
+w Levez une roue après l'autre et faites-la tourner. Observez la jante par rapport à un point fixe : un voile indique une jante pliée ou un pneu abîmé. Secouez-la en haut et en bas pour sentir le roulement.
+w Pour changer une roue : desserrez les écrous au sol, levez la voiture, retirez la roue, nettoyez la portée du moyeu, vissez tous les écrous à la main, cône vers la jante, descendez la voiture et serrez en croix au couple.
+c Toutes les pressions correspondent au manuel, aussi celle de la roue de secours.
+c Les écrous de roue sont resserrés après le premier court trajet.
+c La voiture roule droit et sans vibrations.
+@CHASSIS_GREASE
+n Graisser le châssis et la direction
+s $STANDS
+s Gardez la graisse loin des garnitures, des disques et des pneus.
+t Pompe à graisse avec un embout qui va sur les graisseurs
+t Brosse métallique et chiffons
+t Burette d'huile
+t Lampe et plan de graissage du manuel
+p Graisse à châssis du type indiqué dans le manuel
+p Graisseurs neufs pour ceux qui sont bouchés
+w Prenez le plan de graissage du manuel et marquez chaque point. Endroits habituels : pivots de fusée ou rotules, embouts de barre de direction, relais de direction, joints de l'arbre de transmission et sa pièce coulissante, tringlerie du frein à main, axes de pédales. Comptez-les pour n'en oublier aucun.
+w Levez la voiture pour que les roues avant pendent. La graisse atteint alors aussi le côté chargé des articulations.
+w Essuyez chaque graisseur avant de poser la pompe. La saleté qui s'y trouve va droit dans l'articulation.
+w Appuyez l'embout bien droit et pompez lentement jusqu'à ce que de la graisse propre sorte au bord de l'articulation. S'il y a un soufflet en caoutchouc, arrêtez quand il commence à gonfler, sinon il éclate.
+w Si la graisse n'entre pas, dévissez le graisseur, nettoyez le trou et montez-en un neuf. Tournez la direction des deux côtés, ou bougez l'articulation, et pompez encore.
+w Essuyez toute la graisse qui est sortie : elle retient le sable et l'eau. Mettez quelques gouttes d'huile sur les charnières, les serrures et les tringleries d'accélérateur et de frein à main.
+c Le nombre de points graissés correspond au plan.
+c La direction tourne facilement d'une butée à l'autre.
+c Il n'y a pas de graisse sur les freins ni les pneus.
+@BATTERY
+n Contrôler et entretenir la batterie
+s Une batterie dégage un gaz explosif. Pas de flamme ni d'étincelle à côté, même pendant la charge.
+s L'acide brûle la peau, les yeux et les vêtements. Portez des lunettes et des gants.
+s Débranchez le câble de masse en premier et rebranchez-le en dernier. Regardez dans le manuel quel pôle est à la masse : beaucoup d'anciennes anglaises ont le plus à la masse.
+t Clé pour les cosses
+t Brosse à batterie ou papier de verre fin
+t Voltmètre
+t Densimètre pour une batterie à bouchons
+t Chargeur adapté à la batterie
+p Eau distillée
+p Graisse pour cosses
+w Laissez reposer la voiture quelques heures, puis mesurez la tension entre les pôles, tout éteint. Une batterie chargée de douze volts affiche un peu plus de douze et demi.
+w Éteignez tout et débranchez d'abord la cosse du câble de masse, puis l'autre. Soulevez-les en tournant. Ne tapez pas dessus.
+w Nettoyez les pôles et l'intérieur des cosses jusqu'à ce qu'ils brillent. Rincez les dépôts blancs ou verts à l'eau chaude avec du bicarbonate, sans en laisser entrer dans les éléments.
+w Avec des bouchons amovibles, regardez dans chaque élément : les plaques doivent être couvertes. Complétez seulement à l'eau distillée, jusqu'au repère. Comparez la densité des éléments : un écart net annonce une batterie en fin de vie.
+w Regardez la rouille du bac, la bride de fixation et la tresse de masse entre la caisse et le moteur. Une batterie mal fixée ou une tresse corrodée cause beaucoup de pannes électriques.
+w Rebranchez d'abord la cosse sous tension et la masse en dernier, serrez-les pour qu'elles ne tournent plus à la main, et couvrez-les de graisse pour cosses.
+w Démarrez le moteur et mesurez encore au ralenti accéléré. La tension doit nettement monter. Sinon, regardez la courroie, l'alternateur ou la dynamo, et le régulateur.
+c La montre, le code de la radio et les feux fonctionnent.
+c Le voyant de charge s'éteint au-dessus du ralenti.
+c La batterie ne bouge pas dans son bac.
+@CARBURETTOR
+n Nettoyer et régler le carburateur
+s $FIRE
+s Les gaz d'échappement tuent. Réglez le moteur dehors, jamais dans un garage fermé.
+t Tournevis exactement à la taille des gicleurs
+t Petites clés
+t Nettoyant pour carburateur et air comprimé
+t Compte-tours
+t Dépressiomètre ou débitmètre d'air s'il y a plusieurs carburateurs
+t Plateau à compartiments
+p Pochette de joints pour ce type de carburateur
+p Pointeau de cuve
+p Joint d'embase
+w Avant de toucher au carburateur, contrôlez l'allumage, les bougies, le jeu aux soupapes et le filtre à air. La plupart des pannes de carburateur viennent de là. Pulvérisez un peu de nettoyant autour de l'embase au ralenti : si le régime change, il y a une prise d'air.
+w Lisez le numéro de type sur le corps ou sa plaquette. Photographiez la tringlerie et les durites, fermez l'arrivée d'essence et retirez le filtre à air.
+w Retirez le couvercle de la cuve. Notez la position du flotteur et de son axe. Cherchez de l'eau, de la rouille et de la boue au fond. Secouez le flotteur : un clapotis indique un trou.
+w Vissez doucement la vis de richesse jusqu'au contact en comptant les tours, puis sortez-la. Dévissez les gicleurs avec un tournevis à la bonne taille, et notez le numéro et la place de chacun.
+w Pulvérisez du nettoyant dans tous les passages et soufflez-les. Ne passez jamais de fil dans un gicleur : une rayure change sa taille. Cherchez une rainure sur la pointe de la vis de richesse.
+w Remontez tout avec des joints neufs. Vissez la vis de richesse jusqu'au léger contact et revenez du nombre de tours compté. Réglez le niveau du flotteur à la valeur du manuel.
+w Faites chauffer le moteur complètement, starter ouvert. Réglez le ralenti avec la vis de butée du papillon. Tournez lentement la vis de richesse jusqu'au point où le moteur tourne le plus vite et le plus rond, puis réglez encore le ralenti. Répétez les deux une fois.
+w Avec plusieurs carburateurs, synchronisez-les d'abord au débitmètre par la tringlerie, puis réglez la richesse de chacun de la même valeur.
+c Le moteur chaud tourne rond au ralenti et prend ses tours sans trou.
+c Pas de fuite d'essence au couvercle, aux raccords et à l'embase.
+c Le papillon se ferme tout seul depuis n'importe quelle position.
+@STEERING
+n Contrôler la direction et la suspension
+s $STANDS
+s Une articulation qui casse rend la voiture incontrôlable. Changez les pièces douteuses et faites mesurer la géométrie après tout travail sur la direction.
+s Les ressorts de suspension ont une force énorme. Ne desserrez jamais un ressort sans le bon compresseur.
+t Cric et chandelles
+t Long levier
+t Clé dynamométrique
+t Lampe
+t Un assistant au volant
+p Rotules, silentblocs et amortisseurs qui ont du jeu ou fuient, par paire sur un essieu
+p Goupilles et écrous autofreinés neufs
+w Roues au sol, faites tourner un peu le volant à gauche et à droite par votre assistant. Regardez et touchez chaque articulation, du boîtier de direction aux roues. Toutes doivent bouger au même instant.
+w Appuyez fort sur chaque coin de la voiture et lâchez. Elle doit remonter une fois et s'arrêter. Plusieurs oscillations indiquent des amortisseurs fatigués. Cherchez de l'huile dessus.
+w Levez l'avant, roues pendantes. Tenez une roue en haut et en bas et secouez-la : le jeu vient du roulement ou des rotules. Tenez-la ensuite à gauche et à droite : le jeu vient des barres ou du boîtier de direction. Faites appuyer sur le frein : un jeu qui disparaît alors vient du roulement de roue.
+w Placez le levier entre les bras de suspension et la caisse et appuyez légèrement. Les silentblocs peuvent céder un peu, mais pas claquer, et ne doivent pas être déchirés.
+w Regardez tous les soufflets en caoutchouc. Un soufflet déchiré laisse entrer l'eau, et l'articulation s'use en quelques mois.
+w Cherchez des fissures sur les ressorts et de la rouille à leurs appuis. Comparez la hauteur des deux côtés de la voiture.
+w Vérifiez que chaque écrou à créneaux a sa goupille, et serrez les vis du boîtier de direction et de la suspension au couple. Serrez les silentblocs seulement quand la voiture repose de tout son poids sur ses roues.
+c La direction n'a pas de jeu en ligne droite et revient toute seule.
+c Rien ne claque sur une mauvaise route.
+c La voiture va droit, une main légère sur le volant.
+@CLUTCH
+n Contrôler et régler l'embrayage
+s Mettez la boîte au point mort et calez les roues avant que quelqu'un touche la pédale.
+s $STANDS
+t Deux clés pour le réglage et son contre-écrou
+t Règle
+t Tuyau et bouteille de purge pour un embrayage hydraulique
+t Lampe
+p Câble d'embrayage s'il est effiloché
+p Liquide de frein pour un embrayage hydraulique
+p Graisse
+w Appuyez sur la pédale à la main jusqu'à sentir la résistance de l'embrayage, et mesurez cette course libre à la pédale avec une règle. Comparez avec le manuel. Sans garde, l'embrayage patine et la butée s'use ; avec trop de garde, les vitesses craquent.
+w Repérez le réglage : au bout du câble ou sur la tige du cylindre récepteur, au levier d'embrayage sur la boîte. Nettoyez le filet et mettez du dégrippant.
+w Tenez le réglage avec une clé et desserrez le contre-écrou avec l'autre. Tournez par petites étapes, appuyez plusieurs fois sur la pédale et mesurez encore. Tenez le réglage immobile pendant que vous serrez le contre-écrou.
+w Cherchez sur tout le câble des fils cassés et des plis serrés, et graissez ses extrémités. Sur un système hydraulique, cherchez du liquide à la pédale et sous le soufflet du cylindre récepteur. Purgez si la pédale est molle.
+w Testez le patinage : frein à main bien serré et moteur chaud, passez la troisième et relâchez lentement l'embrayage au ralenti accéléré. Le moteur doit caler. S'il continue à tourner, la garniture est usée ou grasse.
+c La garde correspond au manuel.
+c La marche arrière passe sans craquer trois secondes après avoir enfoncé la pédale.
+c L'embrayage prend au milieu de la course, pas à la fin.
+@HAND_BRAKE
+n Régler le frein à main
+s $STANDS
+s Calez les roues avant. La voiture n'est pas retenue pendant que vous travaillez sur le frein à main.
+t Clés pour le réglage et son contre-écrou
+t Outil pour le réglage des freins
+t Dégrippant et graisse
+t Pince pour les goupilles
+p Câble de frein à main s'il est effiloché ou coulisse mal
+p Goupilles neuves
+w Réglez d'abord les freins arrière aux roues, frein à main desserré. Une longue course du levier vient le plus souvent de garnitures usées ou mal réglées, pas du câble.
+w Levez l'arrière et tournez les deux roues à la main. Elles doivent être libres. Si l'une frotte, le câble ou le levier à la roue est rouillé.
+w Suivez le câble du levier jusqu'aux roues. Graissez les guides et le palonnier qui répartit la force entre les deux côtés. Il doit être bien droit quand vous tirez.
+w Tirez le levier jusqu'au cran indiqué par le manuel. Desserrez le contre-écrou et tournez le réglage jusqu'à ce que les deux roues ne puissent tout juste plus tourner à la main. Serrez le contre-écrou.
+w Desserrez le levier. Les deux roues doivent de nouveau tourner librement. Tirez et relâchez plusieurs fois et répétez le contrôle.
+c Les deux roues bloquent au même cran.
+c La voiture reste immobile en pente, au point mort.
+c Les tambours ne sont pas brûlants après un trajet.
+@WHEEL_BEARINGS
+n Graisser et régler les roulements de roue
+s $STANDS
+s $DUST
+s Un écrou de moyeu qui se desserre vous fait perdre la roue. Mettez toujours une goupille ou un frein d'écrou neuf.
+t Grosse douille pour l'écrou de moyeu
+t Clé dynamométrique
+t Pince pour la goupille
+t Chasse et marteau pour les bagues de roulement
+t Comparateur si le manuel donne un jeu axial
+t Bac propre et dégraissant
+p Graisse pour roulements de roue
+p Joint de moyeu
+p Goupille ou frein d'écrou neuf
+p Roulements, toujours avec leurs bagues extérieures
+w Levez et sécurisez la voiture et retirez la roue. Avec des freins à disque, déposez l'étrier et suspendez-le avec du fil de fer ; avec des tambours, détendez le réglage.
+w Retirez le capuchon de graisse, sortez la goupille, dévissez l'écrou et retirez la rondelle. Tirez le moyeu bien droit et retenez le roulement extérieur de la main.
+w Extrayez l'ancien joint et sortez le roulement intérieur. Lavez toutes les pièces et laissez-les sécher. Ne faites pas tourner un roulement sec à l'air comprimé.
+w Regardez les rouleaux et les bagues sous une lampe. Une couleur bleue, des piqûres, des rayures ou un toucher rugueux demandent des roulements neufs. Chassez les bagues extérieures régulièrement de l'intérieur, et enfoncez les neuves jusqu'à ce que le son soit plein.
+w Faites entrer la graisse dans la cage du roulement avec la paume jusqu'à ce qu'elle ressorte de l'autre côté. Ne remplissez que partiellement le creux du moyeu, sinon la graisse chauffe.
+w Placez le roulement intérieur et enfoncez le joint neuf à fleur, lèvre vers l'intérieur. Glissez le moyeu bien droit, puis montez le roulement extérieur, la rondelle et l'écrou.
+w Tournez le moyeu pendant que vous serrez l'écrou, pour que les rouleaux se placent. Desserrez-le ensuite et réglez-le comme le dit le manuel. Le résultat habituel est un moyeu qui tourne facilement, avec un jeu tout juste sensible.
+w Mettez une goupille neuve, rabattez ses extrémités et posez le capuchon. Remontez le frein et la roue, et serrez les écrous de roue en croix au couple.
+c La roue tourne sans bruit, avec à peine une trace de jeu à la jante.
+c Le moyeu est seulement tiède après un trajet.
+c La pédale de frein est ferme avant de rouler.
+@WATER_PUMP
+n Remplacer la pompe à eau
+s N'ouvrez jamais le circuit de refroidissement moteur chaud. De la vapeur et de l'eau bouillante jaillissent.
+s Le liquide de refroidissement est toxique et a un goût sucré. Éloignez les personnes et les animaux et essuyez chaque goutte.
+s Retirez la clé de contact et débranchez le câble de masse de la batterie avant de mettre les mains près du ventilateur et des courroies.
+t Douilles et clés polygonales sans jeu
+t Bac de vidange
+t Grattoir en plastique ou en bois, et brosse en laiton
+t Clé dynamométrique
+t Règle rectifiée et lampe
+p Pompe à eau
+p Joint plat ou joint torique de la pompe, et la pâte d'étanchéité indiquée dans le manuel
+p Courroie et durites si elles sont fissurées ou molles
+p Antigel du type indiqué dans le manuel et eau distillée
+w Repérez la pompe : elle se trouve à l'avant du moteur, derrière le ventilateur ou une poulie, ou derrière le carter de la courroie de distribution. Si cette courroie l'entraîne, faites ce travail avec le remplacement de la courroie et avec le manuel du moteur.
+w Moteur froid, vidangez le liquide au radiateur dans le bac. Débranchez la durite inférieure de la pompe. Décollez une durite récalcitrante en la tournant, ou fendez-la dans la longueur si vous la changez.
+w Faites de la place : détendez la courroie, déposez le ventilateur et la poulie, et la buse du ventilateur si nécessaire. Retenez la poulie avec l'ancienne courroie pendant que vous desserrez ses vis. Gardez debout un ventilateur à visco-coupleur.
+w Desserrez les vis de la pompe peu à peu, l'une en face de l'autre. Elles ont souvent des longueurs différentes et certaines donnent dans l'eau : piquez chacune dans un carton où vous avez dessiné le contour de la pompe, pour la remettre à sa place.
+w Décollez la pompe à petits coups de maillet en caoutchouc sur son corps. Ne faites pas levier entre les portées. Il reste du liquide derrière : tenez le bac dessous.
+w Grattez les deux portées sans rayer le métal, un chiffon dans l'ouverture pour que rien n'y tombe. Posez la règle en travers de la portée. Cherchez de la rouille et de la boue dans le carter. Nettoyez les filets des vis et des trous.
+w Comparez la pompe neuve à l'ancienne : les trous, la hauteur du moyeu et la forme des aubes. Tournez son axe : il doit tourner sans point dur et sans jeu. Posez le joint à sec, ou avec la pâte indiquée dans le manuel en couche mince.
+w Posez la pompe bien droite, engagez chaque vis à la main dans son trou, puis serrez-les en croix en deux ou trois passes au couple. Tournez encore l'axe : il ne doit pas frotter.
+w Remontez la poulie, le ventilateur, la courroie et la durite, et tendez la courroie. Remplissez lentement, vis de purge et chauffage ouverts, laissez tourner le moteur bouchon desserré jusqu'à l'ouverture du thermostat, complétez et fermez le bouchon.
+c Aucune goutte à la pompe, à son joint et aux durites, à froid et à chaud.
+c La température reste normale pendant un essai.
+c La courroie tourne droit et sans bruit.
+c Le niveau est encore bon une fois le moteur complètement froid.
+@THERMOSTAT
+n Remplacer le thermostat et les durites du radiateur
+s N'ouvrez jamais le circuit de refroidissement moteur chaud. De la vapeur et de l'eau bouillante jaillissent.
+s Le liquide de refroidissement est toxique et a un goût sucré. Éloignez les personnes et les animaux et essuyez chaque goutte.
+t Douille ou clé polygonale pour les vis du boîtier
+t Tournevis ou pince pour les colliers
+t Bac de vidange
+t Grattoir en plastique ou en bois
+t Clé dynamométrique
+t Casserole d'eau et thermomètre pour tester le thermostat
+p Thermostat avec la température d'ouverture indiquée dans le manuel
+p Joint du boîtier
+p Durites de radiateur et colliers neufs
+p Antigel du type indiqué dans le manuel et eau distillée
+w Repérez le boîtier : suivez la durite supérieure du radiateur jusqu'au moteur. Sur certains moteurs, le thermostat est dans la durite inférieure ou dans la pompe à eau. Photographiez les durites et les colliers.
+w Moteur froid, vidangez assez de liquide pour que le niveau soit sous le boîtier. Desserrez les colliers et retirez la durite en la tournant. Ne faites pas levier sur la tubulure du radiateur : le laiton soudé et le plastique vieillis cassent facilement.
+w Desserrez les vis du boîtier régulièrement. Si l'une résiste, mettez du dégrippant, attendez et faites des allers-retours : ces vis sont souvent corrodées et cassent. Décollez le couvercle à petits coups.
+w Notez le sens du thermostat : le côté avec le ressort et la capsule de cire regarde vers le moteur. Notez aussi la position du petit trou d'air ou de la goupille, en général en haut.
+w Grattez les deux portées, un chiffon dans l'ouverture. Cherchez des piqûres et des fissures sur le couvercle. Retirez la rouille et le vieux caoutchouc des tubulures où se placent les durites.
+w Testez le thermostat neuf : suspendez-le dans la casserole d'eau et chauffez. Il doit être fermé à froid et bien ouvert quand l'eau bout. Comparez la température gravée dessus avec le manuel.
+w Placez le thermostat dans son logement, capsule vers le moteur et trou d'air en haut. Posez le joint neuf, le couvercle bien à plat, et serrez les vis régulièrement au couple. Si le couvercle ne plaque pas, le thermostat est sorti de son logement.
+w Enfoncez les durites au-delà des bourrelets, placez les colliers derrière et serrez-les. Remplissez lentement, faites chauffer le moteur bouchon desserré et chauffage sur chaud, pressez la durite pour chasser l'air, complétez et fermez le bouchon.
+c La durite supérieure reste d'abord froide, puis chauffe vite : le thermostat s'ouvre.
+c Le boîtier et toutes les durites sont secs moteur chaud.
+c La température reste normale et le chauffage souffle chaud.
+@BRAKE_DISCS
+n Remplacer les disques de frein
+s $BRAKE
+s $DUST
+s $STANDS
+s Changez toujours les disques des deux roues d'un essieu, avec des plaquettes neuves.
+t Clé de roue et clé dynamométrique
+t Douille ou clé pour les vis du support d'étrier
+t Tournevis à frapper ou clé adaptée pour la petite vis du disque
+t Fil de fer pour suspendre l'étrier
+t Brosse métallique, nettoyant pour freins et chiffons
+t Comparateur si le manuel donne une limite de voile
+p Deux disques du bon diamètre et de la bonne épaisseur
+p Jeu de plaquettes pour l'essieu
+p Vis neuves pour le support d'étrier si le manuel les demande
+p Goupille neuve et graisse si le disque ne fait qu'un avec le moyeu
+w Desserrez un peu les écrous de roue au sol, levez et sécurisez la voiture et retirez la roue. Faites un côté à la fois.
+w Sortez les plaquettes comme pour les remplacer. Dévissez les deux grosses vis qui tiennent l'étrier au porte-fusée ou à l'essieu, retirez l'étrier et suspendez-le avec le fil de fer. Le flexible ne doit porter aucun poids.
+w Mesurez l'ancien disque et regardez comment il tient : par une petite vis dans le moyeu, seulement par la roue, ou d'une pièce avec le moyeu. Dans ce dernier cas, retirez le capuchon de graisse, la goupille et l'écrou de moyeu, et sortez le disque avec le roulement.
+w Retirez le disque. S'il est collé par la rouille, mettez du dégrippant autour du moyeu et frappez-le par l'arrière au maillet en caoutchouc, un peu plus loin à chaque coup. S'il a deux trous filetés, chassez-le régulièrement avec deux vis.
+w Nettoyez la portée du moyeu à la brosse métallique jusqu'au métal nu : une miette de rouille fait voiler le disque et trembler la pédale. Mettez un très mince film de pâte antigrippage sans cuivre seulement autour du centrage.
+w Dégraissez les deux faces du disque neuf au nettoyant pour freins et ne touchez plus les pistes. Posez-le bien à plat et mettez sa vis. Avec un disque-moyeu, graissez et réglez le roulement comme le dit le manuel et mettez une goupille neuve.
+w Tenez le disque avec deux écrous de roue et tournez-le. Mesurez le voile près du bord au comparateur et comparez avec le manuel. Sans comparateur, observez l'espace avec l'étrier : il doit rester le même sur tout le tour.
+w Repoussez les pistons, placez l'étrier sur le disque, serrez ses vis au couple et montez les plaquettes neuves. Appuyez sur la pédale à petits coups jusqu'à ce qu'elle soit ferme, et complétez le liquide.
+w Faites l'autre côté de la même façon. Remontez les roues et serrez les écrous en croix au couple, voiture au sol.
+c La pédale est ferme avant que la voiture bouge et ne tremble pas au freinage.
+c La roue tourne librement, avec tout au plus un léger frottement.
+c Rodez disques et plaquettes : quelques freinages doux avec des pauses pour refroidir, pas de freinage fort au début.
+c Contrôlez encore les écrous de roue après le premier trajet.
+@BRAKE_CYLINDERS
+n Réviser ou remplacer un étrier de frein ou un cylindre de roue
+s $BRAKE
+s $DUST
+s $STANDS
+s Le liquide de frein attaque la peinture et brûle les yeux. Portez des lunettes et des gants et rincez tout liquide renversé à grande eau.
+s Ne mettez jamais les doigts devant un piston chassé à l'air comprimé. Il part avec une grande force.
+t Clé à tuyauter qui serre le raccord sur presque tous ses pans
+t Bouchon ou pince pour le flexible
+t Clé dynamométrique
+t Pointe en plastique ou en bois pour les joints
+t Bac propre, chiffons non pelucheux et liquide de frein neuf pour laver
+t Tuyau et bouteille de purge
+p Nécessaire de réparation avec joints et cache-poussière pour cet étrier ou ce cylindre, ou la pièce neuve
+p Pistons si les anciens sont piqués
+p Joints de cuivre neufs pour un flexible à vis creuse
+p Liquide de frein du type inscrit sur le bouchon du réservoir
+w Levez et sécurisez la voiture, retirez la roue, et sortez les plaquettes, ou le tambour et les mâchoires. Nettoyez la zone au nettoyant pour freins. Débloquez le raccord du flexible ou de la conduite d'un quart de tour tant que la pièce est encore vissée.
+w Mettez un film plastique sous le bouchon du réservoir pour perdre moins de liquide. Dévissez le raccord, bouchez la conduite et déposez l'étrier ou le cylindre de roue. Un raccord rouillé doit tourner sur le tube, sinon le tube se tord et casse : dégrippant et patience.
+w Chassez les pistons avec précaution : une cale en bois devant eux et peu d'air dans le trou de la conduite. Repérez la place de chaque piston. Ne séparez pas les deux moitiés d'un étrier si le manuel ne le permet pas.
+w Sortez les anciens joints avec la pointe en plastique, jamais avec de l'acier. Lavez toutes les pièces seulement au liquide de frein neuf ou au nettoyant pour freins. L'huile minérale et l'essence font gonfler les joints.
+w Examinez les pistons et les alésages sous une lampe. De légères taches se polissent. Des piqûres de rouille et des rayures là où passe le joint demandent un piston neuf ou un cylindre neuf.
+w Mouillez les joints neufs et les alésages de liquide de frein neuf. Placez les joints dans leurs gorges sans les vriller, lèvre vers le côté sous pression sur un cylindre de roue. Enfoncez les pistons bien droit avec les doigts. Si l'un se met de travers, sortez-le et recommencez.
+w Montez les cache-poussière dans leurs gorges, vissez la pièce au couple, et rebranchez le flexible ou la conduite : engagez le raccord de plusieurs tours à la main, mettez des joints neufs sur une vis creuse, puis serrez au couple. Le flexible ne doit être vrillé dans aucune position de la direction.
+w Remontez les plaquettes, ou les mâchoires et le tambour. Remplissez le réservoir, retirez le film plastique, et purgez cette roue jusqu'à ce qu'il ne vienne plus de bulles, puis les autres dans l'ordre du manuel. Révisez aussi l'autre côté de l'essieu : il a le même âge.
+c La pédale est ferme et haute, et ne s'enfonce pas quand vous appuyez fort pendant une minute.
+c Le raccord, le flexible et les cache-poussière sont secs après un appui fort sur la pédale.
+c La roue tourne de nouveau librement après un freinage.
+c La voiture freine droit au pas, puis sur une route vide.
+@DAMPERS
+n Remplacer les amortisseurs
+s $STANDS
+s Une jambe de suspension tient un ressort comprimé d'une force énorme. Ne dévissez jamais son écrou central sans un compresseur de ressort adapté, ou confiez la jambe à un garage.
+s L'amortisseur limite souvent la descente de l'essieu. Soutenez l'essieu ou le bras avec un cric avant de le dévisser.
+t Clés et douilles, et une clé pour tenir la tige
+t Cric pour l'essieu ou le bras, et chandelles
+t Dégrippant et brosse métallique
+t Compresseur de ressort, seulement pour une jambe de suspension
+t Clé dynamométrique
+p Amortisseurs, toujours les deux d'un essieu
+p Silentblocs, rondelles et écrous autofreinés neufs
+p Coupelles supérieures et butées en caoutchouc si elles sont fissurées
+w Mesurez la hauteur de la voiture aux quatre passages de roue et notez-la. Desserrez les écrous de roue, levez et sécurisez la voiture et retirez la roue. Mettez du dégrippant sur les écrous de l'amortisseur et laissez agir.
+w Placez le cric sous l'essieu ou le bras inférieur et levez un peu, jusqu'à ce que le ressort porte une partie du poids. L'amortisseur n'est alors plus sous tension.
+w Dévissez la fixation supérieure : dans le coffre, sous le capot ou sur le châssis. Tenez la tige avec la clé pendant que vous tournez l'écrou. Posez rondelles et caoutchoucs dans l'ordre et prenez une photo.
+w Dévissez la fixation inférieure et sortez l'amortisseur. Dégrafez d'abord un flexible de frein ou un câble fixé dessus. Avec un amortisseur à levier, débranchez la biellette et dévissez le corps.
+w Avec une jambe de suspension, marquez la position du ressort, comprimez-le régulièrement jusqu'à ce que ses appuis soient libres, et seulement alors dévissez l'écrou central. Montez le ressort, la coupelle et la butée sur la jambe neuve dans la même position.
+w Comparez l'amortisseur neuf à l'ancien : longueur, fixations, silentblocs. Tenez-le debout et faites-le travailler plusieurs fois sur toute sa course jusqu'à ce qu'il n'y ait plus de vide. Cela chasse l'air.
+w Montez l'amortisseur avec les caoutchoucs et les rondelles comme sur votre photo. Vissez les écrous à la main. Sur de simples caoutchoucs, serrez seulement jusqu'à ce qu'ils gonflent un peu, ou comme l'indique le manuel.
+w Remontez la roue et descendez la voiture. Faites-la rouler un peu, appuyez plusieurs fois dessus, et serrez seulement maintenant au couple les vis qui traversent des silentblocs. Serrés en l'air, ils se déchirent.
+c La voiture remonte une fois quand vous appuyez sur un coin, puis s'arrête.
+c Rien ne claque sur une mauvaise route.
+c Les deux côtés ont la même hauteur qu'avant.
+c Faites mesurer la géométrie après un travail sur une jambe de suspension.
+@ALTERNATOR
+n Remplacer l'alternateur ou la dynamo
+s Débranchez d'abord le câble de masse de la batterie. Le gros câble de l'alternateur est toujours sous tension et brûle le métal et la peau s'il touche la caisse.
+s Ne débranchez jamais la batterie ou l'alternateur moteur tournant. La tension détruit l'électronique.
+t Clés et douilles
+t Barre en bois ou levier protégé
+t Voltmètre
+t Brosse métallique et spray pour contacts
+t Clé dynamométrique
+t Ruban adhésif et stylo pour les câbles
+p Alternateur ou dynamo de même tension, même polarité et même sens de rotation
+p Courroie
+p Charbons ou régulateur, si eux seuls sont usés
+w Testez avant de démonter. Batterie chargée et moteur au ralenti accéléré, la tension à la batterie doit nettement monter. Sinon, regardez d'abord la courroie, les fiches, le voyant de charge et la tresse de masse : ils tombent en panne plus souvent que l'alternateur.
+w Débranchez le câble de masse de la batterie. Marquez chaque câble de l'alternateur avec du ruban, prenez une photo et débranchez-les. Gardez ensemble les écrous et les rondelles isolantes.
+w Desserrez la vis de pivot et la vis de la patte à lumière, basculez l'alternateur vers le moteur et retirez la courroie. Tenez l'alternateur et sortez les deux vis. Notez la place des entretoises.
+w Comparez la pièce neuve à l'ancienne : fixations, poulie, bornes, polarité. Montez l'ancienne poulie si nécessaire : elle doit avoir la même largeur et être dans le même alignement. Tournez l'axe : il tourne sans bruit.
+w Si seuls les charbons sont usés, déposez leur support, nettoyez les bagues ou le collecteur au papier fin et montez des charbons neufs qui coulissent librement dans leurs guides.
+w Accrochez l'alternateur avec les deux vis et les entretoises. Nettoyez le contact entre le corps et le moteur, car le courant revient par là. Posez la courroie, tirez l'alternateur vers l'extérieur par son flasque avant solide et serrez les vis au couple.
+w Nettoyez les cosses et branchez-les comme sur votre photo, avec les rondelles isolantes et le capuchon sur le gros câble. Aucun câble ne doit toucher l'échappement ou la courroie. Une dynamo remplacée doit être polarisée comme le dit le manuel avant le premier démarrage.
+w Rebranchez la batterie et démarrez. Mesurez la tension à la batterie au ralenti accéléré, d'abord sans puis avec les phares et la soufflerie. Comparez avec le manuel.
+c Le voyant de charge s'allume au contact et s'éteint au-dessus du ralenti.
+c La tension tient aussi avec les phares allumés.
+c La courroie tourne droit et sans bruit.
+c Les câbles sont froids après un trajet.
+@STARTER
+n Remplacer le démarreur
+s Débranchez d'abord le câble de masse de la batterie. Le gros câble du démarreur est toujours sous tension et n'a pas de fusible.
+s $STANDS
+s Le démarreur est lourd. Soutenez-le avant de sortir la dernière vis.
+t Clés, douilles et longue rallonge
+t Voltmètre
+t Brosse métallique et spray pour contacts
+t Clé dynamométrique
+t Ruban adhésif et stylo pour les câbles
+p Démarreur du même type, avec le même nombre de dents
+p Écrous et rondelles neufs pour les câbles s'ils sont corrodés
+w Testez d'abord. Si le démarreur claque seulement ou tourne lentement, mesurez la tension à la batterie et directement au démarreur pendant qu'un assistant tourne la clé. Un grand écart désigne de mauvais câbles ou cosses, pas le démarreur. Regardez la tresse de masse entre le moteur et la caisse.
+w Débranchez le câble de masse de la batterie. Repérez le démarreur : il est sur la cloche d'embrayage, là où le moteur et la boîte se rejoignent. Levez et sécurisez la voiture si on ne l'atteint que par-dessous.
+w Marquez les câbles avec du ruban et prenez une photo. Débranchez le gros câble et le petit fil du solénoïde. Déposez les écrans thermiques ou un support qui gêne.
+w Desserrez les vis sur la cloche. Souvent, l'une n'est accessible que du côté de la boîte avec la longue rallonge. Tenez le démarreur, sortez la dernière vis et tirez-le bien droit. Gardez les cales et notez leur nombre.
+w Regardez par l'ouverture la couronne du volant avec une lampe, et tournez le moteur à la main par le vilebrequin. Des dents usées ou cassées à un endroit font craquer tout démarreur neuf.
+w Comparez le démarreur neuf à l'ancien : dents, bride, sens et bornes. Nettoyez la bride et la portée de la cloche jusqu'au métal nu, car le courant revient par là.
+w Enfoncez le démarreur bien droit avec ses cales, engagez les vis à la main et serrez-les au couple. Branchez les câbles comme sur votre photo, serrés et propres, capuchons en place. Remontez l'écran thermique.
+w Rebranchez la batterie, mettez la boîte au point mort et démarrez plusieurs fois de suite. S'il craque, arrêtez aussitôt et contrôlez encore les cales et les dents.
+c Le démarreur s'engage sans craquer et tourne vite.
+c Il s'arrête dès que vous lâchez la clé.
+c Les câbles ne chauffent pas et ne touchent rien.
+@CLUTCH_PLATE
+n Remplacer l'embrayage
+s $STANDS
+s Une boîte de vitesses est lourde et bascule facilement. Utilisez un cric de boîte et un assistant, et ne vous couchez jamais dessous tant qu'elle n'est pas fixée.
+s Les anciennes garnitures d'embrayage peuvent contenir de l'amiante. Ne soufflez pas la poussière. Mouillez-la, essuyez-la et portez un masque.
+t Cric de boîte ou cric rouleur avec un appui large
+t Cric et cale en bois pour soutenir le moteur
+t Douilles avec longues rallonges
+t Centreur pour le disque d'embrayage
+t Clé dynamométrique
+t Outil pour bloquer le volant moteur
+t Règle rectifiée et cales d'épaisseur
+p Disque, mécanisme et butée d'embrayage en kit
+p Roulement pilote dans le vilebrequin
+p Joints d'arbre du vilebrequin et de la boîte s'ils sont humides
+p Vis neuves pour le volant ou le mécanisme si le manuel les demande
+p Huile de boîte s'il faut la vidanger
+w Lisez dans le manuel si la boîte sort seule ou avec le moteur. Débranchez la batterie. Déposez ou débranchez dans l'ordre : levier de vitesses, arbre de transmission ou cardans avec des repères de position, câble de compteur, câble d'embrayage ou cylindre récepteur, feu de recul, démarreur, tuyau d'échappement s'il gêne.
+w Soutenez le moteur sous le carter d'huile avec un cric et une large cale en bois. Placez le cric de boîte sous la boîte et sanglez-la. Dévissez le support de boîte et la traverse.
+w Dévissez les vis de la cloche et notez leurs longueurs. Reculez la boîte parfaitement droit jusqu'à ce que l'arbre soit sorti du disque, puis descendez-la. Elle ne doit jamais pendre sur l'arbre : cela voile le disque.
+w Repérez le mécanisme par rapport au volant. Bloquez le volant et desserrez les vis en croix, un tour à la fois, jusqu'à ce que le ressort soit détendu. Tenez le disque pour qu'il ne tombe pas.
+w Jugez les pièces. De l'huile sur la garniture vient d'un joint d'arbre, à changer maintenant. Cherchez des fissures, des taches bleues et des rayures sur le volant et contrôlez-le à la règle. Tournez le roulement pilote et la butée : un point dur demande un remplacement.
+w Dégraissez le volant et le mécanisme neuf au nettoyant pour freins. Glissez une fois le disque sur l'arbre de boîte pour l'essayer, et mettez une trace de graisse haute température sur les cannelures. Essuyez l'excédent.
+w Tenez le disque contre le volant, la face marquée pour le volant de ce côté. Le moyeu le plus long regarde en général la boîte. Centrez-le avec l'outil. Posez le mécanisme et serrez ses vis en croix en plusieurs passes au couple. Sortez ensuite le centreur.
+w Montez la butée neuve sur son guide avec un peu de graisse, et contrôlez la fourchette et son pivot. Elle doit coulisser librement.
+w Levez la boîte exactement au même angle que le moteur et poussez-la bien droit. Tournez un peu l'arbre jusqu'à ce que les cannelures s'engagent. La cloche doit se fermer à la main : ne la tirez jamais avec les vis. Serrez-les ensuite au couple.
+w Remontez le reste dans l'ordre inverse, repères alignés, serrez au couple, remplissez l'huile de boîte, et réglez la garde de la pédale ou purgez l'embrayage hydraulique.
+c Toutes les vitesses passent sans craquer moteur tournant.
+c L'embrayage prend progressivement, sans broutage ni patinage.
+c Aucune goutte d'huile ne tombe de la cloche après un trajet.
+c Roulez en douceur les premiers jours, pour roder la garniture.
+@FUEL_PUMP
+n Remplacer la pompe à essence
+s $FIRE
+s Une voiture à injection garde de la pression dans la conduite, même moteur arrêté. Évacuez-la avant d'ouvrir quoi que ce soit et portez des lunettes de protection.
+t Clés à tuyauter pour les raccords et douilles
+t Pinces ou bouchons pour les durites
+t Bac qui résiste à l'essence
+t Manomètre pour l'essence
+t Clé dynamométrique
+t Chiffons et extincteur
+p Pompe à essence du même type et de la même pression
+p Joint et entretoise isolante pour une pompe mécanique
+p Colliers neufs et durites adaptées aux carburants actuels
+p Filtre à essence
+w Testez d'abord. Débranchez la durite au carburateur, menez-la dans une bouteille, et faites tourner le moteur au démarreur, bobine débranchée. L'essence doit venir par jets forts et réguliers. Avec une pompe électrique, écoutez-la quand vous mettez le contact, et contrôlez son fusible, son relais et sa masse.
+w Faites tomber la pression, ouvrez un instant le bouchon du réservoir et débranchez le câble de masse de la batterie. Si le réservoir est plus haut que la pompe, pincez la durite qui vient du réservoir.
+w Repérez l'entrée et la sortie. Placez le bac dessous, débranchez les durites ou les raccords en tenant le côté pompe avec une deuxième clé, et bouchez les extrémités.
+w Pompe mécanique : tournez le moteur à la main jusqu'à ce que son levier soit détendu, desserrez les deux écrous régulièrement et retirez-la avec son entretoise. Pompe électrique : débranchez la fiche et le collier, et notez le sens de la flèche. Une pompe dans le réservoir sort par sa trappe, bague dévissée.
+w Nettoyez la portée sur le moteur, un chiffon dans l'ouverture. Regardez le levier et les anciens joints : de l'essence dans l'huile moteur vient d'une membrane déchirée. Dans ce cas, changez l'huile avant de démarrer.
+w Comparez la pompe neuve à l'ancienne : levier, épaisseur de l'entretoise, raccords, pression. Une entretoise d'une autre épaisseur change la course de la pompe.
+w Montez la pompe. Placez le levier du bon côté de sa came, appuyez la pompe à la main jusqu'à ce qu'elle plaque, et serrez les écrous régulièrement au couple. Une pompe électrique a sa flèche vers le moteur et du caoutchouc sous son collier.
+w Branchez les durites du bon côté avec des colliers neufs derrière les bourrelets, et changez le filtre. Rebranchez la batterie, remplissez la conduite avec le levier manuel ou en mettant plusieurs fois le contact, et cherchez des traces humides avant de démarrer.
+c Tous les raccords sont secs moteur tournant, et encore après un trajet.
+c Le moteur tire régulièrement à pleins gaz.
+c La pression correspond au manuel.
+c Pas de fuite d'huile à la bride de la pompe.
+@HEAD_GASKET
+n Remplacer le joint de culasse
+s Travaillez moteur complètement froid. Une culasse tiède se voile quand on desserre ses vis.
+s Ne faites ce travail qu'avec le manuel de ce moteur : l'ordre des vis, le couple et les angles changent d'un moteur à l'autre.
+s La culasse est lourde. Levez-la avec un assistant ou un palan.
+t Clé dynamométrique et rapporteur d'angle
+t Douilles et clés exactement à la taille des vis de culasse
+t Règle rectifiée et cales d'épaisseur
+t Grattoir en plastique et décapant pour joints
+t Cales d'épaisseur pour le jeu aux soupapes
+t Compressiomètre
+t Boîtes et étiquettes pour toutes les petites pièces
+p Pochette de joints pour la culasse de ce moteur
+p Vis de culasse neuves si le manuel les demande
+p Liquide de refroidissement, huile moteur et filtre
+p Courroie ou pièces de chaîne de distribution si elles sont à changer
+w Assurez-vous que c'est bien le joint : eau dans l'huile, huile dans l'eau, fumée blanche, bulles dans le radiateur, ou deux cylindres voisins à faible compression. Mesurez la compression de tous les cylindres et notez-la.
+w Débranchez la batterie et vidangez le liquide au radiateur et au bloc. Déposez le filtre à air, le carburateur ou l'injection, le tuyau d'échappement au collecteur, les durites et les câbles. Étiquetez tout et prenez des photos.
+w Amenez le cylindre un au point mort haut et repérez la distribution. Déposez le cache-culbuteurs et la courroie ou la chaîne comme le dit le manuel. Sortez les culbuteurs et les tiges et gardez-les dans l'ordre.
+w Desserrez les vis de culasse dans l'ordre du manuel, en général de l'extérieur vers le milieu, un quart de tour à la fois. Notez la place des plus longues. Levez la culasse bien droit. Si elle colle, tapez avec du bois et un maillet à un endroit solide, et n'enfoncez jamais de tournevis dans la fente.
+w Posez la culasse sur du bois pour ne tordre aucune soupape. Regardez l'ancien joint : une trace brûlée montre où il fuyait. Cherchez des fissures entre les soupapes et autour des filets de bougie.
+w Nettoyez les deux plans sans les rayer, des chiffons dans les cylindres et les canaux. Séchez les trous de vis à l'air : de l'huile ou de l'eau dans un trou borgne fend le bloc. Posez la règle en long, en travers et en diagonale, et mesurez la fente à la cale. Au-delà de la limite du manuel, faites rectifier la culasse.
+w Posez le joint neuf à sec, l'inscription TOP ou OBEN vers le haut et tous les trous dégagés. Mettez de la pâte seulement où le manuel le dit. Éloignez les pistons du point haut si le manuel le demande. Posez la culasse bien droit sur ses goujons de centrage.
+w Huilez légèrement les filets et le dessous des têtes de vis, ou comme le dit le manuel. Serrez-les dans l'ordre du manuel, du milieu vers l'extérieur, à toutes les étapes avec le couple et l'angle.
+w Remontez les tiges, les culbuteurs et la distribution sur les repères. Faites deux tours complets du moteur à la main et contrôlez encore les repères. Réglez le jeu aux soupapes. Remontez le reste avec des joints neufs.
+w Changez l'huile et le filtre, car de l'eau a pu entrer. Remplissez et purgez le circuit de refroidissement. Démarrez, surveillez la pression d'huile, la température et les fuites. Resserrez les vis après la distance du manuel, s'il le demande.
+c Les compressions de tous les cylindres sont proches.
+c Pas de bulles dans le liquide, pas d'eau dans l'huile, pas de fumée blanche à chaud.
+c Le niveau du liquide reste le même pendant plusieurs trajets.
+c La température reste normale.
+@GENERAL
+s $STANDS
+s Débranchez le câble de masse de la batterie avant tout travail près de pièces électriques, de l'essence ou du démarreur.
+s Si le travail touche les freins, la direction, la suspension ou l'essence et qu'une étape n'est pas claire, faites-le faire ou contrôler par un professionnel.
+t Clés et douilles sans jeu
+t Clé dynamométrique
+t Dégrippant et brosse métallique
+t Grattoir en plastique ou en bois pour les portées de joint
+t Plateau à compartiments, étiquettes et téléphone pour les photos
+t Lampe
+p La pièce elle-même, comparée à l'ancienne avant le montage
+p Joints, goupilles et écrous autofreinés neufs
+p Les liquides qui s'écoulent et qu'il faut remettre
+w Regardez la pièce et tout ce qui y est fixé : quelles vis, quels câbles, durites et tringleries y mènent, et ce qui la cache. Prenez des photos de plusieurs côtés avant de desserrer quoi que ce soit. Cherchez le dessin de cet ensemble dans le manuel.
+w Mettez en sécurité : contact coupé, moteur froid, batterie débranchée s'il y a des câbles à côté. Vidangez les liquides qui couleraient, ou pincez les durites. Libérez d'abord la pression et la tension des ressorts. Nettoyez la zone pour que rien ne tombe dans les ouvertures.
+w Déposez ce qui gêne, de l'extérieur vers l'intérieur. Marquez chaque câble et chaque durite avec du ruban et rangez les vis dans le plateau dans l'ordre du travail. Pour des vis de longueurs différentes, piquez-les dans un carton avec le contour de la pièce.
+w Desserrez les fixations de la pièce. Nettoyez les filets à la brosse métallique et laissez agir le dégrippant. Débloquez-les toutes un peu, en croix, avant d'en sortir une. Si l'une ne bouge pas, faites des allers-retours et chauffez-la au lieu de forcer. Soutenez la pièce avant de sortir la dernière.
+w Retirez la pièce bien droit. Si elle colle, tapez au maillet en caoutchouc et cherchez une vis cachée. Ne faites jamais levier entre des portées de joint. Notez la position des cales, des rondelles et des joints.
+w Jugez l'ancienne pièce : usure, fissures, jeu, traces de chaleur. Trouvez pourquoi elle a lâché, sinon la neuve lâchera aussi. Regardez les voisines qu'on n'atteint que maintenant : joints, roulements, durites.
+w Nettoyez les portées et les filets jusqu'au métal nu sans les rayer. Comparez la pièce neuve à l'ancienne, trou par trou, en longueur, épaisseur et raccords. Faites-la tourner ou bouger : elle doit être libre.
+w Montez la pièce neuve avec des joints neufs. Huilez ou graissez seulement ce qui bouge ou ce que le manuel indique, et gardez secs les surfaces de friction et les contacts électriques. Posez la pièce sans forcer et engagez chaque vis de plusieurs tours à la main.
+w Serrez les vis en croix en deux ou trois passes au couple du manuel. Les vis qui traversent des silentblocs se serrent voiture sur ses roues. Mettez des goupilles et des freins d'écrou neufs.
+w Rebranchez tout dans l'ordre inverse avec vos photos. Remplissez et purgez les liquides. Réglez la pièce comme le dit le manuel. Comptez les vis et les outils qui restent : il ne doit pas y en avoir.
+c Rien ne fuit, ne frotte, ne claque et il ne reste aucune pièce.
+c Essayez d'abord à l'arrêt, puis au pas, puis sur une route vide.
+c Contrôlez encore les vis et les niveaux après le premier trajet.
+c La date, le kilométrage et la référence de la pièce sont notés.
+@GENERAL_CARE
+s $STANDS
+s Travaillez moteur arrêté et froid, clé de contact retirée, sauf si le contrôle demande un moteur tournant. Éloignez alors mains, cheveux et manches du ventilateur et des courroies.
+s Si quelque chose paraît anormal sur les freins, la direction, la suspension ou l'essence, ne roulez plus et montrez-le à un professionnel.
+t Lampe et petit miroir
+t Chiffons, pinceau et nettoyant adapté à la matière
+t Clés sans jeu
+t Outil de mesure adapté à la valeur du manuel : règle, jauge ou voltmètre
+t Carnet ou téléphone pour les valeurs
+p Huile, graisse ou liquide du type indiqué dans le manuel
+p Petites pièces souvent usées : agrafes, goupilles, joints, ampoules
+w Repérez la pièce et tout ce qui va avec sur le dessin du manuel. Regardez-la avant de la nettoyer : huile fraîche, eau rouillée, poussière et traces brillantes de frottement montrent où est le défaut.
+w Nettoyez-la pour pouvoir voir et mesurer. Gardez l'eau et le nettoyant loin des roulements, des fiches électriques, des garnitures de frein et de l'admission.
+w Regardez-la de tous les côtés avec la lampe, et par l'arrière avec le miroir. Cherchez des fissures, de l'usure, du caoutchouc déchiré, des agrafes lâches, des câbles frottés et des fuites. Comparez le côté gauche et le côté droit de la voiture.
+w Bougez-la à la main : poussez, tirez, tournez, secouez. Elle doit bouger facilement et régulièrement sur toute sa course, sans jeu, craquement ni bruit. Serrez les fixations lâches au couple du manuel.
+w Mesurez ce pour quoi le manuel donne une valeur, à la température et dans la position demandées. Mesurez deux fois et notez la valeur avec la date. Une valeur qui a beaucoup changé depuis la dernière fois en dit plus qu'une valeur juste dans la limite.
+w Réglez par petites étapes si la valeur est hors plage. Desserrez le contre-écrou, tournez le réglage, serrez le contre-écrou en tenant le réglage, et mesurez encore.
+w Lubrifiez ce qui bouge avec l'huile ou la graisse du manuel, peu et seulement dans l'articulation. Bougez-la plusieurs fois et essuyez le reste. Complétez les liquides lentement jusqu'au repère supérieur, avec le même type qu'avant.
+w Décidez : bon, à surveiller, ou à changer avant le prochain trajet. Essayez le fonctionnement à l'arrêt, puis sur un court trajet.
+c La pièce fonctionne sur toute sa course, sans bruit ni fuite.
+c Chaque valeur est notée et dans la plage du manuel.
+c Aucun chiffon, outil ni bouchon n'est oublié.

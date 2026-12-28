@@ -1,0 +1,859 @@
+=STANDS Non lavorare mai sotto un'auto tenuta solo da un cric. Appoggiala su cavalletti nei punti di sollevamento del manuale, su un terreno solido e piano, con le altre ruote bloccate.
+=FIRE I vapori di benzina bruciano in modo esplosivo. Lavora all'aperto o a porte aperte, a motore freddo, senza fiamme, scintille, sigarette o lampade con lampadina calda, e con un estintore a portata di mano.
+=BRAKE Dai freni dipende la tua vita. Se un passo non è chiaro o un pezzo non corrisponde alla descrizione, fai fare o controllare il lavoro a un professionista.
+=DUST Le vecchie guarnizioni dei freni possono contenere amianto. Non soffiare mai via la polvere e non spazzolarla a secco. Bagnala con un detergente per freni, raccoglila con un panno e indossa una mascherina.
+@ENGINE_OIL
+n Cambiare l'olio motore e il filtro dell'olio
+s $STANDS
+s Scarica l'olio tiepido, non a piena temperatura: l'olio bollente ustiona la pelle.
+s L'olio usato danneggia la pelle e inquina l'acqua. Indossa i guanti e porta l'olio e il vecchio filtro in un punto di raccolta.
+t Bussola esagonale o chiave poligonale che calzi senza gioco sul tappo di scarico. Alcuni tappi vogliono una chiave a brugola o quadra
+t Chiave per filtri olio, a nastro o a tazza
+t Vaschetta che contenga più di tutto l'olio
+t Imbuto e caraffa graduata
+t Chiave dinamometrica
+t Panni senza pelucchi e guanti
+p Olio motore della gradazione indicata nel manuale
+p Filtro dell'olio con le sue guarnizioni: a cartuccia da avvitare, o un elemento per una scatola
+p Rondella di tenuta nuova per il tappo di scarico
+w Scalda il motore per circa cinque minuti e spegnilo. Togli il tappo di riempimento, così l'olio esce bene. Solleva e metti in sicurezza l'auto in modo che sia in piano.
+w Cerca il tappo di scarico nel punto più basso della coppa dell'olio. Non confonderlo con quello del cambio o del ponte: la coppa è avvitata sotto il motore. Metti la vaschetta un po' di lato, perché l'olio all'inizio esce ad arco.
+w Allenta il tappo in senso antiorario con un attrezzo senza gioco. Svita gli ultimi filetti a mano premendo il tappo verso l'interno, poi toglilo in fretta. Lascia uscire l'olio per almeno dieci minuti, finché gocciola soltanto.
+w Osserva l'olio vecchio e il tappo. Scaglie di metallo indicano bronzine consumate, un colore lattiginoso acqua, un odore di benzina una miscela ricca. Pulisci il tappo e la sua sede sulla coppa, metti una rondella nuova, avvita il tappo di alcuni filetti a mano, poi serralo alla coppia.
+w Metti la vaschetta sotto il filtro dell'olio. Una cartuccia si svita in senso antiorario con la chiave per filtri. Con un elemento in una scatola, allenta la vite centrale e togli la scatola in piano, perché è piena d'olio. Controlla che sia venuta via anche la vecchia guarnizione: due guarnizioni una sull'altra vengono espulse e il motore perde l'olio.
+w Pulisci la sede sul motore e bagna la guarnizione nuova con olio fresco. Avvita la cartuccia a mano finché la guarnizione tocca, poi quanto è scritto sul filtro, di solito altri tre quarti di giro, solo a mano. Con un elemento, cambia le guarnizioni della scatola e della vite centrale, appoggia la scatola in modo uniforme nella sua gola e serra la vite alla coppia.
+w Versa circa tre quarti della quantità dal bocchettone. Aspetta qualche minuto, guarda l'astina, poi aggiungi poco alla volta finché il livello è appena sotto la tacca superiore. Chiudi il tappo.
+w Avvia il motore senza accelerare. La spia dell'olio deve spegnersi o il manometro salire entro circa dieci secondi. Altrimenti spegni subito e cerca la causa. Lascialo al minimo due minuti e cerca perdite al tappo e al filtro.
+w Spegni, aspetta cinque minuti con l'auto in piano e rileggi l'astina. Il filtro ha preso un po' d'olio: rabbocca fino alla tacca superiore, mai oltre.
+c Il tappo e il filtro restano asciutti dopo un breve giro.
+c Il livello è tra le tacche, vicino a quella superiore.
+c La pressione dell'olio sale come al solito.
+c Data, chilometri e gradazione dell'olio sono annotati.
+@AIR_FILTER
+n Sostituire il filtro dell'aria
+s Lavora a motore spento e freddo, con la chiave di accensione tolta.
+s Niente deve cadere nell'aspirazione aperta. Un dado o una rondella lì dentro distrugge il motore.
+t Cacciavite o chiave piccola per il coperchio, spesso solo clip o un galletto
+t Aspirapolvere o pennello
+t Panno pulito senza pelucchi per coprire l'aspirazione
+t Lampada
+p Elemento del filtro dell'aria dello stesso tipo e altezza
+p Guarnizione del coperchio se la vecchia è dura o strappata
+p Olio motore per la vaschetta, solo per un filtro a bagno d'olio
+w Cerca il filtro dell'aria: una scatola rotonda sopra il carburatore, o una scatola di lato con un manicotto largo verso il motore. Fotografa i manicotti, le clip e la posizione del coperchio. Pulisci l'esterno, così aprendo non cade sporco.
+w Apri le clip, le viti o il galletto del coperchio. Stacca i manicotti dello sfiato o dell'aria calda solo dove intralciano, e segna ognuno. Solleva il coperchio dritto e tieni le rondelle insieme.
+w Togli l'elemento senza inclinarlo, così lo sporco resta sopra. Copri subito la bocca del carburatore o l'aspirazione con il panno pulito.
+w Valuta il vecchio elemento. Tieni una lampada dietro un elemento di carta: cambialo se passa poca luce, se è strappato o bagnato d'olio. Quell'olio può venire da uno sfiato otturato. Un elemento in spugna si lava, si asciuga e si olia leggermente. Un filtro a bagno d'olio si svuota; lava e asciuga la vaschetta e la reticella, e riempi la vaschetta di olio motore fino alla tacca.
+w Aspira la scatola e pulisci i bordi di tenuta. Cerca crepe nella scatola, nella guarnizione e nei manicotti: un motore che aspira polvere da lì si consuma in fretta.
+w Confronta l'elemento nuovo con il vecchio: stessa altezza e stesso diametro. Mettilo nel verso giusto, con la guarnizione piana su tutto il bordo. Togli il panno dall'aspirazione.
+w Rimetti il coperchio con la tacca o la freccia nella posizione di prima. Chiudi le clip una di fronte all'altra, o stringi il galletto a mano. Spingi ogni manicotto al suo posto.
+c Il panno è fuori dall'aspirazione e non avanza nessun attrezzo.
+c Il coperchio non gira a mano.
+c Il motore tiene il minimo regolare, senza fischi dal filtro dell'aria.
+@FUEL_FILTER
+n Sostituire il filtro del carburante
+s $FIRE
+s Le auto a iniezione tengono pressione nella linea, anche a motore spento. Scaricala prima di aprire qualsiasi cosa e indossa occhiali protettivi.
+t Due chiavi fisse per i raccordi, una per tenere e una per girare, o un cacciavite per le fascette
+t Pinze per i tubi, o tappi per chiuderli
+t Vaschetta resistente alla benzina
+t Panni e occhiali protettivi
+t Estintore
+p Filtro del carburante dello stesso tipo e misura
+p Fascette nuove del tipo per tubi carburante
+p Rondelle di tenuta nuove se il filtro ha raccordi a occhiello
+p Tubo adatto alla benzina di oggi se il vecchio è duro o crepato
+w Cerca il filtro. Con un carburatore è nel tubo tra la pompa della benzina e il carburatore, nella vaschetta di vetro della pompa o dietro il raccordo d'ingresso del carburatore. Con l'iniezione è un barattolo di metallo vicino al serbatoio o nel vano motore. Guarda la freccia: mostra il verso del carburante, verso il motore.
+w Togli la pressione. Con l'iniezione, estrai il fusibile o il relè della pompa e fai girare il motore finché si spegne. Con un carburatore, apri un attimo il tappo del serbatoio. Poi stacca il cavo di massa della batteria.
+w Metti la vaschetta sotto il filtro e un panno intorno al raccordo. Stringi i tubi con le pinze ai due lati senza schiacciarli, o tieni pronti i tappi.
+w Allenta le fascette o i raccordi. Tieni il filtro con la seconda chiave, così il tubo non si torce. Sfila un tubo incollato ruotandolo, non con un attrezzo appuntito. Lascia colare la benzina nella vaschetta e chiudi le estremità.
+w Svuota il vecchio filtro controcorrente in un vasetto di vetro. Ruggine o sporco indicano un serbatoio da pulire. Piega le estremità dei tubi: taglia o cambia un tubo con crepe.
+w Monta il filtro nuovo con la freccia verso il motore. Spingi i tubi del tutto oltre i bordini, metti le fascette nuove dietro i bordini e stringile finché la gomma comincia appena a gonfiarsi. Con raccordi a occhiello metti una rondella nuova per lato e serra alla coppia tenendo fermo il filtro.
+w Con una vaschetta di vetro, toglila, lava il retino e la vaschetta in benzina pulita, cambia la guarnizione e stringi la staffa a mano.
+w Togli le pinze, asciuga ogni goccia e lascia andare via i vapori. Collega la batteria e la pompa. Dai contatto alcune volte, o muovi la leva manuale della pompa, per riempire la linea. Controlla i due raccordi con un panno asciutto prima di avviare.
+c I due raccordi restano asciutti a motore acceso e di nuovo dopo un breve giro.
+c Il tubo non tocca lo scarico né parti in movimento.
+c I panni con benzina si asciugano fuori, mai in un bidone al chiuso.
+@SPARK_PLUGS
+n Sostituire le candele
+s Lascia raffreddare il motore. I filetti di una testata in alluminio calda si strappano facilmente.
+s Spegni il quadro e togli la chiave. Le accensioni elettroniche danno tensioni pericolose.
+t Bussola per candele con gommino, sui motori vecchi quasi sempre per esagono da 21 mm, sui più recenti spesso da 16 mm
+t Cricchetto con prolunga, e uno snodo per candele nascoste
+t Calibro a filo per la distanza degli elettrodi
+t Chiave dinamometrica
+t Pennello o aria compressa
+t Nastro e penna per i cavi
+p Serie di candele del tipo e grado termico indicati nel manuale
+w Segna ogni cavo candela con il numero del suo cilindro e fai una foto. Un cavo scambiato cambia l'ordine di accensione.
+w Sfila ogni cappuccio ruotandolo dalla gomma, mai tirando il cavo. Guarda i cappucci: crepe, rame verde o segni di bruciatura vogliono un cavo nuovo.
+w Pulisci i pozzetti con il pennello o l'aria prima di allentare una candela. Altrimenti lo sporco cade nel cilindro.
+w Metti la bussola dritta e allenta la candela in senso antiorario. Se si blocca, torna un po' indietro, metti una goccia di sbloccante sul filetto e muovila avanti e indietro. Posa le candele nell'ordine dei cilindri.
+w Leggi le vecchie candele. Da marrone chiaro a grigio è sano. Nero e asciutto è troppa benzina, nero e bagnato è olio, bianco o con bolle è troppo caldo o poca benzina. Una candela diversa dalle altre indica un cilindro con un problema.
+w Confronta le candele nuove con il manuale: tipo, grado termico, lunghezza del filetto. Controlla la distanza di ognuna con il calibro a filo e correggila piegando solo l'elettrodo laterale.
+w Avvita ogni candela con bussola e prolunga a mano, senza cricchetto, per diversi giri. Se non gira facilmente, toglila e ricomincia: un filetto incrociato rovina la testata. Poi serrala alla coppia. Senza chiave dinamometrica: una candela nuova con rondella piana da un quarto a mezzo giro dopo il contatto, una con sede conica solo un sedicesimo di giro.
+w Spingi i cappucci finché scattano o sono ben saldi, ognuno sul suo cilindro. Tieni i cavi lontani dallo scarico.
+c Il motore parte subito e tiene il minimo regolare su tutti i cilindri.
+c Accelera senza mancamenti.
+c Il tipo di candela e i chilometri sono annotati.
+@COOLANT
+n Cambiare il liquido di raffreddamento
+s Non aprire mai il radiatore o la vaschetta di espansione a motore caldo. Escono vapore e acqua bollente.
+s Il liquido di raffreddamento è velenoso e ha un sapore dolce. Tieni lontani persone e animali e asciuga ogni goccia.
+s Una ventola elettrica può partire da sola, anche a quadro spento. Staccala quando hai le mani vicine.
+t Vaschetta che contenga tutto il liquido
+t Cacciavite o pinza per le fascette
+t Chiave per il tappo di scarico del basamento
+t Imbuto e tubo da giardino
+t Tester per antigelo
+p Antigelo del tipo indicato nel manuale
+p Acqua distillata
+p Fascette, e manicotti molli, crepati o gonfi
+p Rondella per il tappo di scarico del basamento
+w A motore freddo, metti il riscaldamento al massimo, così si svuota anche il suo circuito. Metti un panno sul tappo e aprilo in due tempi.
+w Metti la vaschetta sotto il radiatore. Apri il rubinetto di scarico, o stacca il manicotto inferiore nel punto più basso. Poi apri il tappo di scarico sul lato del basamento, se c'è: fino a un terzo del liquido resta lì. Apri le viti di spurgo nei punti più alti.
+w Sciacqua dall'alto con acqua pulita finché esce limpida. Se c'è molta ruggine o melma, lava il radiatore e il basamento separatamente e controcorrente.
+w Stringi con la mano ogni manicotto: quelli molli, duri o crepati si cambiano adesso. Guarda la guarnizione del tappo, le fascette, la pompa dell'acqua per gocce sull'alberino, e la scatola del termostato.
+w Chiudi il rubinetto, il tappo del basamento con una rondella nuova e il manicotto inferiore. Metti la fascetta dietro il bordino del tubo.
+w Mescola antigelo e acqua distillata. Metà e metà va bene nella maggior parte dei climi. I motori vecchi con radiatore in ottone di solito vogliono il tipo classico ai silicati. Non mescolarlo con i tipi moderni a lunga durata: possono formare melma.
+w Riempi piano, con le viti di spurgo aperte, finché esce liquido senza bolle. Chiudi le viti dalla più bassa alla più alta e riempi fino alla tacca.
+w Fai girare il motore al minimo accelerato con il tappo allentato. Quando il termostato si apre, il manicotto superiore si scalda e il livello scende. Stringi il manicotto alcune volte per spostare l'aria, rabbocca e chiudi il tappo.
+c La temperatura resta normale in un giro di prova e il riscaldamento soffia caldo.
+c Tutti i manicotti, il rubinetto e il tappo sono asciutti.
+c Il livello è ancora giusto quando il motore si è raffreddato del tutto.
+c Il vecchio liquido va in un punto di raccolta, mai nello scarico.
+@BRAKE_FLUID
+n Cambiare il liquido dei freni e spurgare i freni
+s $BRAKE
+s Il liquido dei freni toglie la vernice e brucia gli occhi. Copri il parafango, indossa occhiali e guanti, e sciacqua il liquido versato con molta acqua.
+s $STANDS
+s Usa solo liquido da un contenitore sigillato, del tipo scritto sul tappo del serbatoio. Non mescolare mai il liquido al silicone con gli altri.
+t Chiave poligonale per le viti di spurgo, di solito da 7 a 11 mm
+t Tubo trasparente che calzi bene sulla vite di spurgo
+t Bottiglia con un po' di liquido nuovo
+t Siringa o bottiglia aspirante per il serbatoio
+t Un aiutante al pedale, o uno spurgo a pressione
+t Blocco di legno da mettere sotto il pedale
+p Liquido dei freni del tipo scritto sul tappo del serbatoio
+p Cappucci di gomma per le viti di spurgo
+w Pulisci il serbatoio e il tappo prima di aprirlo. Aspira il vecchio liquido con la siringa, ma lascia coperte le uscite, e riempi con liquido nuovo fino alla tacca superiore.
+w Metti l'auto sui cavalletti e togli le ruote dove non si arriva alle viti di spurgo. Metti un blocco di legno sotto il pedale: in una vecchia pompa le guarnizioni si strappano passando sulla ruggine in fondo al cilindro.
+w Comincia dalla ruota con il tubo più lungo dalla pompa e finisci con il più corto, salvo che il manuale dia un altro ordine.
+w Pulisci la vite di spurgo e togli il cappuccio. Metti un po' di sbloccante e aspetta. Metti prima la chiave, poi il tubo, e tieni l'estremità del tubo nel liquido della bottiglia, più in alto della vite.
+w L'aiutante preme piano il pedale e lo tiene giù. Apri la vite di mezzo giro: il vecchio liquido e le bolle passano nel tubo. Chiudila prima che il pedale risalga, o entra aria. Di' i comandi ad alta voce. Ripeti finché il liquido è limpido e senza bolle.
+w Ogni cinque pedalate rabbocca il serbatoio. Se si svuota, entra aria nella pompa e si ricomincia dalla prima ruota.
+w Chiudi la vite di spurgo alla coppia. È cava e si rompe facilmente, quindi non forzarla. Asciugala e metti il cappuccio. Passa alla ruota successiva.
+w Se la frizione è idraulica, spurgala allo stesso modo dal suo cilindretto. Spesso usa lo stesso serbatoio.
+w Riempi il serbatoio fino alla tacca superiore, pulisci lo sfiato del tappo e chiudilo. Sciacqua con acqua tutto ciò che si è bagnato.
+c Il pedale è duro e alto, e non scende se lo premi forte per un minuto.
+c Tutte le viti di spurgo e i tubi sono asciutti.
+c Prova i freni prima a passo d'uomo, poi su una strada vuota.
+c Il vecchio liquido va in un punto di raccolta.
+@GEARBOX_OIL
+n Cambiare l'olio del cambio
+s $STANDS
+s L'olio caldo ustiona. Indossa i guanti e porta l'olio vecchio in un punto di raccolta.
+t Chiave o bussola per i tappi di riempimento e scarico, spesso quadra o a brugola
+t Vaschetta di scarico
+t Pompa di riempimento o siringa con tubo
+t Chiave dinamometrica
+t Spazzola metallica
+p Olio per cambio esattamente della gradazione indicata nel manuale
+p Rondelle nuove per i due tappi
+p Per un cambio automatico: filtro e guarnizione della coppa
+w Guida per qualche chilometro, così l'olio è caldo e porta via lo sporco. Poi solleva l'auto in modo che sia in piano.
+w Cerca i due tappi sul cambio: quello di riempimento a metà altezza sul lato, quello di scarico in basso. Pulisci intorno con la spazzola metallica.
+w Apri prima il tappo di riempimento. Se non si allenta, fermati qui: un cambio svuotato che non si può più riempire non va.
+w Metti sotto la vaschetta e apri il tappo di scarico. Lascia uscire l'olio per almeno quindici minuti.
+w Guarda l'olio e il magnete del tappo. Una pasta grigia fine è usura normale. Trucioli o pezzi di ottone indicano danni ai denti o agli anelli sincronizzatori. Pulisci il tappo.
+w Metti una rondella nuova, avvita il tappo di scarico a mano e serralo alla coppia.
+w Riempi dal foro superiore con la pompa finché l'olio comincia appena a uscire, o versa la quantità del manuale. Aspetta che smetta di gocciolare. Molti cambi vecchi con anelli in ottone vogliono un olio GL-4 delicato: un GL-5 può attaccarli, quindi segui esattamente il manuale.
+w Chiudi il tappo di riempimento con una rondella nuova e serralo alla coppia. Con un cambio automatico, cambia anche il filtro e la guarnizione della coppa, e leggi il livello come dice il manuale, di solito a motore acceso.
+c Tutte le marce entrano facilmente, a freddo e a caldo.
+c I due tappi sono asciutti dopo un giro.
+c La gradazione dell'olio e i chilometri sono annotati.
+@AXLE_OIL
+n Cambiare l'olio del ponte posteriore
+s $STANDS
+s L'olio ipoide ha un odore forte e irrita la pelle. Indossa i guanti e porta l'olio vecchio in un punto di raccolta.
+t Chiave o bussola per i tappi, spesso quadra o a brugola
+t Vaschetta di scarico
+t Pompa di riempimento o siringa con tubo
+t Chiave dinamometrica
+t Pompa aspirante se manca il tappo di scarico
+p Olio ipoide della gradazione indicata nel manuale, con l'additivo per differenziale autobloccante se l'auto ne ha uno
+p Rondelle nuove
+w Guida per qualche chilometro per scaldare l'olio. Solleva l'auto in modo che sia in piano, non solo dietro, o il livello sarà sbagliato.
+w Pulisci intorno al tappo di riempimento, sul lato o dietro la scatola del ponte, e aprilo per primo. Se non si allenta, fermati qui.
+w Apri il tappo di scarico in basso e lascia uscire l'olio per quindici minuti. Senza tappo di scarico, aspira l'olio dal foro di riempimento, o allenta le viti inferiori del coperchio.
+w Guarda il magnete e l'olio. Una pasta fine è normale, i trucioli indicano danni agli ingranaggi o ai cuscinetti. Un olio lattiginoso significa che è entrata acqua.
+w Pulisci lo sfiato sopra la scatola. Se è otturato, spinge l'olio attraverso i paraoli fino ai freni.
+w Serra il tappo di scarico con una rondella nuova alla coppia. Riempi piano fino al bordo inferiore del foro di riempimento e aspetta che non esca più olio. Chiudi il tappo di riempimento alla coppia.
+c Niente olio ai tappi, al coperchio e sul lato interno delle ruote posteriori dopo un giro.
+c Il ponte non ulula quando acceleri o rilasci.
+@TIMING_BELT
+n Sostituire la cinghia di distribuzione
+s In molti motori le valvole urtano i pistoni se la cinghia è spostata di uno o due denti. Fai questo lavoro solo con il manuale di questo motore e i suoi attrezzi di messa in fase. Altrimenti affidalo a uno specialista.
+s Lavora a motore freddo e con la batteria staccata.
+s Non girare mai il motore dall'albero a camme, né contro il suo senso di rotazione.
+t Attrezzi di blocco dell'albero a camme e dell'albero motore di questo motore
+t Attrezzo per il tenditore
+t Bussola grande e leva lunga per la vite dell'albero motore
+t Chiave dinamometrica e goniometro
+t Pennarello a vernice
+p Cinghia di distribuzione
+p Tenditore e rulli guida
+p Pompa dell'acqua, se la muove la cinghia
+p Paraoli che perdono
+p Vite della puleggia dell'albero motore se il manuale ne vuole una nuova
+w Stacca la batteria. Togli le candele, così il motore gira facilmente a mano. Smonta le cinghie dei servizi, le pulegge e i coperchi davanti alla cinghia di distribuzione. Se un supporto motore è d'intralcio, sostieni prima il motore con un cric e un blocco di legno.
+w Gira il motore dalla vite dell'albero motore nel suo senso di rotazione finché il cilindro uno è al punto morto superiore e tutte le tacche delle ruote dell'albero motore e dell'albero a camme coincidono. Fai una foto e aggiungi i tuoi segni di vernice sulla cinghia e sulle ruote.
+w Blocca l'albero a camme e l'albero motore con gli attrezzi speciali. Allenta il tenditore e togli la cinghia. Da ora non girare nessuno dei due alberi.
+w Gira ogni rullo a mano: ruvidità, rumore o gioco vogliono un ricambio. Cerca olio ai paraoli e liquido alla pompa dell'acqua. L'olio distrugge la cinghia nuova, quindi cambia ciò che perde. Di solito si cambiano tenditore, rulli e pompa insieme alla cinghia.
+w Monta la cinghia nuova nel suo senso di marcia e non piegarla mai in modo stretto. Comincia dall'albero motore e tieni teso il lato senza tenditore, così il lasco è solo al tenditore.
+w Tendi la cinghia esattamente come dice il manuale e serra il tenditore alla coppia. Togli tutti gli attrezzi di blocco.
+w Gira il motore di due giri completi a mano dall'albero motore. Se senti resistenza, fermati: una valvola tocca un pistone. Tutte le tacche devono coincidere di nuovo. Controlla ancora la tensione e correggila.
+w Rimonta i coperchi, le pulegge, il supporto motore e le cinghie dei servizi, e serra ogni vite alla sua coppia. Rimetti le candele e collega la batteria.
+c Il motore ha fatto due giri completi a mano senza resistenza e le tacche coincidono.
+c Parte subito e gira regolare, senza sibili né sbattimenti.
+c Data e chilometri sono annotati su un'etichetta nel vano motore.
+@VALVES
+n Controllare e regolare il gioco delle valvole
+s Spegni il quadro e togli la chiave prima di girare il motore a mano.
+s Misura alla temperatura indicata dal manuale, a freddo o a caldo. All'altra il valore è sbagliato.
+t Spessimetri
+t Chiave poligonale per il controdado e cacciavite o chiave per la vite di regolazione
+t Bussola per la vite dell'albero motore
+t Bussola per candele
+t Chiave dinamometrica
+p Guarnizione del coperchio punterie
+p Guarnizioni o rondelle per i suoi dadi
+p Pastiglie di registro se il motore non ha viti
+w Lascia che il motore raggiunga la temperatura chiesta dal manuale, di solito del tutto freddo. Togli le candele, così gira facilmente a mano.
+w Stacca lo sfiato e ciò che passa sopra il coperchio punterie. Allenta i dadi in modo uniforme, dall'esterno verso il centro, e sollevalo. Se è incollato, battilo con un mazzuolo di gomma. Non fare leva sulla sede della guarnizione.
+w Gira il motore nel suo senso di rotazione finché il cilindro uno è al punto morto superiore della compressione: tutti e due i suoi bilancieri hanno gioco. In quel momento le valvole del cilindro gemello sono in incrocio.
+w Infila lo spessimetro della misura giusta tra il bilanciere o la camma e lo stelo della valvola. Aspirazione e scarico hanno spesso valori diversi: la valvola di scarico sta dal lato del collettore di scarico. Lo spessimetro deve scorrere con un attrito leggero e uniforme. La misura successiva non deve entrare.
+w Per regolare, tieni la vite e allenta il controdado. Gira la vite finché lo spessimetro striscia leggermente. Tieni ferma la vite mentre serri il dado alla coppia, poi misura di nuovo: il dado cambia quasi sempre un po' la regolazione.
+w Passa al cilindro successivo nell'ordine di accensione. Gira il motore di mezzo giro ogni volta con quattro cilindri, di un terzo di giro con sei. Scrivi ogni valore.
+w Pulisci le due sedi, metti una guarnizione nuova senza torcerla, rimetti il coperchio e serra i dadi in modo uniforme dal centro verso l'esterno. Troppa forza piega il coperchio e perde olio.
+c Ogni valore è scritto e rientra nei limiti del manuale.
+c Il motore gira con un ticchettio leggero e regolare. Il silenzio di una valvola può voler dire che non chiude.
+c Il coperchio resta asciutto dopo un giro.
+@IGNITION
+n Cambiare le puntine e regolare l'anticipo
+s Spegni il quadro prima di toccare lo spinterogeno. Con la chiave inserita la bobina si scalda e dà scosse.
+s Tieni capelli, maniche e cavi lontani dalla ventola e dalle cinghie a motore acceso.
+t Spessimetri
+t Cacciaviti piccoli
+t Bussola per la vite dell'albero motore
+t Lampada stroboscopica, o lampada spia
+t Misuratore dell'angolo di camma se lo hai
+t Chiave per la vite di bloccaggio dello spinterogeno
+p Puntine platinate
+p Condensatore
+p Spazzola rotante e calotta se sono bruciate o crepate
+p Un po' di grasso ad alto punto di fusione
+w Segna i cavi candela sulla calotta e sganciala. Guarda dentro: sottili linee nere sono crepe che deviano la corrente. Contatti bruciati vogliono una calotta nuova. Sfila la spazzola rotante dritta verso l'alto.
+w Fotografa i fili delle puntine. Svita la vite delle puntine e il filo, e annota l'ordine delle rondelle isolanti. Una rondella nel posto sbagliato e non c'è scintilla. Non far cadere viti nello spinterogeno.
+w Pulisci la camma e dalle un velo di grasso, e metti una goccia d'olio sul feltro o sull'alberino. Monta le puntine nuove e il condensatore con i fili come prima. Togli l'olio dai contatti con carta pulita.
+w Gira il motore a mano finché il tallone delle puntine è sul punto più alto di una camma. Misura la distanza con lo spessimetro, sposta il contatto fisso finché lo spessimetro striscia leggermente, serra la vite e misura di nuovo. Con un misuratore dell'angolo di camma, controlla a motore acceso.
+w Regola sempre la distanza prima dell'anticipo, perché lo cambia. Rimetti la spazzola e la calotta finché scattano.
+w Cerca le tacche di fase sulla puleggia dell'albero motore o sul volano e segnale con il gesso. Per il metodo statico, porta il motore sulla tacca e collega la lampada spia tra il morsetto delle puntine e la massa.
+w Allenta il fermo dello spinterogeno quanto basta per girarlo a mano. Statico: gira lo spinterogeno finché la lampada si accende appena. Con la stroboscopica: motore caldo al minimo, tubetto della depressione staccato e chiuso se lo dice il manuale, poi gira piano lo spinterogeno finché le tacche stanno ferme sul valore giusto.
+w Serra il fermo e guarda ancora le tacche. Aumenta il regime: la tacca deve spostarsi in modo regolare verso l'anticipo, segno che l'anticipo automatico funziona.
+c Il motore parte subito, tiene il minimo e tira senza battere in testa.
+c Le tacche sono ancora giuste con il fermo serrato.
+c Distanza e anticipo sono annotati.
+@DRIVE_BELTS
+n Controllare, tendere o sostituire le cinghie dei servizi
+s Togli la chiave prima di avvicinare le mani alle cinghie. Una ventola elettrica può partire da sola.
+s Non toccare mai una cinghia a motore acceso.
+t Chiavi per la vite di perno e la vite di regolazione dell'alternatore
+t Barra di legno o leva protetta
+t Righello
+t Lampada
+p Cinghia della stessa larghezza e lunghezza
+w Gira la cinghia con le dita e guarda i fianchi e l'interno con una lampada. Crepe, bordi sfilacciati, nervature mancanti, olio o fianchi lucidi vogliono una cinghia nuova.
+w Metti il righello sul tratto libero più lungo e premi al centro con il pollice, con decisione. Confronta quanto cede con il valore del manuale. Troppo lenta, stride e carica male; troppo tesa, consuma i cuscinetti dell'alternatore e della pompa dell'acqua.
+w Per allentarla, svita prima un po' la vite di perno e poi la vite della staffa ad asola. Sposta l'alternatore verso il motore.
+w Togli la cinghia a mano. Alcune vanno passate sopra le pale della ventola. Non fare mai leva sul bordo di una puleggia: rompe i fili interni. Gira le pulegge a mano e senti se ci sono ruvidità o gioco. Pulisci olio e ruggine dalle gole.
+w Confronta la cinghia nuova con la vecchia e mettila in tutte le gole. Deve toccare i fianchi della gola, non il fondo.
+w Tira l'alternatore verso l'esterno, con la leva solo contro il suo robusto scudo anteriore, finché la tensione è giusta. Serra prima la vite della staffa, poi la vite di perno, alla coppia. Premi ancora sulla cinghia.
+w Fai girare il motore qualche minuto e ricontrolla la tensione. Una cinghia nuova si allunga, quindi ripeti dopo i primi viaggi.
+c La cinghia gira dritta e silenziosa, anche con i fari e la ventola dell'abitacolo accesi.
+c La spia di carica si spegne.
+c La temperatura resta normale.
+@BRAKES
+n Controllare i freni
+s $BRAKE
+s $DUST
+s $STANDS
+t Chiave per ruote e chiave dinamometrica
+t Calibro o misuratore di profondità
+t Lampada e specchietto
+t Detergente per freni e panni
+t Attrezzo per il registro dei freni a tamburo
+p Pastiglie o ganasce se sono consumate, sempre per le due ruote di un asse
+p Liquido dei freni
+p Copiglie e clip
+w Premi forte il pedale a motore spento e tienilo un minuto. Deve essere duro e non scendere. Guarda il livello del liquido: un livello basso indica pastiglie consumate o una perdita.
+w Allenta un po' i dadi ruota con l'auto a terra. Poi solleva e metti in sicurezza l'auto e togli le ruote, un asse dopo l'altro.
+w Freni a disco: guarda dall'apertura della pinza e misura il materiale delle due pastiglie nel punto più sottile. Confrontalo con il minimo del manuale. Una differenza tra quella interna e quella esterna indica un pistoncino o una guida bloccati.
+w Misura lo spessore del disco in più punti, non sul bordo consumato. Senti se ci sono solchi e cerca crepe, macchie blu e ruggine. Gira il mozzo: il disco non deve sfarfallare.
+w Freni a tamburo: rilascia il freno a mano, allenta il registro e sfila il tamburo. Misura le guarnizioni. Solleva i cappucci del cilindretto: umidità dentro vuole un cilindretto nuovo. L'olio sulle guarnizioni viene dal paraolio dell'asse.
+w Piega ogni tubo flessibile tra le dita e cerca crepe, rigonfiamenti e zone bagnate. Segui i tubi metallici per tutta la lunghezza e gratta lo sporco dove sono arrugginiti.
+w Regola i freni a tamburo: gira il registro finché la ruota si blocca, poi torna indietro finché gira libera, al massimo con un leggero sfregamento. Fai lo stesso per ogni ganascia con un registro proprio.
+w Rimonta le ruote, avvita i dadi a mano, abbassa l'auto e serrali a croce alla coppia. Pompa il pedale finché è duro prima di guidare.
+c Il pedale è duro e alla sua altezza abituale.
+c Tutte le ruote girano libere a freno rilasciato.
+c L'auto frena dritta a passo d'uomo, poi su una strada vuota.
+c I valori misurati sono annotati per la prossima volta.
+@BRAKE_PADS
+n Sostituire le pastiglie dei freni
+s $BRAKE
+s $DUST
+s $STANDS
+s Cambia sempre le pastiglie delle due ruote di un asse. Fai un lato alla volta, così l'altro mostra come va montato.
+t Chiave per ruote e chiave dinamometrica
+t Cacciaspine e martello piccolo, o chiavi per le viti delle guide
+t Arretratore per pistoncini, o un morsetto con una tavoletta
+t Filo di ferro o gancio per appendere la pinza
+t Spazzola metallica, detergente per freni e panni
+t Siringa per il serbatoio
+p Serie di pastiglie per un asse
+p Perni, molle, lamierini e copiglie nuovi
+p Grasso per freni resistente al calore
+w Allenta un po' i dadi ruota a terra, solleva e metti in sicurezza l'auto e togli la ruota. Gira lo sterzo verso l'esterno per arrivare meglio alla pinza anteriore.
+w Fotografa le pastiglie, le molle e i lamierini. Aspira un po' di liquido dal serbatoio con la siringa, perché sale quando i pistoncini arretrano.
+w Pinza fissa: togli le copiglie o le clip, spingi fuori i perni con il cacciaspine e trattieni la molla con un dito. Pinza flottante: svita una vite di guida e ruota la pinza verso l'alto, o svitale tutte e due e toglila. Non lasciarla mai appesa al tubo. Legala con il filo di ferro.
+w Sfila le vecchie pastiglie, interna ed esterna, e annota quale va dove e dove stanno i lamierini. Misura il materiale e confronta i due lati.
+w Pulisci le guide con la spazzola metallica e il detergente fino al metallo nudo. Guarda i parapolvere dei pistoncini: strappati o bagnati vogliono una revisione della pinza. Misura il disco e confrontalo con il minimo.
+w Spingi indietro ogni pistoncino piano e dritto, con una vecchia pastiglia o il legno in mezzo. Tieni d'occhio il pistoncino opposto, perché non esca, e il livello nel serbatoio.
+w Metti un velo sottilissimo di grasso per freni solo sui bordi e sul retro delle piastre metalliche. Infila le pastiglie nuove: devono scorrere facilmente nelle guide. Rimetti i lamierini nel verso giusto, le molle, i perni e le copiglie nuovi.
+w Rimetti la pinza al suo posto, con le guide pulite e ingrassate, e serra le viti alla coppia. Il tubo non deve essere torto.
+w Premi il pedale più volte con corse brevi finché è duro. Solo allora le pastiglie toccano il disco. Riempi il serbatoio fino alla tacca superiore. Fai l'altro lato allo stesso modo.
+w Rimonta le ruote e serra i dadi a croce alla coppia con l'auto a terra.
+c Il pedale è duro prima che l'auto si muova.
+c La ruota gira libera, al massimo con un leggero sfregamento.
+c Fai il rodaggio delle pastiglie: alcune frenate dolci con pause per raffreddare, nessuna frenata forte all'inizio.
+c Ricontrolla i dadi ruota e il livello del liquido dopo il primo giro.
+@BRAKE_SHOES
+n Sostituire le ganasce di un freno a tamburo
+s $BRAKE
+s $DUST
+s $STANDS
+s Le molle sono molto tese. Indossa occhiali protettivi.
+s Lavora su un lato alla volta, così l'altro mostra come stanno le molle.
+t Chiave per ruote e chiave dinamometrica
+t Pinza per molle dei freni
+t Chiave o attrezzo per il registro
+t Elastico o clip per il cilindretto
+t Estrattore per un tamburo bloccato
+t Detergente per freni e panni
+p Serie di ganasce per un asse
+p Serie di molle di richiamo e clip di ritegno
+p Cilindretti se sono bagnati dentro
+p Grasso per freni resistente al calore
+w Allenta i dadi ruota, solleva e metti in sicurezza l'auto, rilascia il freno a mano e togli la ruota. Allenta del tutto il registro.
+w Sfila il tamburo dritto. Se è bloccato, battilo intorno al mozzo con un mazzuolo di gomma, o spingilo fuori con due viti se ha i filetti per questo. Se lo trattiene un gradino sul bordo, allenta ancora il registro.
+w Fotografa i due lati: dove si aggancia ogni molla, quale estremità è più lunga, e quale ganascia ha la guarnizione più lunga.
+w Sgancia le molle di richiamo con la pinza, premi le clip di ritegno e girale. Togli le ganasce dal cilindretto e sgancia il cavo del freno a mano. Metti l'elastico intorno al cilindretto, così i pistoncini restano dentro.
+w Pulisci il piatto e il registro. Solleva i cappucci del cilindretto: qualunque liquido lì vuole un cilindretto nuovo. Cerca solchi e crepe nel tamburo e misura il diametro. Non premere il pedale adesso.
+w Metti un velo di grasso per freni dove le ganasce scorrono sul piatto e sul filetto del registro. Niente deve arrivare sulla guarnizione: toccala solo con le mani pulite.
+w Aggancia il cavo del freno a mano e le molle, sul banco o sull'auto, come nella tua foto. Metti le ganasce nel cilindretto e nel supporto inferiore, e rimetti le clip di ritegno. Confronta con l'altro lato.
+w Rimonta il tamburo, premi il pedale alcune volte per centrare le ganasce e gira il registro finché la ruota si blocca. Torna indietro finché la ruota è appena libera. Fai l'altro lato allo stesso modo e poi regola il freno a mano.
+w Rimonta le ruote e serra i dadi a croce alla coppia con l'auto a terra.
+c Il pedale è duro e alto. Una corsa lunga significa che le ganasce non sono regolate.
+c La ruota gira libera dopo la frenata.
+c Il freno a mano tiene in salita.
+c Prova prima a passo d'uomo, e regola di nuovo dopo alcuni giorni di guida.
+@TYRES
+n Controllare gli pneumatici e le ruote
+s Misura la pressione a pneumatici freddi. Non sgonfiare mai uno pneumatico caldo.
+s $STANDS
+s Uno pneumatico vecchio può scoppiare anche con molto battistrada. La gomma indurisce dopo alcuni anni, qualunque sia la distanza.
+t Manometro
+t Misuratore del battistrada
+t Chiave dinamometrica
+t Cric e cavalletti
+t Lampada
+p Cappucci delle valvole
+p Pneumatici della misura e dell'indice di velocità dei documenti, due per asse
+w Misura la pressione di tutte le ruote e della ruota di scorta al mattino, prima di guidare. Confrontala con i valori anteriori e posteriori del manuale e correggila.
+w Misura la profondità del battistrada all'interno, al centro e all'esterno. Consumo al centro indica troppa pressione, ai due bordi troppo poca, da un solo lato una convergenza sbagliata, a chiazze un ammortizzatore stanco.
+w Leggi l'età sul fianco: le ultime quattro cifre dopo DOT sono la settimana e l'anno. Tre cifre indicano uno pneumatico di prima del 2000, da togliere.
+w Guarda i due fianchi, anche quello interno, per crepe, rigonfiamenti e tagli. Togli i sassi dal battistrada.
+w Solleva una ruota dopo l'altra e girala. Osserva il cerchio rispetto a un punto fisso: se ondeggia, il cerchio è piegato o lo pneumatico danneggiato. Scuotila in alto e in basso per sentire il cuscinetto.
+w Quando cambi una ruota: allenta i dadi a terra, solleva l'auto, togli la ruota, pulisci la sede sul mozzo, avvita tutti i dadi a mano con il cono verso il cerchio, abbassa l'auto e serra a croce alla coppia.
+c Tutte le pressioni corrispondono al manuale, anche quella della ruota di scorta.
+c I dadi ruota sono riserrati dopo il primo breve giro.
+c L'auto va dritta e senza vibrazioni.
+@CHASSIS_GREASE
+n Ingrassare il telaio e lo sterzo
+s $STANDS
+s Tieni il grasso lontano da guarnizioni dei freni, dischi e pneumatici.
+t Ingrassatore con un attacco che calzi sui nippli
+t Spazzola metallica e panni
+t Oliatore
+t Lampada e lo schema di lubrificazione del manuale
+p Grasso per telaio del tipo indicato nel manuale
+p Nippli nuovi per quelli otturati
+w Prendi lo schema di lubrificazione del manuale e segna ogni punto. Posti abituali: perni fuso o giunti sferici, testine dello sterzo, rinvio dello sterzo, crociere dell'albero di trasmissione e il suo pezzo scorrevole, leveraggi del freno a mano, perni dei pedali. Contali, così non ne dimentichi.
+w Solleva l'auto in modo che le ruote anteriori pendano libere. Così il grasso arriva anche sul lato caricato dei giunti.
+w Pulisci ogni nipplo prima di mettere l'ingrassatore. Lo sporco che c'è sopra finisce dritto nel giunto.
+w Premi l'attacco dritto e pompa piano finché esce grasso pulito dal bordo del giunto. Nei giunti con cuffia in gomma fermati quando la cuffia comincia a gonfiarsi, o scoppia.
+w Se il grasso non entra, svita il nipplo, pulisci il foro e montane uno nuovo. Gira lo sterzo dai due lati, o muovi il giunto, e pompa di nuovo.
+w Pulisci tutto il grasso uscito: trattiene sabbia e acqua. Metti qualche goccia d'olio su cerniere, serrature e leveraggi dell'acceleratore e del freno a mano.
+c Il numero dei punti ingrassati corrisponde allo schema.
+c Lo sterzo gira facilmente da un fine corsa all'altro.
+c Non c'è grasso sui freni o sugli pneumatici.
+@BATTERY
+n Controllare e curare la batteria
+s Una batteria libera un gas esplosivo. Niente fiamme o scintille vicino, nemmeno durante la carica.
+s L'acido brucia pelle, occhi e vestiti. Indossa occhiali e guanti.
+s Stacca per primo il cavo di massa e rimettilo per ultimo. Guarda nel manuale quale polo è a massa: molte vecchie inglesi hanno il positivo a massa.
+t Chiave per i morsetti
+t Spazzola per batteria o carta vetrata fine
+t Voltmetro
+t Densimetro per una batteria con tappi
+t Caricabatterie adatto alla batteria
+p Acqua distillata
+p Grasso per morsetti
+w Lascia ferma l'auto per alcune ore, poi misura la tensione tra i poli con tutto spento. Una batteria carica da dodici volt segna un po' più di dodici e mezzo.
+w Spegni tutto e allenta prima il morsetto del cavo di massa, poi l'altro. Sollevali ruotandoli. Non batterli.
+w Pulisci i poli e l'interno dei morsetti finché brillano. Sciacqua le incrostazioni bianche o verdi con acqua tiepida e bicarbonato, senza farne entrare negli elementi.
+w Con tappi rimovibili, guarda in ogni elemento: le piastre devono essere coperte. Rabbocca solo con acqua distillata, fino alla tacca. Confronta la densità degli elementi: uno chiaramente diverso annuncia una batteria alla fine.
+w Cerca ruggine sul vassoio, guarda la staffa di fissaggio e la treccia di massa tra la carrozzeria e il motore. Una batteria lenta o una treccia corrosa causa molti guasti elettrici.
+w Monta prima il morsetto sotto tensione e quello di massa per ultimo, stringili finché non girano a mano e coprili con grasso per morsetti.
+w Avvia il motore e misura ancora al minimo accelerato. La tensione deve salire chiaramente. Altrimenti guarda la cinghia, l'alternatore o la dinamo, e il regolatore.
+c L'orologio, il codice della radio e le luci funzionano di nuovo.
+c La spia di carica si spegne sopra il minimo.
+c La batteria non si muove nel vassoio.
+@CARBURETTOR
+n Pulire e regolare il carburatore
+s $FIRE
+s I gas di scarico uccidono. Regola il motore all'aperto, mai in un garage chiuso.
+t Cacciaviti che calzino esattamente sui getti
+t Chiavi piccole
+t Detergente per carburatori e aria compressa
+t Contagiri
+t Vacuometro o misuratore del flusso d'aria per più carburatori
+t Vassoio a scomparti
+p Serie di guarnizioni per questo tipo di carburatore
+p Spillo del galleggiante
+p Guarnizione della flangia
+w Prima di toccare il carburatore, controlla l'accensione, le candele, il gioco delle valvole e il filtro dell'aria. La maggior parte dei difetti viene da lì. Spruzza un po' di detergente intorno alla flangia al minimo: se il regime cambia, aspira aria falsa.
+w Leggi il numero di tipo sul corpo o sulla targhetta. Fotografa i leveraggi e i tubi, chiudi la benzina e togli il filtro dell'aria.
+w Togli il coperchio della vaschetta. Annota la posizione del galleggiante e del suo perno. Cerca acqua, ruggine e melma sul fondo. Scuoti il galleggiante: se senti sciacquio, è bucato.
+w Avvita con delicatezza la vite della miscela finché tocca, contando i giri, poi toglila. Svita i getti con un cacciavite adatto e scrivi il numero e il posto di ognuno.
+w Spruzza il detergente in tutti i passaggi e soffiali. Non infilare mai un filo in un getto: un graffio ne cambia la misura. Guarda se la punta della vite della miscela ha un solco.
+w Rimonta tutto con guarnizioni nuove. Avvita la vite della miscela finché tocca appena e torna indietro del numero di giri contato. Regola il livello del galleggiante al valore del manuale.
+w Scalda del tutto il motore, con lo starter aperto. Regola il minimo con la vite di fermo della farfalla. Gira piano la vite della miscela fino al punto in cui il motore gira più veloce e più regolare, poi regola di nuovo il minimo. Ripeti le due cose una volta.
+w Con più carburatori, sincronizzali prima con il misuratore di flusso sui leveraggi, poi regola la miscela di ognuno della stessa quantità.
+c Il motore caldo tiene il minimo regolare e prende giri senza vuoti.
+c Nessuna perdita di benzina al coperchio, ai raccordi e alla flangia.
+c La farfalla si chiude da sola da ogni posizione.
+@STEERING
+n Controllare lo sterzo e le sospensioni
+s $STANDS
+s Un giunto che si rompe rende l'auto ingovernabile. Cambia i pezzi dubbi e fai misurare la convergenza dopo ogni lavoro sullo sterzo.
+s Le molle delle sospensioni hanno una forza enorme. Non allentare mai una molla senza il compressore giusto.
+t Cric e cavalletti
+t Leva lunga
+t Chiave dinamometrica
+t Lampada
+t Un aiutante al volante
+p Giunti, boccole e ammortizzatori con gioco o perdite, a coppie su un asse
+p Copiglie e dadi autobloccanti nuovi
+w Con le ruote a terra, fai muovere un po' il volante avanti e indietro all'aiutante. Guarda e tocca ogni giunto dalla scatola dello sterzo alle ruote. Devono muoversi tutti nello stesso momento.
+w Premi forte ogni angolo dell'auto e lascialo. Deve risalire una volta e fermarsi. Più oscillazioni indicano ammortizzatori stanchi. Cerca olio su di essi.
+w Solleva l'anteriore, così le ruote pendono. Prendi una ruota in alto e in basso e scuotila: il gioco è nel cuscinetto o nei giunti sferici. Poi prendila a sinistra e a destra: il gioco è nei tiranti o nella scatola dello sterzo. Fai premere il freno: il gioco che sparisce è nel cuscinetto.
+w Metti la leva tra i bracci e la carrozzeria e premi leggermente. Le boccole di gomma possono cedere, ma non battere, e non devono essere strappate.
+w Guarda tutte le cuffie di gomma. Una cuffia strappata lascia entrare acqua, e il giunto si consuma in pochi mesi.
+w Cerca crepe nelle molle e ruggine dove appoggiano. Confronta l'altezza dei due lati dell'auto.
+w Controlla che ogni dado a corona abbia la sua copiglia e serra le viti della scatola dello sterzo e delle sospensioni alla coppia. Serra le boccole di gomma solo con il peso dell'auto sulle ruote.
+c Lo sterzo non ha gioco in posizione dritta e torna da solo.
+c Niente batte su una strada dissestata.
+c L'auto va dritta con una mano leggera sul volante.
+@CLUTCH
+n Controllare e regolare la frizione
+s Metti in folle e blocca le ruote prima che qualcuno tocchi il pedale.
+s $STANDS
+t Due chiavi per il registro e il suo controdado
+t Righello
+t Tubo e bottiglia per lo spurgo di una frizione idraulica
+t Lampada
+p Cavo della frizione se è sfilacciato
+p Liquido dei freni per una frizione idraulica
+p Grasso
+w Premi il pedale con la mano finché senti la resistenza della frizione e misura questa corsa a vuoto con un righello. Confrontala con il manuale. Senza corsa a vuoto la frizione slitta e il cuscinetto si consuma, con troppa le marce grattano.
+w Cerca il registro: in fondo al cavo o sull'asta del cilindretto, vicino alla leva della frizione sul cambio. Pulisci il filetto e metti dello sbloccante.
+w Tieni il registro con una chiave e allenta il controdado con l'altra. Giralo a piccoli passi, premi il pedale alcune volte e misura di nuovo. Tienilo fermo mentre serri il controdado.
+w Guarda tutto il cavo per fili rotti e curve strette, e ingrassa le estremità. In un sistema idraulico cerca liquido al pedale e sotto la cuffia del cilindretto. Spurgalo se il pedale è molle.
+w Prova se slitta: con il freno a mano ben tirato e il motore caldo, metti la terza e rilascia piano la frizione al minimo accelerato. Il motore deve spegnersi. Se continua a girare, il disco è consumato o unto.
+c La corsa a vuoto corrisponde al manuale.
+c La retromarcia entra senza grattare tre secondi dopo aver premuto il pedale.
+c La frizione attacca a metà corsa, non alla fine.
+@HAND_BRAKE
+n Regolare il freno a mano
+s $STANDS
+s Blocca le ruote anteriori. L'auto non è frenata mentre lavori sul freno a mano.
+t Chiavi per il registro e il suo controdado
+t Attrezzo per il registro dei freni
+t Sbloccante e grasso
+t Pinza per copiglie
+p Cavo del freno a mano se è sfilacciato o scorre male
+p Copiglie nuove
+w Regola prima i freni posteriori alle ruote, con il freno a mano rilasciato. Una corsa lunga della leva viene quasi sempre da guarnizioni consumate o mal regolate, non dal cavo.
+w Solleva il posteriore e gira le due ruote a mano. Devono essere libere. Se una striscia, il cavo o la leva alla ruota sono arrugginiti.
+w Segui il cavo dalla leva alle ruote. Ingrassa le guide e il bilanciere che divide la forza tra i due lati. Deve stare dritto quando tiri.
+w Tira la leva fino allo scatto indicato dal manuale. Allenta il controdado e gira il registro finché le due ruote non si possono più girare a mano. Serra il controdado.
+w Rilascia la leva. Le due ruote devono di nuovo girare libere. Tira e rilascia più volte e ripeti il controllo.
+c Le due ruote si bloccano allo stesso scatto.
+c L'auto resta ferma in salita con il cambio in folle.
+c I tamburi non scottano dopo un giro.
+@WHEEL_BEARINGS
+n Ingrassare e regolare i cuscinetti delle ruote
+s $STANDS
+s $DUST
+s Un dado del mozzo che si allenta ti fa perdere la ruota. Metti sempre una copiglia o un fermadado nuovo.
+t Bussola grande per il dado del mozzo
+t Chiave dinamometrica
+t Pinza per la copiglia
+t Punzone e martello per gli anelli dei cuscinetti
+t Comparatore se il manuale dà un gioco assiale
+t Vaschetta pulita e sgrassante
+p Grasso per cuscinetti ruota
+p Paraolio del mozzo
+p Copiglia o fermadado nuovo
+p Cuscinetti, sempre con i loro anelli esterni
+w Solleva e metti in sicurezza l'auto e togli la ruota. Con freni a disco smonta la pinza e appendila con filo di ferro, con i tamburi allenta il registro.
+w Togli il cappuccio del grasso, sfila la copiglia, svita il dado e togli la rondella. Sfila il mozzo dritto e prendi il cuscinetto esterno con la mano.
+w Fai uscire il vecchio paraolio e togli il cuscinetto interno. Lava tutti i pezzi e lasciali asciugare. Non far girare un cuscinetto asciutto con aria compressa.
+w Guarda i rulli e gli anelli sotto una lampada. Colore blu, puntini, graffi o una sensazione ruvida vogliono cuscinetti nuovi. Spingi fuori gli anelli esterni in modo uniforme dall'interno, e quelli nuovi dentro finché il suono è pieno.
+w Spingi il grasso nella gabbia del cuscinetto con il palmo della mano finché esce dall'altra parte. Riempi lo spazio nel mozzo solo in parte, o il grasso si scalda.
+w Metti il cuscinetto interno e inserisci il paraolio nuovo a filo, con il labbro verso l'interno. Infila il mozzo dritto, poi monta il cuscinetto esterno, la rondella e il dado.
+w Gira il mozzo mentre serri il dado, così i rulli si assestano. Poi allentalo e regolalo come dice il manuale. Il risultato abituale è un mozzo che gira facilmente con un gioco appena percettibile.
+w Metti una copiglia nuova, piega le estremità e rimetti il cappuccio. Rimonta il freno e la ruota, e serra i dadi ruota a croce alla coppia.
+c La ruota gira silenziosa, con appena una traccia di gioco al cerchio.
+c Il mozzo è solo tiepido dopo un giro.
+c Il pedale del freno è duro prima di guidare.
+@WATER_PUMP
+n Sostituire la pompa dell'acqua
+s Non aprire mai il circuito di raffreddamento a motore caldo. Escono vapore e acqua bollente.
+s Il liquido di raffreddamento è velenoso e ha un sapore dolce. Tieni lontani persone e animali e asciuga ogni goccia.
+s Togli la chiave di accensione e stacca il cavo di massa della batteria prima di avvicinare le mani alla ventola e alle cinghie.
+t Bussole e chiavi poligonali senza gioco
+t Vaschetta di scarico
+t Raschietto di plastica o legno, e spazzola di ottone
+t Chiave dinamometrica
+t Riga rettificata e lampada
+p Pompa dell'acqua
+p Guarnizione della pompa, e il sigillante indicato nel manuale
+p Cinghia e manicotti se sono crepati o molli
+p Antigelo del tipo indicato nel manuale e acqua distillata
+w Cerca la pompa: sta sul davanti del motore, dietro la ventola o una puleggia, o dietro il coperchio della cinghia di distribuzione. Se la muove quella cinghia, fai questo lavoro insieme al cambio della cinghia e con il manuale del motore.
+w A motore freddo, scarica il liquido dal radiatore nella vaschetta. Stacca il manicotto inferiore dalla pompa. Sblocca un manicotto incollato ruotandolo, o taglialo per il lungo se lo cambi comunque.
+w Fai spazio: allenta la cinghia, togli la ventola e la puleggia, e il convogliatore se serve. Trattieni la puleggia con la vecchia cinghia mentre ne allenti le viti. Tieni in piedi una ventola con giunto viscoso.
+w Allenta le viti della pompa poco alla volta, una di fronte all'altra. Spesso hanno lunghezze diverse e alcune arrivano nell'acqua: infila ognuna in un cartone con il contorno della pompa, così torna al suo posto.
+w Stacca la pompa con colpi leggeri di un mazzuolo di gomma sul corpo. Non fare leva tra le sedi delle guarnizioni. Dietro c'è ancora liquido, quindi tieni sotto la vaschetta.
+w Raschia le due sedi senza graffiare il metallo, con un panno nell'apertura perché non cada niente. Appoggia la riga di traverso sulla sede. Cerca ruggine e melma nella scatola. Pulisci i filetti delle viti e dei fori.
+w Confronta la pompa nuova con la vecchia: i fori, l'altezza del mozzo e la forma delle pale. Gira l'alberino: deve scorrere liscio e senza gioco. Metti la guarnizione a secco, o con un velo del sigillante indicato nel manuale.
+w Metti la pompa dritta, avvita ogni vite a mano nel suo foro, poi serrale a croce in due o tre giri alla coppia. Gira ancora l'alberino: non deve strisciare.
+w Rimonta la puleggia, la ventola, la cinghia e il manicotto, e tendi la cinghia. Riempi piano con le viti di spurgo e il riscaldamento aperti, fai girare il motore con il tappo allentato finché apre il termostato, rabbocca e chiudi il tappo.
+c Nessuna goccia dalla pompa, dalla guarnizione e dai manicotti, a freddo e a caldo.
+c La temperatura resta normale in un giro di prova.
+c La cinghia gira dritta e silenziosa.
+c Il livello è ancora giusto quando il motore si è raffreddato del tutto.
+@THERMOSTAT
+n Sostituire il termostato e i manicotti del radiatore
+s Non aprire mai il circuito di raffreddamento a motore caldo. Escono vapore e acqua bollente.
+s Il liquido di raffreddamento è velenoso e ha un sapore dolce. Tieni lontani persone e animali e asciuga ogni goccia.
+t Bussola o chiave poligonale per le viti della scatola
+t Cacciavite o pinza per le fascette
+t Vaschetta di scarico
+t Raschietto di plastica o legno
+t Chiave dinamometrica
+t Pentola d'acqua e termometro per provare il termostato
+p Termostato con la temperatura di apertura del manuale
+p Guarnizione della scatola
+p Manicotti del radiatore e fascette nuove
+p Antigelo del tipo indicato nel manuale e acqua distillata
+w Cerca la scatola: segui il manicotto superiore del radiatore fino al motore. In alcuni motori il termostato è nel manicotto inferiore o nella pompa dell'acqua. Fotografa i manicotti e le fascette.
+w A motore freddo, scarica il liquido finché il livello è sotto la scatola. Allenta le fascette e sfila il manicotto ruotandolo. Non fare leva sul bocchettone del radiatore: l'ottone saldato e la plastica vecchi si rompono facilmente.
+w Allenta le viti della scatola in modo uniforme. Se una resiste, metti dello sbloccante, aspetta e muovila avanti e indietro: queste viti sono spesso corrose e si spezzano. Solleva il coperchio con colpi leggeri.
+w Annota il verso del termostato: il lato con la molla e la capsula di cera guarda verso il motore. Annota anche la posizione del forellino dell'aria o del perno, di solito in alto.
+w Raschia le due sedi con un panno nell'apertura. Cerca puntini di corrosione e crepe sul coperchio. Pulisci da ruggine e gomma vecchia i bocchettoni dei manicotti.
+w Prova il termostato nuovo: appendilo nella pentola d'acqua e scaldala. Deve essere chiuso a freddo e ben aperto quando l'acqua bolle. Confronta la temperatura stampata con il manuale.
+w Metti il termostato nella sua sede con la capsula verso il motore e il forellino in alto. Metti la guarnizione nuova, il coperchio dritto, e serra le viti in modo uniforme alla coppia. Se il coperchio non appoggia in piano, il termostato è uscito dalla sede.
+w Spingi i manicotti oltre i bordini, metti le fascette dietro e stringile. Riempi piano, scalda il motore con il tappo allentato e il riscaldamento al massimo, stringi il manicotto per spostare l'aria, rabbocca e chiudi il tappo.
+c Il manicotto superiore all'inizio resta freddo e poi si scalda in fretta: il termostato apre.
+c La scatola e tutti i manicotti sono asciutti a motore caldo.
+c La temperatura resta normale e il riscaldamento soffia caldo.
+@BRAKE_DISCS
+n Sostituire i dischi dei freni
+s $BRAKE
+s $DUST
+s $STANDS
+s Cambia sempre i dischi delle due ruote di un asse, e monta con loro pastiglie nuove.
+t Chiave per ruote e chiave dinamometrica
+t Bussola o chiave per le viti del supporto pinza
+t Cacciavite a percussione o chiave adatta per la vite piccola del disco
+t Filo di ferro per appendere la pinza
+t Spazzola metallica, detergente per freni e panni
+t Comparatore se il manuale dà un limite di sfarfallamento
+p Due dischi del diametro e dello spessore giusti
+p Serie di pastiglie per l'asse
+p Viti nuove per il supporto pinza se il manuale le vuole
+p Copiglia nuova e grasso se il disco è un pezzo unico con il mozzo
+w Allenta un po' i dadi ruota a terra, solleva e metti in sicurezza l'auto e togli la ruota. Fai un lato alla volta.
+w Togli le pastiglie come per sostituirle. Svita le due viti robuste che tengono la pinza al montante o all'asse, togli la pinza e appendila con il filo di ferro. Il tubo flessibile non deve portare peso.
+w Misura il vecchio disco e guarda come è fissato: con una vite piccola nel mozzo, solo dalla ruota, o in un pezzo unico con il mozzo. In quest'ultimo caso togli il cappuccio del grasso, la copiglia e il dado del mozzo, e sfila il disco insieme al cuscinetto.
+w Togli il disco. Se la ruggine lo blocca, metti dello sbloccante intorno al mozzo e battilo da dietro con un mazzuolo di gomma, ogni volta un po' più in là. Se ha due fori filettati, spingilo fuori in modo uniforme con due viti.
+w Pulisci la faccia del mozzo con la spazzola metallica fino al metallo nudo: una briciola di ruggine fa sfarfallare il disco e vibrare il pedale. Metti un velo sottilissimo di pasta antigrippante senza rame solo intorno al centro.
+w Togli l'olio protettivo dal disco nuovo con il detergente per freni sui due lati e non toccare più le piste. Mettilo in piano e avvita la sua vite. Con un disco-mozzo, ingrassa e regola il cuscinetto come dice il manuale e metti una copiglia nuova.
+w Tieni il disco con due dadi ruota e giralo. Misura lo sfarfallamento vicino al bordo con il comparatore e confrontalo con il manuale. Senza comparatore, osserva lo spazio dalla pinza: deve restare uguale per tutto il giro.
+w Spingi indietro i pistoncini, metti la pinza sul disco, serra le sue viti alla coppia e monta le pastiglie nuove. Premi il pedale con corse brevi finché è duro, e rabbocca il liquido.
+w Fai l'altro lato allo stesso modo. Rimonta le ruote e serra i dadi a croce alla coppia con l'auto a terra.
+c Il pedale è duro prima che l'auto si muova e non vibra in frenata.
+c La ruota gira libera, al massimo con un leggero sfregamento.
+c Fai il rodaggio di dischi e pastiglie: alcune frenate dolci con pause per raffreddare, nessuna frenata forte all'inizio.
+c Ricontrolla i dadi ruota dopo il primo giro.
+@BRAKE_CYLINDERS
+n Revisionare o sostituire una pinza freno o un cilindretto ruota
+s $BRAKE
+s $DUST
+s $STANDS
+s Il liquido dei freni toglie la vernice e brucia gli occhi. Indossa occhiali e guanti e sciacqua il liquido versato con molta acqua.
+s Non mettere mai le dita davanti a un pistoncino spinto fuori con l'aria. Esce con grande forza.
+t Chiave per tubi freno che prenda il raccordo su quasi tutti i lati
+t Tappo o pinza per il tubo
+t Chiave dinamometrica
+t Punta di plastica o legno per le guarnizioni
+t Vaschetta pulita, panni senza pelucchi e liquido freni nuovo per lavare
+t Tubo e bottiglia per lo spurgo
+p Kit di revisione con guarnizioni e parapolvere per questa pinza o cilindretto, o il pezzo nuovo
+p Pistoncini se i vecchi sono corrosi
+p Rondelle di rame nuove per un tubo con vite cava
+p Liquido dei freni del tipo scritto sul tappo del serbatoio
+w Solleva e metti in sicurezza l'auto, togli la ruota, e togli le pastiglie, o il tamburo e le ganasce. Pulisci la zona con detergente per freni. Allenta il raccordo del tubo di un quarto di giro mentre il pezzo è ancora avvitato.
+w Metti un pezzo di pellicola sotto il tappo del serbatoio, così esce meno liquido. Svita il raccordo, chiudi il tubo con il tappo e smonta la pinza o il cilindretto. Un raccordo arrugginito deve girare sul tubo, o il tubo si torce e si spezza: sbloccante e pazienza.
+w Spingi fuori i pistoncini con cautela: metti un pezzo di legno davanti e usa poca aria nel foro del tubo. Segna il posto di ogni pistoncino. Non separare le metà di una pinza se il manuale non lo permette.
+w Togli le vecchie guarnizioni con la punta di plastica, mai con l'acciaio. Lava tutti i pezzi solo con liquido freni nuovo o detergente per freni. Olio minerale e benzina gonfiano le guarnizioni.
+w Guarda i pistoncini e i cilindri sotto una lampada. Le macchie leggere si lucidano. Puntini di ruggine e graffi dove lavora la guarnizione vogliono un pistoncino o un cilindretto nuovo.
+w Bagna le guarnizioni nuove e i cilindri con liquido freni nuovo. Metti le guarnizioni nelle gole senza torcerle, con il labbro verso il lato in pressione in un cilindretto. Spingi i pistoncini dritti con le dita. Se uno si inclina, toglilo e ricomincia.
+w Metti i parapolvere nelle gole, avvita il pezzo alla coppia e collega il tubo: avvita il raccordo a mano per diversi giri, usa rondelle nuove su una vite cava, poi serra alla coppia. Il flessibile non deve essere torto in nessuna posizione dello sterzo.
+w Rimonta le pastiglie, o le ganasce e il tamburo. Riempi il serbatoio, togli la pellicola e spurga questa ruota finché non escono più bolle, poi le altre nell'ordine del manuale. Revisiona anche l'altro lato dell'asse: ha la stessa età.
+c Il pedale è duro e alto e non scende se lo premi forte per un minuto.
+c Il raccordo, il tubo e i parapolvere sono asciutti dopo aver premuto forte il pedale.
+c La ruota gira di nuovo libera dopo la frenata.
+c L'auto frena dritta a passo d'uomo, poi su una strada vuota.
+@DAMPERS
+n Sostituire gli ammortizzatori
+s $STANDS
+s Un montante della sospensione tiene una molla compressa con una forza enorme. Non svitare mai il suo dado centrale senza un compressore per molle adatto, o porta il montante in officina.
+s L'ammortizzatore spesso limita quanto scende l'asse. Sostieni l'asse o il braccio con un cric prima di svitarlo.
+t Chiavi e bussole, e una chiave per tenere lo stelo
+t Cric per l'asse o il braccio, e cavalletti
+t Sbloccante e spazzola metallica
+t Compressore per molle, solo per un montante
+t Chiave dinamometrica
+p Ammortizzatori, sempre tutti e due di un asse
+p Boccole di gomma, rondelle e dadi autobloccanti nuovi
+p Supporti superiori e tamponi di gomma se sono crepati
+w Misura l'altezza dell'auto ai quattro passaruota e scrivila. Allenta i dadi ruota, solleva e metti in sicurezza l'auto e togli la ruota. Metti dello sbloccante sui dadi dell'ammortizzatore e lascialo agire.
+w Metti il cric sotto l'asse o il braccio inferiore e sollevalo un po', finché la molla porta una parte del peso. Così l'ammortizzatore non è in tensione.
+w Svita il fissaggio superiore: nel bagagliaio, sotto il cofano o sul telaio. Tieni lo stelo con la chiave mentre giri il dado. Posa rondelle e gommini in ordine e fai una foto.
+w Svita il fissaggio inferiore e sfila l'ammortizzatore. Sgancia prima un tubo freno o un cavo fissato sopra. Con un ammortizzatore a leva, stacca la bielletta e svita il corpo.
+w Con un montante, segna la posizione della molla, comprimila in modo uniforme finché gli appoggi sono liberi, e solo allora svita il dado centrale. Monta la molla, il supporto e il tampone sul montante nuovo nella stessa posizione.
+w Confronta l'ammortizzatore nuovo con il vecchio: lunghezza, fissaggi, boccole. Tienilo in piedi e muovilo più volte per tutta la corsa finché lavora senza vuoti. Così esce l'aria.
+w Monta l'ammortizzatore con gommini e rondelle come nella tua foto. Avvita i dadi a mano. Sui gommini semplici stringi solo finché la gomma si gonfia un po', o quanto dice il manuale.
+w Rimonta la ruota e abbassa l'auto. Muovila avanti e indietro, premila in basso alcune volte, e solo adesso serra alla coppia le viti che passano nelle boccole di gomma. Serrate in aria, le boccole si strappano.
+c L'auto risale una volta quando premi un angolo e poi si ferma.
+c Niente batte su una strada dissestata.
+c I due lati hanno la stessa altezza di prima.
+c Fai misurare la convergenza dopo un lavoro su un montante.
+@ALTERNATOR
+n Sostituire l'alternatore o la dinamo
+s Stacca per primo il cavo di massa della batteria. Il cavo grosso dell'alternatore è sempre sotto tensione e brucia metallo e pelle se tocca la carrozzeria.
+s Non staccare mai la batteria o l'alternatore a motore acceso. La tensione distrugge l'elettronica.
+t Chiavi e bussole
+t Barra di legno o leva protetta
+t Voltmetro
+t Spazzola metallica e spray per contatti
+t Chiave dinamometrica
+t Nastro e penna per i cavi
+p Alternatore o dinamo con la stessa tensione, polarità e senso di rotazione
+p Cinghia
+p Spazzole o regolatore, se solo questi sono consumati
+w Prova prima di smontare. Con la batteria carica e il minimo accelerato, la tensione alla batteria deve salire chiaramente. Altrimenti guarda prima la cinghia, i connettori, la spia di carica e la treccia di massa: si guastano più spesso dell'alternatore.
+w Stacca il cavo di massa della batteria. Segna ogni cavo dell'alternatore con il nastro, fai una foto e staccali. Tieni insieme i dadi e le rondelle isolanti.
+w Allenta la vite di perno e la vite della staffa ad asola, sposta l'alternatore verso il motore e togli la cinghia. Tieni l'alternatore e sfila le due viti. Annota dove stanno i distanziali.
+w Confronta il pezzo nuovo con il vecchio: fissaggi, puleggia, collegamenti, polarità. Sposta la puleggia sul pezzo nuovo se serve: deve avere la stessa larghezza e stare sulla stessa linea. Gira l'albero: scorre senza rumore.
+w Se sono consumate solo le spazzole, togli il portaspazzole, pulisci gli anelli o il collettore con carta fine e monta spazzole nuove che si muovano libere nelle guide.
+w Aggancia l'alternatore con le due viti e i distanziali. Pulisci il contatto tra la carcassa e il motore, perché la corrente torna da lì. Metti la cinghia, tira l'alternatore verso l'esterno dal suo robusto scudo anteriore e serra le viti alla coppia.
+w Pulisci i capicorda e collegali come nella tua foto, con le rondelle isolanti e il cappuccio di gomma sul cavo grosso. Nessun cavo deve toccare lo scarico o la cinghia. Una dinamo sostituita va polarizzata come dice il manuale prima del primo avviamento.
+w Collega la batteria e avvia. Misura la tensione alla batteria al minimo accelerato, prima senza e poi con i fari e la ventola accesi. Confrontala con il manuale.
+c La spia di carica si accende con il quadro e si spegne sopra il minimo.
+c La tensione tiene anche con i fari accesi.
+c La cinghia gira dritta e silenziosa.
+c I cavi sono freddi dopo un giro.
+@STARTER
+n Sostituire il motorino di avviamento
+s Stacca per primo il cavo di massa della batteria. Il cavo grosso del motorino di avviamento è sempre sotto tensione e non ha fusibile.
+s $STANDS
+s Il motorino di avviamento è pesante. Sostienilo prima di togliere l'ultima vite.
+t Chiavi, bussole e una prolunga lunga
+t Voltmetro
+t Spazzola metallica e spray per contatti
+t Chiave dinamometrica
+t Nastro e penna per i cavi
+p Motorino di avviamento dello stesso tipo, con lo stesso numero di denti
+p Dadi e rondelle nuovi per i cavi se sono corrosi
+w Prova prima. Se il motorino fa solo clic o gira piano, misura la tensione alla batteria e direttamente al motorino mentre un aiutante gira la chiave. Una grande differenza indica cavi o morsetti difettosi, non un motorino guasto. Guarda la treccia di massa tra il motore e la carrozzeria.
+w Stacca il cavo di massa della batteria. Cerca il motorino: sta sulla campana, dove si uniscono motore e cambio. Solleva e metti in sicurezza l'auto se ci si arriva solo da sotto.
+w Segna i cavi con il nastro e fai una foto. Stacca il cavo grosso e quello sottile del solenoide. Togli le protezioni termiche o una staffa che intralciano.
+w Allenta le viti sulla campana. Spesso a una si arriva solo dal lato del cambio con la prolunga lunga. Tieni il motorino, togli l'ultima vite e sfilalo dritto. Conserva gli spessori e annota quanti sono.
+w Guarda dall'apertura la corona dentata del volano con una lampada, e gira il motore a mano dall'albero motore. Denti consumati o rotti in un punto fanno grattare ogni motorino nuovo.
+w Confronta il motorino nuovo con il vecchio: denti, flangia, verso e collegamenti. Pulisci la flangia e la faccia della campana fino al metallo nudo, perché la corrente torna da lì.
+w Infila il motorino dritto con i suoi spessori, avvita le viti a mano e serrale alla coppia. Collega i cavi come nella tua foto, stretti e puliti, con i cappucci di gomma. Rimonta la protezione termica.
+w Collega la batteria, metti il cambio in folle e avvia più volte di seguito. Se gratta, fermati subito e ricontrolla gli spessori e i denti.
+c Il motorino ingrana senza grattare e gira in fretta.
+c Si ferma appena lasci la chiave.
+c I cavi non si scaldano e non toccano nulla.
+@CLUTCH_PLATE
+n Sostituire la frizione
+s $STANDS
+s Un cambio è pesante e si ribalta facilmente. Usa un cric per cambi e un aiutante, e non sdraiarti mai sotto finché è libero.
+s Le vecchie guarnizioni della frizione possono contenere amianto. Non soffiare via la polvere. Bagnala, raccoglila con un panno e indossa una mascherina.
+t Cric per cambi o cric a carrello con un appoggio largo
+t Cric e blocco di legno per sostenere il motore
+t Bussole con prolunghe lunghe
+t Attrezzo di centraggio per il disco frizione
+t Chiave dinamometrica
+t Attrezzo per bloccare il volano
+t Riga rettificata e spessimetri
+p Disco, spingidisco e cuscinetto reggispinta in un kit
+p Cuscinetto pilota nell'albero motore
+p Paraoli dell'albero motore e del cambio se sono umidi
+p Viti nuove per il volano o lo spingidisco se il manuale le vuole
+p Olio del cambio se va scaricato
+w Leggi nel manuale se il cambio esce da solo o con il motore. Stacca la batteria. Togli o stacca in ordine: leva del cambio, albero di trasmissione o semiassi con segni di posizione, cavo del tachimetro, cavo della frizione o cilindretto, luce di retromarcia, motorino di avviamento, tubo di scarico dove intralcia.
+w Sostieni il motore sotto la coppa dell'olio con un cric e un blocco largo di legno. Metti il cric per cambi sotto il cambio e legalo. Svita il supporto del cambio e la traversa.
+w Svita le viti della campana e annota le lunghezze. Tira indietro il cambio perfettamente dritto finché l'albero è fuori dal disco, poi abbassalo. Non deve mai pendere sull'albero: così il disco si piega.
+w Segna lo spingidisco rispetto al volano. Blocca il volano e allenta le viti a croce, un giro alla volta, finché la molla non è più in tensione. Tieni il disco, così non cade.
+w Valuta i pezzi. L'olio sul disco viene da un paraolio, da cambiare adesso. Cerca crepe, macchie blu e solchi sul volano e controllalo con la riga. Gira il cuscinetto pilota e il reggispinta: se sono ruvidi, si cambiano.
+w Pulisci il volano e lo spingidisco nuovo con detergente per freni. Infila una volta il disco sull'albero del cambio per provarlo, e metti una traccia di grasso per alte temperature sulle scanalature. Togli quello in più.
+w Tieni il disco contro il volano, con il lato segnato per il volano verso di esso. Il mozzo più lungo di solito guarda il cambio. Centralo con l'attrezzo. Metti lo spingidisco e serra le viti a croce in più giri alla coppia. Poi sfila l'attrezzo di centraggio.
+w Monta il reggispinta nuovo sulla sua guida con un po' di grasso, e controlla la forcella e il suo perno. Deve scorrere libero.
+w Solleva il cambio esattamente alla stessa inclinazione del motore e spingilo dritto. Gira un po' l'albero finché le scanalature entrano. La campana deve chiudersi a mano: non tirarla mai con le viti. Poi serrale alla coppia.
+w Rimonta il resto in ordine inverso con i segni allineati, serra alla coppia, versa l'olio del cambio, e regola la corsa a vuoto del pedale o spurga la frizione idraulica.
+c Tutte le marce entrano senza grattare a motore acceso.
+c La frizione attacca in modo progressivo, senza strappi e senza slittare.
+c Non gocciola olio dalla campana dopo un giro.
+c Guida con dolcezza i primi giorni, così il disco si assesta.
+@FUEL_PUMP
+n Sostituire la pompa della benzina
+s $FIRE
+s Le auto a iniezione tengono pressione nella linea, anche a motore spento. Scaricala prima di aprire qualsiasi cosa e indossa occhiali protettivi.
+t Chiavi per raccordi e bussole
+t Pinze o tappi per i tubi
+t Vaschetta resistente alla benzina
+t Manometro per carburante
+t Chiave dinamometrica
+t Panni ed estintore
+p Pompa della benzina dello stesso tipo e pressione
+p Guarnizione e distanziale isolante per una pompa meccanica
+p Fascette nuove e tubi adatti alla benzina di oggi
+p Filtro del carburante
+w Prova prima. Stacca il tubo dal carburatore, portalo in una bottiglia e gira il motore con il motorino e la bobina scollegata. La benzina deve uscire a getti forti e regolari. Con una pompa elettrica, ascoltala quando dai contatto e controlla fusibile, relè e massa.
+w Togli la pressione, apri un attimo il tappo del serbatoio e stacca il cavo di massa della batteria. Se il serbatoio è più alto della pompa, stringi con la pinza il tubo che viene dal serbatoio.
+w Segna l'ingresso e l'uscita. Metti sotto la vaschetta, stacca i tubi o i raccordi tenendo il lato pompa con una seconda chiave, e chiudi le estremità.
+w Pompa meccanica: gira il motore a mano finché la sua leva non è in tensione, allenta i due dadi in modo uniforme e toglila con il distanziale. Pompa elettrica: stacca il connettore e la fascetta, e annota il verso della freccia. Una pompa nel serbatoio esce dal suo coperchio con la ghiera svitata.
+w Pulisci la sede sul motore con un panno nell'apertura. Guarda la leva e le vecchie guarnizioni: benzina nell'olio motore viene da una membrana strappata. In quel caso cambia l'olio prima di avviare.
+w Confronta la pompa nuova con la vecchia: leva, spessore del distanziale, collegamenti, pressione. Un distanziale di altro spessore cambia la corsa della pompa.
+w Monta la pompa. Metti la leva dal lato giusto della camma, premi la pompa a mano finché appoggia in piano, e serra i dadi in modo uniforme alla coppia. Una pompa elettrica ha la freccia verso il motore e gomma sotto la fascetta.
+w Collega i tubi dal lato giusto con fascette nuove dietro i bordini, e cambia il filtro. Collega la batteria, riempi la linea con la leva manuale o dando contatto più volte, e cerca punti umidi prima di avviare.
+c Tutti i raccordi sono asciutti a motore acceso, e di nuovo dopo un giro.
+c Il motore tira regolare a tutto gas.
+c La pressione corrisponde al manuale.
+c Nessuna perdita d'olio alla flangia della pompa.
+@HEAD_GASKET
+n Sostituire la guarnizione della testata
+s Lavora a motore completamente freddo. Una testata tiepida si deforma quando si allentano le viti.
+s Fai questo lavoro solo con il manuale di questo motore: l'ordine delle viti, la coppia e gli angoli cambiano da motore a motore.
+s La testata è pesante. Sollevala con un aiutante o un paranco.
+t Chiave dinamometrica e goniometro
+t Bussole e chiavi che calzino esattamente sulle viti della testata
+t Riga rettificata e spessimetri
+t Raschietto di plastica e detergente per guarnizioni
+t Spessimetri per il gioco delle valvole
+t Misuratore di compressione
+t Scatole ed etichette per tutti i pezzi piccoli
+p Serie di guarnizioni per la testata di questo motore
+p Viti della testata nuove se il manuale le vuole
+p Liquido di raffreddamento, olio motore e filtro
+p Cinghia o pezzi della catena di distribuzione se è ora di cambiarli
+w Assicurati che sia la guarnizione: acqua nell'olio, olio nell'acqua, fumo bianco, bolle nel radiatore, o due cilindri vicini con poca compressione. Misura la compressione di tutti i cilindri e scrivila.
+w Stacca la batteria e scarica il liquido dal radiatore e dal basamento. Togli il filtro dell'aria, il carburatore o l'iniezione, il tubo di scarico dal collettore, manicotti e cavi. Etichetta tutto e fai foto.
+w Porta il cilindro uno al punto morto superiore e segna la distribuzione. Togli il coperchio punterie e la cinghia o la catena come dice il manuale. Togli bilancieri e aste e tienili in ordine.
+w Allenta le viti della testata nell'ordine del manuale, di solito dall'esterno verso il centro, un quarto di giro alla volta. Annota dove stanno le più lunghe. Solleva la testata dritta. Se è incollata, battila con legno e mazzuolo in un punto robusto, e non infilare mai un cacciavite nella fessura.
+w Appoggia la testata su legno, così nessuna valvola si piega. Guarda la vecchia guarnizione: una traccia bruciata mostra dove perdeva. Cerca crepe tra le valvole e intorno ai filetti delle candele.
+w Pulisci i due piani senza graffiarli, con panni nei cilindri e nei canali. Asciuga i fori delle viti con l'aria: olio o acqua in un foro cieco spacca il basamento. Appoggia la riga per il lungo, di traverso e in diagonale, e misura la fessura con lo spessimetro. Se supera il limite del manuale, fai spianare la testata.
+w Metti la guarnizione nuova a secco, con la scritta TOP o OBEN in alto e tutti i fori liberi. Usa sigillante solo dove lo dice il manuale. Allontana i pistoni dal punto alto se il manuale lo chiede. Appoggia la testata dritta sulle sue spine.
+w Olia leggermente i filetti e il sotto testa delle viti, o come dice il manuale. Serrale nell'ordine del manuale, dal centro verso l'esterno, in tutte le fasi con la coppia e l'angolo.
+w Rimonta aste, bilancieri e distribuzione sulle tacche. Gira il motore di due giri completi a mano e ricontrolla le tacche. Regola il gioco delle valvole. Rimonta il resto con guarnizioni nuove.
+w Cambia l'olio e il filtro, perché può essere entrata acqua. Versa il liquido di raffreddamento e spurga il circuito. Avvia, osserva la pressione dell'olio, la temperatura e le perdite. Riserra le viti dopo la distanza del manuale, se lo chiede.
+c La compressione di tutti i cilindri è simile.
+c Niente bolle nel liquido, niente acqua nell'olio, niente fumo bianco a caldo.
+c Il livello del liquido resta uguale per diversi viaggi.
+c La temperatura resta normale.
+@GENERAL
+s $STANDS
+s Stacca il cavo di massa della batteria prima di lavorare vicino a parti elettriche, carburante o motorino di avviamento.
+s Se il lavoro tocca freni, sterzo, sospensioni o carburante e un passo non è chiaro, fallo fare o controllare a un professionista.
+t Chiavi e bussole senza gioco
+t Chiave dinamometrica
+t Sbloccante e spazzola metallica
+t Raschietto di plastica o legno per le sedi delle guarnizioni
+t Vassoio a scomparti, etichette e telefono per le foto
+t Lampada
+p Il pezzo stesso, confrontato con il vecchio prima del montaggio
+p Guarnizioni, paraoli, copiglie e dadi autobloccanti nuovi
+p I liquidi che escono e vanno rimessi
+w Guarda il pezzo e tutto ciò che vi è fissato: quali viti, cavi, tubi e leveraggi ci arrivano, e che cosa lo nasconde. Fai foto da più lati prima di allentare qualcosa. Cerca il disegno di questo gruppo nel manuale.
+w Metti in sicurezza: quadro spento, motore freddo, batteria staccata se ci sono cavi vicino. Scarica i liquidi che uscirebbero, o stringi i tubi con le pinze. Togli prima la pressione e la tensione delle molle. Pulisci la zona, così non cade sporco nei fori aperti.
+w Togli ciò che intralcia, dall'esterno verso l'interno. Segna ogni cavo e tubo con il nastro e metti le viti nel vassoio nell'ordine del lavoro. Se hanno lunghezze diverse, infilale in un cartone con il contorno del pezzo.
+w Allenta i fissaggi del pezzo. Pulisci i filetti con la spazzola metallica e lascia agire lo sbloccante. Allentali tutti un po', a croce, prima di toglierne uno. Se uno non si muove, giralo avanti e indietro e scaldalo invece di usare più forza. Sostieni il pezzo prima di togliere l'ultimo.
+w Togli il pezzo dritto. Se è incollato, battilo con un mazzuolo di gomma e cerca una vite nascosta. Non fare mai leva tra le sedi delle guarnizioni. Annota la posizione di spessori, rondelle e guarnizioni.
+w Valuta il vecchio pezzo: usura, crepe, gioco, segni di calore. Scopri perché si è rotto, o si romperà anche il nuovo. Guarda i pezzi vicini che raggiungi solo adesso: paraoli, cuscinetti, tubi.
+w Pulisci le sedi e i filetti fino al metallo nudo senza graffiarli. Confronta il pezzo nuovo con il vecchio, foro per foro, in lunghezza, spessore e collegamenti. Giralo o muovilo: deve scorrere liscio.
+w Monta il pezzo nuovo con guarnizioni e paraoli nuovi. Olia o ingrassa solo ciò che si muove o ciò che dice il manuale, e tieni asciutte le superfici di attrito e i contatti elettrici. Metti il pezzo senza forzare e avvita ogni vite a mano per diversi giri.
+w Serra le viti a croce in due o tre giri alla coppia del manuale. Quelle che passano in boccole di gomma si serrano con l'auto sulle ruote. Metti copiglie e fermadadi nuovi.
+w Ricollega tutto in ordine inverso con le tue foto. Versa e spurga i liquidi. Regola il pezzo come dice il manuale. Conta le viti e gli attrezzi rimasti: non deve avanzare niente.
+c Niente perde, striscia, batte o avanza.
+c Prova la funzione prima da fermo, poi a passo d'uomo, poi su una strada vuota.
+c Ricontrolla viti e livelli dopo il primo giro.
+c Data, chilometri e codice del pezzo sono annotati.
+@GENERAL_CARE
+s $STANDS
+s Lavora a motore spento e freddo e con la chiave tolta, salvo che il controllo chieda il motore acceso. Allora tieni mani, capelli e maniche lontani dalla ventola e dalle cinghie.
+s Se qualcosa in freni, sterzo, sospensioni o carburante non sembra a posto, non guidare oltre e fallo vedere a un professionista.
+t Lampada e specchietto
+t Panni, pennello e un detergente adatto al materiale
+t Chiavi senza gioco
+t Strumento di misura adatto al valore del manuale, come righello, calibro o voltmetro
+t Quaderno o telefono per i valori
+p Olio, grasso o liquido del tipo indicato nel manuale
+p Pezzi piccoli spesso consumati: clip, copiglie, guarnizioni, lampadine
+w Cerca il pezzo e tutto ciò che ne fa parte nel disegno del manuale. Guardalo prima di pulirlo: olio fresco, acqua con ruggine, polvere e segni lucidi di sfregamento mostrano dove sta il difetto.
+w Puliscilo, così puoi vedere e misurare. Tieni acqua e detergente lontani da cuscinetti, connettori elettrici, guarnizioni dei freni e aspirazione.
+w Guardalo con la lampada da tutti i lati, con lo specchietto anche da dietro. Cerca crepe, usura, gomma strappata, clip lente, cavi consumati e perdite. Confronta il lato sinistro con il destro dell'auto.
+w Muovilo a mano: spingi, tira, gira e scuoti. Deve muoversi facilmente e in modo uniforme per tutta la corsa, senza gioco, ruvidità o rumore. Serra i fissaggi lenti alla coppia del manuale.
+w Misura ciò per cui il manuale dà un valore, alla temperatura e nella posizione che chiede. Misura due volte e scrivi il valore con la data. Un valore cambiato molto dall'ultima volta dice più di uno appena entro il limite.
+w Regola a piccoli passi se il valore è fuori limite. Allenta il controdado, gira il registro, serra il controdado tenendo fermo il registro, e misura di nuovo.
+w Lubrifica ciò che si muove con l'olio o il grasso del manuale, poco e solo nel giunto. Muovilo più volte e togli il resto. Rabbocca i liquidi piano fino alla tacca superiore, con lo stesso tipo di prima.
+w Decidi: buono, da tenere d'occhio, o da cambiare prima del prossimo viaggio. Prova la funzione da fermo e poi in un breve giro.
+c Il pezzo funziona per tutta la corsa, senza rumori e perdite.
+c Ogni valore è scritto e nei limiti del manuale.
+c Nessun panno, attrezzo o tappo è rimasto in giro.

@@ -1,6 +1,7 @@
 package com.carangels.app.data
 
 import android.net.Uri
+import com.carangels.app.guide.JobPages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -33,7 +34,6 @@ class GarageRepository(
     fun observeCar(carId: String): Flow<Car?> = dao.observeCar(carId)
     fun observeSpecs(carId: String): Flow<List<CarSpec>> = dao.observeSpecs(carId)
     fun observeDocuments(carId: String): Flow<List<CarDocument>> = dao.observeDocuments(carId)
-    fun observeDocumentCount(): Flow<Int> = dao.observeDocumentCount()
     fun observeWebSites(carId: String): Flow<List<WebSite>> = dao.observeWebSites(carId)
     fun observeSiteFiles(carId: String): Flow<List<SiteFile>> = dao.observeSiteFiles(carId)
     fun observeNotes(carId: String): Flow<List<Note>> = dao.observeNotes(carId)
@@ -76,13 +76,13 @@ class GarageRepository(
         files.deleteCar(carId)
     }
 
-    /** @throws DocumentLimitException when the garage is full */
+    /** @throws DocumentLimitException when the car has as many documents as the owner's plan allows */
     suspend fun addDocument(carId: String, source: Uri) = add { files.importDocument(carId, source) }
 
     /**
      * Adds a file from a website, which [download] writes to the place it is given.
      *
-     * @throws DocumentLimitException when the garage is full
+     * @throws DocumentLimitException when the car has as many documents as the owner's plan allows
      */
     suspend fun addFromWeb(carId: String, file: SiteFile, download: (File) -> Unit) = add { files.addFromWeb(carId, file, download) }
 
@@ -119,7 +119,7 @@ class GarageRepository(
             val search = PageSearch.forQuestion(question)
             if (search.isEmpty) return@withContext emptyList()
             // The same manual can be there twice, for example once added by hand and once from a website.
-            val ranked = search.rank(dao.findPages(carId, search.matchQuery)).distinctBy { it.text }
+            val ranked = search.rank(candidates(carId, search)).distinctBy { it.text }
             val best = ranked.take(forText)
             val shown = (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)
             best.mapNotNull { page ->
@@ -138,8 +138,49 @@ class GarageRepository(
         return if (next.isEmpty()) excerpt else "$excerpt\n(next page:) ${PageSearch.cut(next, left - 20)}"
     }
 
-    /** Every page that holds one of the words in [query], a full-text search of SQLite. */
-    suspend fun pagesWith(carId: String, query: String): List<DocumentPage> = dao.findPages(carId, query)
+    /**
+     * The pages worth comparing for a question. Every concept is looked up on its own, and the pages that hold the most
+     * and the rarest of them are loaded. A word such as "oil" alone is on thousands of pages.
+     */
+    private suspend fun candidates(carId: String, search: PageSearch): List<DocumentPage> {
+        val weight = HashMap<Long, Double>()
+        for (query in search.conceptQueries) {
+            val ids = dao.findPageIds(carId, query)
+            ids.forEach { weight.merge(it, 1.0 + 1.0 / (1 + ids.size), Double::plus) }
+        }
+        return load(weight.entries.sortedByDescending { it.value }.take(MAX_CANDIDATES).map { it.key })
+    }
+
+    // SQLite takes at most 999 values in one query.
+    private suspend fun load(ids: List<Long>): List<DocumentPage> = ids.chunked(900).flatMap { dao.pages(it) }
+
+    /** Pages that hold a word of every one of the [queries], each a full-text search of SQLite. */
+    suspend fun pagesWith(carId: String, vararg queries: String, limit: Int = MAX_CANDIDATES): List<DocumentPage> = withContext(Dispatchers.Default) {
+        load(queries.map { dao.findPageIds(carId, it).toSet() }.reduce(Set<Long>::intersect).take(limit))
+    }
+
+    /**
+     * Pages for a job, best first: [work] pages that describe how it is done, then up to [values] pages with the torques,
+     * quantities and clearances for it, which manuals often print in another chapter.
+     *
+     * @param job words that name the job
+     * @param settings words that name what is tightened, filled or set
+     * @param excerpts the length of the text of each page. The last one counts for all that follow.
+     */
+    suspend fun findJobPages(carId: String, job: String, settings: String, work: Int, values: Int, excerpts: List<Int>): List<FoundPage> = withContext(Dispatchers.Default) {
+        val search = PageSearch.forQuestion(job)
+        val value = PageSearch.forQuestion("$job $settings")
+        if (search.isEmpty) return@withContext emptyList()
+        val ranked = search.rank(candidates(carId, search), JobPages::usefulness).distinctBy { it.text }
+        val steps = ranked.take(work)
+        val known = steps.map { it.text }.toSet()
+        val tables = candidates(carId, value).filter { it.text !in known }.distinctBy { it.text }
+            .map { it to JobPages.values(it.text, value) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(values).map { it.first }
+        (steps.map { it to search } + tables.map { it to value }).mapIndexedNotNull { index, (page, by) ->
+            val length = excerpts.getOrElse(index) { excerpts.last() }
+            dao.document(page.documentId)?.let { FoundPage(it, page, withNextPage(it, page, by.excerpt(page.text, length), length, steps)) }
+        }
+    }
 
     suspend fun document(documentId: String): CarDocument? = dao.document(documentId)
 
@@ -215,5 +256,6 @@ class GarageRepository(
 
     private companion object {
         const val SHORT_EXCERPT = 320
+        const val MAX_CANDIDATES = 1_500
     }
 }

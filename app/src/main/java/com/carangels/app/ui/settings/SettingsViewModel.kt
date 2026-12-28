@@ -47,7 +47,8 @@ class SettingsViewModel(container: AppContainer) : ViewModel() {
     val store = container.store
     val billing = container.billing
     val carCount = container.garage.observeCars().map { it.size }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
-    val documentCount = container.garage.observeDocumentCount()
+    /** Of the car that has the most, because the limit counts for each car. */
+    val documentCount = container.garage.observeCars().map { cars -> cars.maxOfOrNull { it.documentCount } ?: 0 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val conversationCount = container.garage.observeConversationCount()

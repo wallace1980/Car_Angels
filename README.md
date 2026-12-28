@@ -2,7 +2,7 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
-- **Install it:** `deliverables/CarAngels-0.7.0-arm64.apk`, for phones with Android 12 or newer
+- **Install it:** `deliverables/CarAngels-0.8.0-arm64.apk`, for phones with Android 12 or newer
 - **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
 - **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
 - **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -13,17 +13,18 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Light or dark:** pastel colours in both. Switch with the sun or moon button in the garage, or let the app follow the phone.
 - **Five languages:** English, French, Spanish, Italian and German, for the menus, the assistant's answers and the notes.
 - **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
-- **Documents:** import PDFs, pictures and videos. The app reads pages with several columns and tables, and uses text recognition on scanned pages and pictures.
+- **Documents:** import PDFs, pictures and videos. The app reads pages with several columns and tables, and uses text recognition on scanned pages and pictures. A bar at the top shows how many documents are read and ready for the assistant.
 - **Videos and photos:** a model that can see and hear, such as Gemma 4, watches the videos and writes down what each moment shows and what is said. The assistant then uses them like pages of a manual.
-- **Assistant:** a mechanic's guidance for the job in hand, with preparation, numbered steps, a table of values and a final check. It cites the car's own documents and shows their pages below the answer. A question about one value gets a short answer.
+- **Assistant:** a question about a job gets a job card in the detail of a garage: safety, tools, parts, values, every step and the final checks. The steps come with the app, and the assistant adds what the car's own manual says, with the page. Ask about "step 5" to have it explained in single movements. A question about one value gets a short answer.
 - **Drawings:** the app draws torques, tyre pressures, fluids and the order of the wheel nuts from the values in an answer. Web answers can show diagrams from the pages found.
 - **Protection:** values that are in no source get the mark ⚠, and an answer that goes in circles is stopped.
 - **Voice:** ask a question with the microphone, and let the phone read the answers aloud.
 - **Conversations:** each question can start a new conversation or continue a stored one.
 - **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. Buttons repeat the search on Qwant or Google in the browser.
 - **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
-- **Generated notes:** turns a conversation into a job card of one or two pages, with steps to tick off, tables, torques and drawings from the car's manuals.
-- **Service:** the services the car needs, found in the documents and completed from the web, then checked by the owner. It shows what is due, the distance driven, and the history.
+- **Generated notes:** turns a conversation into a printable job card, with steps to tick off, tables, torques and drawings from the car's manuals.
+- **Service:** the services the car needs, found in the documents and completed from the web, then checked by the owner. Oil, filters, spark plugs, fluids and belts always come first. When no document names them, the app suggests the usual interval. It shows what is due, the distance driven, and the history.
+- **DIY notes:** tap a service to open its job card, or to have it written. One button writes all missing ones.
 - **Service timetable:** one row for each job and one column for each stop, by distance or by date.
 - **Car details:** lists to choose from, with 77 makes and about 500 collector models, and suggestions for most other fields. The app can also look up the technical details in the documents and on the web, and the owner ticks what is right.
 - **Official inspection:** the rule in the car's home country, the next date, and the faults found at each inspection.
@@ -32,12 +33,12 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Models:** ten free models for phones, with their size, including Ministral from Mistral AI. Download, load, import or delete them in **Settings > Models**. A bar shows the progress while a model loads.
 - **Automatic power:** the app chooses the NPU, the graphics chip or the processor by itself. There is nothing to set.
 - **Model updates:** one button updates all models. A reminder appears when the model in use has a newer version.
-- **Store:** larger limits, paid once through Google Play. Limits count all cars together. Scans are used up, and "+" adds to those left.
+- **Store:** larger limits, paid once through Google Play. The document limit is for each car, and the limit of conversations for all cars together. Scans are used up, and "+" adds to those left.
 
 | | Free | Option 1 | Option 2 |
 | --- | --- | --- | --- |
 | Cars in the garage | 2 | 10 for €9.99 | Unlimited for €19.99 |
-| Reference documents | 50 | 100 for €4.99 | 200 for €8.99 |
+| Reference documents for each car | 70 | 150 for €4.99 | 500 for €8.99 |
 | Stored conversations | 5 | 10 for €1.99 | 20 for €3.49 |
 | Website scans | 1 | +1 for €0.99 | +5 for €3.99 |
 
@@ -58,18 +59,25 @@ LanguageSetting.kt               # 1. Add DUTCH("nl", "Nederlands", "Dutch") to 
 res/values-nl/strings.xml        # 2. Copy res/values/strings.xml here and translate it.
                                  #    Keep %1$s and %d: the app puts names and numbers there
 app/build.gradle.kts             # 3. Add "nl" to localeFilters, or the build leaves the texts out
-PageSearch.kt                    # 4. Add the workshop words, so a Dutch question finds an English page
+PageSearch.kt, CarJob.kt         # 4. Add the workshop words, so a Dutch question finds an English page
+Procedures.kt, Repairs.kt        #    and the right job card
+assets/procedures/nl.txt         # 5. Copy one of the files here and translate it. It holds the steps of all job cards
 ```
 
 ### Assistant
 
 ```text
-A job                            # Preparation, steps, values and check
+A job                            # A job card: safety, tools, parts, values, steps and checks
+A step of that card              # The same step again, in single movements
 A fault                          # A table of causes with a test for each, then the first test
 A value                          # One to three sentences
 ```
 
-The assistant answers from the car's documents. When they leave out a step, it describes the usual way and says so. Three things protect the owner from the mistakes of small models:
+The app has complete procedures for 33 jobs, from the oil change to the head gasket, in all five languages. The assistant looks for the same job in the car's documents and adds their instructions to the right step as "On this car", with the page. So a small model cannot leave out a step.
+
+For any other job, the card shows how a garage works on any part, and says that it does. Add the workshop manual or switch on the web search to get the details of the car.
+
+Three things protect the owner from the mistakes of small models:
 
 - **Values:** the app compares each torque, clearance, pressure and other value with the documents, the car's details and the web pages used. One that is in none of them gets the mark ⚠ and never appears in a drawing or a note.
 - **Circles:** some models repeat themselves without end. The app stops them, keeps the useful part and limits the length.
@@ -94,9 +102,10 @@ In **Service > Services**, tap **Find the services**. The app first reads the se
 ```text
 From your documents              # Ticked in advance. Check them against the page
 From the web                     # Not ticked in advance. The page can be about another version of the car
+Usual practice                   # Essential services that no source names, with the interval workshops use for cars of this age
 ```
 
-The timetable shows the services the owner added. Red means overdue. An empty frame means that the job was never logged, so check it at the next stop. Tap a job to log it or to change its interval.
+The timetable shows the services the owner added. Red means overdue. An empty frame means that the job was never logged, so check it at the next stop. Tap a job to open its DIY note. The buttons below the timetable log a job or change its interval.
 
 ### Voice
 
@@ -173,7 +182,7 @@ Sources                          # The pages and websites used
 
 A torque in a step is followed by the name the manual gives it. When the two do not match, the assistant mixed up two bolts, and the manual is right.
 
-A note never has more than two pages. If it is too long, the letters get smaller first, then the drawings go, and then the last steps. The note says so when something was left out.
+A note has one or two pages, and up to four for a job with many steps. If it is too long, the letters get smaller first, then the drawings go, and then the last steps. The note says so when something was left out.
 
 ## Limits to know about
 
@@ -245,8 +254,8 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ### Files to deliver
 
 ```text
-deliverables/CarAngels-0.7.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
-deliverables/CarAngels-0.7.0.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/CarAngels-0.8.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-0.8.0.aab         # Upload to Google Play. It cannot be installed directly
 deliverables/SHA256SUMS.txt              # Checksums of both
 ```
 

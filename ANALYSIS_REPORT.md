@@ -1,13 +1,14 @@
-# Car Angels 0.7.0: analysis report
+# Car Angels 0.8.0: analysis report
 
-27 December 2026. This version makes the assistant work like a mechanic, understands videos, builds a service timetable and offers ten models. The report covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages on 26 and 27 December 2026, unless noted.
+28 December 2026. This version brings complete garage procedures, a DIY note for every service, a service calendar that starts with the essential services, and larger document limits. The report covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages on 26 and 27 December 2026, unless noted.
 
 ## Summary
 
-- **The app is ready for a closed test, not yet for a public release.** All automatic tests pass and the signed release build works on virtual phones. Version 0.6.0 was installed and opened on a real Galaxy Z Fold 3, but nobody has measured the assistant there. No real purchase has been made.
+- **The app is ready for a closed test, not yet for a public release.** All automatic tests pass and the signed release build works on virtual phones. Version 0.7.0 was used on a real Galaxy Z Fold 3. Its instructions were not detailed enough and its calendar missed essential services, which this version changes. Nobody has measured speed, heat and battery use there. No real purchase has been made.
 - **Its place in the market is clear.** Garage apps store records but do not explain repairs. AI repair services explain repairs but run online and are mostly subscriptions. We found no product that does both on the phone itself, from the owner's own manuals. One new app comes close: Fixwright sells offline repair help for a one-time price, though not for collector cars.
 - **One-time prices fit**, because the app has no running costs. The full set of limits costs €32.47 once, about as much as three to four months of the closest garage app.
 - **Wrong values are now visible.** The app compares each value in an answer with its sources and marks what it cannot find. This lowers the largest risk but does not remove it.
+- **Instructions no longer depend on the model.** The app brings the procedures for 33 jobs, and the model only adds what the manual says. Even the smallest model gives a complete job card. **No mechanic has checked these procedures yet.** That should happen before a public release.
 - **Income will be modest at first.** With 10,000 installs and a typical 2.1% of paying users, about €2,200 remains after tax and Google's fee.
 - **Test on real phones first.** Speed, heat and battery use on a phone decide whether owners keep the app, and nobody has measured them.
 
@@ -15,11 +16,12 @@
 
 ### How it is built
 
-One Android app in Kotlin with Jetpack Compose: 102 source files and about 16,200 lines. There is no server.
+One Android app in Kotlin with Jetpack Compose: 112 source files and about 19,000 lines. There is no server.
 
 | Part | Choice | Consequence |
 | --- | --- | --- |
 | Assistant | LiteRT-LM with ten free models of 0.6 to 3.9 GB, from six makers | Private and free to run. Answers are weaker than those of large online models |
+| Job instructions | 33 procedures and two general ones in the app, in five languages. The model adds the details of the car's manual | Complete with every model. Each procedure has to be right, because the app itself now says it |
 | Processor | The app chooses NPU, graphics chip or CPU, measures the speed, and corrects itself | Nothing to set. The choice rests on rules that only a real phone can confirm |
 | Documents | PDF text or text recognition, with columns and tables kept in order, in a full-text index | Works offline. A question worded very differently can miss a page |
 | Videos | A model that sees and hears describes up to 60 moments of each video | The assistant can use them. Needs Gemma 4, and time in the background |
@@ -34,9 +36,14 @@ One Android app in Kotlin with Jetpack Compose: 102 source files and about 16,20
 
 | Test | Result |
 | --- | --- |
-| Unit tests | 167 of 167 pass |
-| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store, voice | 28 of 28 pass. A simulated recogniser stands in for a person speaking |
-| Update from 0.6.0 with a garage in it | Cars, documents, conversations and services are kept |
+| Unit tests | 193 of 193 pass |
+| Tests on the virtual phone: storage, separation of cars, text recognition, notes, store, voice | 29 of 29 pass. A simulated recogniser stands in for a person speaking |
+| Update from 0.7.0 with a garage in it | Cars, documents, conversations and services are kept |
+| Job cards with Gemma 4 E2B: jobs in the library and one outside it, in English and French | Complete. Details of the manual stand in the right steps |
+| Job cards with the smallest model, Qwen 3 0.6B | Complete, with fewer details from the manual. Its explanation of a single step only repeats the card |
+| DIY notes for all services of a car at once | Works, about 10 seconds for each note |
+| Service search in a chart without air and fuel filter | Both suggested with the usual interval, and shown among the essential services |
+| Status bar of the documents, with a scanned manual of 50 pages | Shows what is ready and what is being read |
 | Assistant with Gemma 4 E2B: a job, a value, a fault, a web question, in English and French | Works. In one French answer, steps of a second job on the same page crept in |
 | Assistant with Ministral 3 3B | Works, but took 2 to 3 minutes per answer on the virtual phone. It invented values, which the app marked |
 | A test video with three scenes and a spoken text | All scenes and the speech were understood, and a question was answered from them |
@@ -45,7 +52,7 @@ One Android app in Kotlin with Jetpack Compose: 102 source files and about 16,20
 | Model update: an older Qwen 3 0.6B replaced by the real newer version | Works. The app loads the new version by itself |
 | Model update with a damaged file | The app closes once, then returns to the old version by itself |
 | Reading aloud in English and French, with voices stored on the phone | Works |
-| Android lint | 0 errors, 44 warnings. Most are style hints or newer library versions |
+| Android lint | 0 errors, 46 warnings. Most are style hints or newer library versions |
 | All main screens, light and dark, on a Galaxy S25 size | Checked by eye |
 | Garage, car, edit and store screens on an unfolded Galaxy Fold size | Checked by eye |
 | Texts in all five languages | Complete. The new screens were checked by eye in English and French only |
@@ -53,9 +60,19 @@ One Android app in Kotlin with Jetpack Compose: 102 source files and about 16,20
 | Release code: loading a model, answer, PDF note, service search on the web | Works, in a copy signed with a test key |
 | Purchase without a Play account | Ends with a clear message |
 
-The model updates, reading aloud and the unfolded Galaxy Fold size were tested with 0.6.0 and not repeated.
+The model updates, reading aloud and the unfolded Galaxy Fold size were tested with 0.6.0 and not repeated. Ministral, the video, the look-up of car details, the web search in the assistant and the purchase message were tested with 0.7.0.
 
 Time measured with Gemma 4 E2B on the virtual phone, which uses the processor of a PC and no graphics chip: 15 to 30 seconds for an answer, 5 to 15 seconds for a service search on the web, and 76 seconds for the car details. **These figures say nothing about a real phone.**
+
+### Faults found and fixed in 0.8.0
+
+| Fault | Consequence | Fix |
+| --- | --- | --- |
+| Small models shortened a job or left steps out | Instructions that nobody can work with | The app brings the procedure, and the model only adds to it |
+| A question that names one part, such as the radiator, was not seen as a job | The model wrote freely and invented a tool size and a torque | One named part is enough for a job card |
+| Values from a page about another job were taken | **The cooling system note gave the torque of the engine's sump plug** | Pages about another job are left out |
+| A model wrote a torque as a formula | The invented value carried no mark | Formulas are turned into plain values before the check |
+| The service search missed services that the manual prints outside its chart | No air or fuel filter in the calendar | Each essential service is looked for by name, and has a usual interval |
 
 ### Faults found and fixed in 0.7.0
 
@@ -91,7 +108,8 @@ The brake hose torque matters most. It shows that a small model must never be th
 
 ### What has not been tested
 
-- The assistant on a real phone, and so the graphics chip, the Qualcomm NPU, heat, battery use, and the automatic choice between them.
+- The 33 procedures and their translations, by a mechanic.
+- The speed of the assistant on a real phone, and so the graphics chip, the Qualcomm NPU, heat, battery use, and the automatic choice between them.
 - Seven of the ten models: Gemma 4 E4B, Phi-4 mini, Granite 4.2, SmolLM3, Qwen 3.5 2B, Qwen 3 1.7B and Qwen 2.5.
 - Speech recognition with a person speaking, and in a noisy garage.
 - A real purchase, a refund, and restoring purchases. They need the Play Console account.
@@ -104,6 +122,7 @@ The brake hose torque matters most. It shows that a small model must never be th
 | Risk | Weight | Advice |
 | --- | --- | --- |
 | A wrong value or step causes damage or injury | High | Values without a source are marked. A real value beside the wrong part is not noticed. Keep the manual's own table and page in every note, and have a mechanic check 30 to 50 answers |
+| A built-in procedure is wrong or does not fit an unusual car | High | Have a mechanic read all 33 before a public release. The card tells the owner to compare each step with the car |
 | The phone is lost, and all data with it. There is no backup | High | Add an export and import of the garage |
 | Slow or impossible on phones with little memory | High | Measure on three phones. Show the need before the download |
 | DuckDuckGo changes or blocks its page | Medium | The assistant, service search and car details then only use the documents. Watch it, or pay for a search service later |
@@ -163,7 +182,7 @@ A price of €10 to €30 is small beside those costs. Trust is the obstacle, no
 | Section | Free | Option 1 | Option 2 | Only the difference |
 | --- | --- | --- | --- | --- |
 | Cars | 2 | 10 for €9.99 | Unlimited for €19.99 | €9.99 |
-| Documents | 50 | 100 for €4.99 | 200 for €8.99 | €3.99 |
+| Documents for each car | 70 | 150 for €4.99 | 500 for €8.99 | €3.99 |
 | Conversations | 5 | 10 for €1.99 | 20 for €3.49 | €1.49 |
 | Website scans | 1 | 1 for €0.99 | 5 for €3.99 | |
 
@@ -175,7 +194,7 @@ Why these prices:
 4. **Nobody pays twice.** Owners who move up from option 1 pay only the difference, and never more in total than for option 2 at once.
 5. **Google converts the prices.** They can be changed in Play Console without a new version.
 
-Version 0.7.0 does not change these prices. The new functions run on the phone too, so they cost nothing after the sale, and they stay free. They are what convinces an owner during the first two cars and 50 documents. Two of them could support a higher price later, once they have proved themselves on real phones: the timetable and the look-up of car details.
+Version 0.8.0 keeps these prices and raises the document limits, which now count for each car. The new functions run on the phone too, so they cost nothing after the sale, and they stay free. They are what convinces an owner during the first two cars, with 70 documents each. Two of them could support a higher price later, once they have proved themselves on real phones: the timetable and the look-up of car details.
 
 ### What remains of a sale
 
@@ -185,7 +204,7 @@ Google's fee is [15% on the first million dollars a year](https://support.google
 | --- | --- | --- | --- |
 | 10 cars | €9.99 | €8.33 | €7.08 |
 | Unlimited cars | €19.99 | €16.66 | €14.16 |
-| 200 documents | €8.99 | €7.49 | €6.37 |
+| 500 documents | €8.99 | €7.49 | €6.37 |
 | 20 conversations | €3.49 | €2.91 | €2.47 |
 | All three largest options | €32.47 | €27.06 | €23.00 |
 

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carangels.app.R
 import com.carangels.app.data.DistanceUnit
-import com.carangels.app.data.ServiceItem
+import com.carangels.app.data.ServiceWithRecords
 import com.carangels.app.notes.StepAction
 import com.carangels.app.service.Timetable
 import com.carangels.app.service.Timetable.Mark
@@ -48,7 +48,7 @@ private val NAMES = 142.dp
 
 /** The coming services, as the chart in a service book: jobs on the left, one column for each stop. */
 @Composable
-fun TimetableView(table: Timetable, unit: DistanceUnit, onOpen: (ServiceItem) -> Unit, modifier: Modifier = Modifier) {
+fun TimetableView(table: Timetable, unit: DistanceUnit, onOpen: (ServiceWithRecords) -> Unit, modifier: Modifier = Modifier) {
     val sage = Accent.SAGE.colors
     val titles = table.columns.map { column ->
         column.distance?.let { NumberFormat.getIntegerInstance().format(it) } ?: checkNotNull(column.month).format(DateTimeFormatter.ofPattern("MMM\nyyyy"))
@@ -63,7 +63,7 @@ fun TimetableView(table: Timetable, unit: DistanceUnit, onOpen: (ServiceItem) ->
                     val item = row.due.service.item
                     val said = describe(row, titles)
                     Box(
-                        Modifier.fillMaxWidth().height(ROW).background(stripe(index)).clickable { onOpen(item) }.padding(horizontal = 10.dp)
+                        Modifier.fillMaxWidth().height(ROW).background(stripe(index)).clickable { onOpen(row.due.service) }.padding(horizontal = 10.dp)
                             .clearAndSetSemantics { contentDescription = said },
                         Alignment.CenterStart,
                     ) { Text(item.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
