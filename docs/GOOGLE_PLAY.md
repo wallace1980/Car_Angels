@@ -12,7 +12,7 @@ These steps need the developer account, so its owner has to do them. Menu names 
 ## 2. Upload the app
 
 1. Create an app called **Car Angels**, type **App**, price **Free**.
-2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-0.8.0.aab`.
+2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-0.8.1.aab`.
 3. Accept **Play App Signing**. Google then keeps the key that signs the app for owners, and yours only proves that an upload comes from you.
 
 The first upload fixes the app id `com.carangels.app` for good. Play Console refuses it if another developer already uses that id. In that case, change `applicationId` in `app/build.gradle.kts` and build again.

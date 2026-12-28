@@ -1,4 +1,4 @@
-# Car Angels 0.8.0: analysis report
+# Car Angels 0.8.1: analysis report
 
 28 December 2026. This version brings complete garage procedures, a DIY note for every service, a service calendar that starts with the essential services, and larger document limits. The report covers the state of the app, its competitors, and the business plan. Prices of other products were read on their own pages on 26 and 27 December 2026, unless noted.
 
@@ -63,6 +63,12 @@ One Android app in Kotlin with Jetpack Compose: 112 source files and about 19,00
 The model updates, reading aloud and the unfolded Galaxy Fold size were tested with 0.6.0 and not repeated. Ministral, the video, the look-up of car details, the web search in the assistant and the purchase message were tested with 0.7.0.
 
 Time measured with Gemma 4 E2B on the virtual phone, which uses the processor of a PC and no graphics chip: 15 to 30 seconds for an answer, 5 to 15 seconds for a service search on the web, and 76 seconds for the car details. **These figures say nothing about a real phone.**
+
+### Fault found and fixed in 0.8.1
+
+| Fault | Consequence | Fix |
+| --- | --- | --- |
+| A partial compile left a field out of a debug build, the same fault as in 0.5.0 | On the Fold 3, the app closed when the store was opened. The files in `deliverables/` were not affected | Partial compiles are now off for every build, not only for releases. The new debug build was searched for missing fields, and every settings page was opened in the debug and in the release build, on virtual phones |
 
 ### Faults found and fixed in 0.8.0
 

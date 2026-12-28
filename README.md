@@ -2,7 +2,7 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
-- **Install it:** `deliverables/CarAngels-0.8.0-arm64.apk`, for phones with Android 12 or newer
+- **Install it:** `deliverables/CarAngels-0.8.1-arm64.apk`, for phones with Android 12 or newer
 - **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
 - **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
 - **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -254,8 +254,8 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ### Files to deliver
 
 ```text
-deliverables/CarAngels-0.8.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
-deliverables/CarAngels-0.8.0.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/CarAngels-0.8.1-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-0.8.1.aab         # Upload to Google Play. It cannot be installed directly
 deliverables/SHA256SUMS.txt              # Checksums of both
 ```
 

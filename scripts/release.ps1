@@ -4,10 +4,10 @@
 if (-not (Test-Path "$env:USERPROFILE\.carangels\signing.properties")) { throw 'No upload key found. See docs\GOOGLE_PLAY.md.' }
 
 # Two runs, because an app bundle cannot be built together with one APK per processor type.
-# The Kotlin code is always compiled from scratch: after a partial compile, a release once crashed in the store because
-# one class lacked a field that another one used.
-Invoke-Gradle :app:testDebugUnitTest :app:compileReleaseKotlin --rerun :app:assembleRelease '-Pkotlin.incremental=false'
-Invoke-Gradle :app:bundleRelease '-Pkotlin.incremental=false'
+# The Kotlin code is compiled again even when nothing changed, so no older result ends up in a release.
+# Partial compiles are off for every build, see gradle.properties.
+Invoke-Gradle :app:testDebugUnitTest :app:compileReleaseKotlin --rerun :app:assembleRelease
+Invoke-Gradle :app:bundleRelease
 
 $out = "$Root\app\build\outputs"
 $info = Get-Content "$out\apk\release\output-metadata.json" -Raw | ConvertFrom-Json
