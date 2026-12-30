@@ -1,0 +1,225 @@
+@STANDS Supporting the car
+1 Axle stand on firm level ground
+2 Head of the stand under the jacking point of the manual, not under thin metal
+3 Chocks on both sides of a wheel that stays on the ground
+4 The jack only lifts. It never holds the car while someone works
+@DRAIN_PLUG Drain plug of the oil sump
+1 Drain plug
+2 Sealing washer: always a new one
+3 Oil sump at the bottom of the engine
+4 Pan a little to one side: the oil shoots out in an arc
+5 Seen from below, the plug is loosened anticlockwise
+@OIL_FILTER Oil filter: spin-on type (left) and element type (right)
+1 Seal: wet with fresh oil. No old seal may stay on the engine
+2 Spin-on filter: tighten by hand only
+3 Threaded stub on the engine
+4 Filter element
+5 Housing: seat it evenly in its groove
+6 Centre bolt with its own seal: tighten to the torque
+@DIPSTICK Oil dipstick
+1 Lower mark
+2 Upper mark: never fill above it
+3 The level must be between the marks, close to the upper one
+@AIR_FILTER Round air cleaner, cut open
+1 Wing nut: hand-tight
+2 Lid
+3 Filter element, with its seals flat on both edges
+4 Intake: keep it covered while the lid is off
+@FUEL_FILTER Fuel filter in the line
+1 Filter: its arrow points the way the fuel flows
+2 Hose clip, close to the end of the hose
+3 Stub of the filter: push the hose on fully
+4 Comes from the tank
+5 Goes to the carburettor or the injection
+@SPARK_PLUG Spark plug and its gap
+1 Wire gauge of the right thickness: it must just drag in the gap
+2 Side electrode: bend only this one
+3 Centre electrode: never press on it
+4 Thread: start it by hand
+5 Sealing washer
+@COOLING Cooling circuit
+1 Cap: open only when cold
+2 Upper hose: hot coolant to the radiator
+3 Thermostat
+4 Water pump
+5 Lower hose: cooled coolant back to the engine
+6 Drain tap or lower hose connection
+7 Bleed screw at a high point, if there is one
+@BLEED_ORDER Usual bleeding order, left-hand drive, front of the car on the left
+1 Rear right: the longest pipe
+2 Rear left
+3 Front right
+4 Front left: the shortest pipe
+5 Master cylinder: keep its reservoir filled
+- With right-hand drive left and right change places. If the manual gives another order, the manual is right.
+@BLEEDING Bleeding one brake
+1 Bleed nipple: open half a turn, close before the pedal comes up
+2 Clear tight-fitting hose: watch for bubbles
+3 The end of the hose stays under the fluid
+4 Ring spanner, put on before the hose
+@GEARBOX_LEVEL Gearbox: level and drain plug
+1 Filler and level plug: open this one first
+2 Drain plug at the lowest point
+3 The oil reaches the lower edge of the level hole
+4 Level hole
+@AXLE_LEVEL Final drive: level and drain plug
+1 Filler and level plug: open this one first
+2 Drain plug, if there is one
+3 The oil reaches the lower edge of the level hole
+4 Breather: must be clear
+@TIMING_BELT Timing belt, how it works
+1 Mark of the camshaft wheel opposite the fixed mark
+2 Mark of the crankshaft wheel opposite the fixed mark
+3 Tensioner on the slack side
+4 Tight side: put the belt on without slack here
+5 Turn the engine only by the crankshaft and in its running direction
+- Number of wheels, marks and direction differ from engine to engine: use the picture of the manual.
+@VALVE_GAP Valve clearance with rockers
+1 The clearance: between the rocker and the valve stem
+2 Feeler gauge: must drag slightly
+3 Adjusting screw: hold it
+4 Lock nut: tighten it, then measure again
+5 Push rod
+@POINTS_GAP Contact breaker points
+1 The gap: measured when the points are fully open
+2 The heel stands on the tip of the cam
+3 Fixed contact with its screw: loosen and move this one
+4 Pivot of the moving contact
+5 Cam of the distributor
+@TIMING_MARKS Ignition timing marks
+0 Top dead centre
+1 Mark on the pulley
+2 Scale on the engine: the marks before 0 are advance
+3 Running direction
+4 Timing light at the cable of cylinder 1
+- Side of the scale and direction differ: check them on the engine.
+@BELT_TENSION Tension of the drive belt
+1 Press with the thumb halfway along the longest run
+2 Pivot bolt: loosen it first
+3 Bolt in the slotted bracket
+4 Move the alternator outwards to tighten the belt
+5 Crankshaft pulley
+@DISC_BRAKE Disc brake, cut open
+1 Brake disc
+2 Pad: the lining faces the disc
+3 Piston: push it back straight and slowly
+4 Caliper
+5 Pins and spring: renew when rusted
+6 Bleed nipple: always at the top
+7 Brake hose: never let the caliper hang on it
+@DRUM_BRAKE Drum brake with the drum off
+1 Wheel cylinder: must be dry
+2 Lining
+3 Return spring: note its holes
+4 Adjuster
+5 Hold-down spring of the shoe
+6 Hand brake lever, at the rear
+- Many brakes have different shoes and springs in front and behind. Take a photo before taking them apart.
+@TYRE_WEAR What the wear of a tyre shows
+1 Both edges: pressure too low
+2 Middle: pressure too high
+3 One edge: wheel alignment or worn joints
+@WHEEL_NUTS Order for the wheel nuts
+- Tighten in the order of the numbers, always across, in two or three rounds. Do the last round to the torque with the wheel on the ground.
+@GREASE_NIPPLE Greasing a joint
+1 Grease nipple: clean it first
+2 Coupler of the grease gun, straight on the nipple
+3 Stop when the rubber boot begins to swell
+4 Ball of the joint
+@BATTERY Battery cables, negative earth
+1 Negative clamp: off first, on last
+2 Positive clamp: off second, on first
+3 Earth strap to the body
+4 Clamp that holds the battery
+- Some old cars have positive earth. Then the cable to the body, the positive one, comes off first.
+@CARBURETTOR Carburettor, how it works
+1 Needle valve: lets the fuel in
+2 Float: its height sets the level
+3 Fuel level in the chamber
+4 Main jet: blow it out, never use wire
+5 Mixture screw for idling
+6 Throttle stop screw: sets the idle speed
+@WHEEL_PLAY Looking for play: seen from the front (left) and from above (right)
+1 Hands at the top and bottom: play in the wheel bearing or the ball joints
+2 Hands at the front and rear: extra play here is in the steering
+3 Axle stand under the car
+4 Track rod end
+@PEDAL_PLAY Free play of the clutch
+1 Free play: the way until you feel the resistance
+2 Pedal
+3 Adjuster on the cable, with its lock nut
+4 Release lever at the gearbox
+@HAND_BRAKE Hand brake
+1 Lever: count the clicks
+2 Ratchet
+3 Adjuster with its lock nut
+4 Equaliser: must stand square when the brake is on
+5 Cable to each rear wheel
+@WHEEL_BEARING Hub with taper roller bearings, cut open
+1 Seal: its lip points to the bearing
+2 Inner bearing
+3 Outer bearing
+4 Thrust washer
+5 Hub nut: sets the play
+6 New split pin
+7 Grease cap: not packed full
+@WATER_PUMP Water pump, cut open
+1 New gasket on clean faces
+2 Impeller
+3 Shaft seal
+4 Drain hole: coolant here means the seal is worn
+5 Bearing
+6 Flange for the pulley
+@THERMOSTAT Thermostat, cut open
+1 Wax capsule points to the engine
+2 Air hole or small valve at the top
+3 Flange in its groove, with a new seal
+4 Spring
+5 Outlet to the upper hose
+6 Bolts: tighten evenly
+@DISC_RUNOUT Measuring the runout of a brake disc
+1 Probe about 10 mm from the edge of the disc
+2 Dial gauge: set to zero, then turn the disc once
+3 Disc held firmly with wheel nuts
+4 Brake disc
+5 Stand fixed to a part that does not turn
+@WHEEL_CYLINDER Wheel cylinder, cut open
+1 Rubber cup: its lips face the fluid
+2 Piston
+3 Spring
+4 Dust boot
+5 Bleed nipple
+6 Brake pipe
+@DAMPER Damper
+1 Upper rubber bush and nut
+2 Lower rubber bush
+3 Damper: stands upright
+4 Lower eye: tighten with the car on its wheels
+5 Jack under the arm: it holds the load of the spring
+@STARTER Starter motor
+1 Pinion: moves out into the ring gear
+2 Ring gear of the flywheel
+3 Motor
+4 Solenoid
+5 Thick cable from the battery: disconnect the battery first
+6 Thin cable from the ignition switch
+7 Fixing bolts
+@CLUTCH Clutch, cut open
+1 Flywheel
+2 Clutch plate: the side marked for the flywheel faces it
+3 Pressure plate: loosen evenly, across
+4 Release bearing
+5 Gearbox shaft
+6 Pilot bearing: the plate is centred on it
+7 Release fork
+@FUEL_PUMP Mechanical fuel pump
+1 Cam of the engine: turn it so that it does not press
+2 Lever: lies against the cam, not beside it
+3 Fixing flange
+4 Diaphragm
+5 From the tank
+6 To the carburettor
+@HEAD_BOLTS Order for the cylinder head bolts, example with ten bolts
+- Tighten from the middle outwards, in the stages of the manual. Loosen in the opposite order. The numbers of the manual come first.
+@BOLT_ORDER Order for a cover or a flange
+- Turn all bolts in by hand, then tighten across in two or three rounds, the last one to the torque.

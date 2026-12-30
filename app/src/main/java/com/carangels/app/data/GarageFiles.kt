@@ -16,6 +16,7 @@ import java.util.UUID
  *     files/garage/<carId>/documents/<file>
  *     files/garage/<carId>/notes/<file>
  *     files/garage/<carId>/web/<file>
+ *     files/garage/<carId>/bills/<file>
  */
 class GarageFiles(private val context: Context) {
     private val root = File(context.filesDir, "garage")
@@ -78,6 +79,30 @@ class GarageFiles(private val context: Context) {
         val target = document(document)
         copy(source, target)
         return document.copy(sizeBytes = target.length())
+    }
+
+    fun bill(carId: String, file: BillFile): File = File(carFolder(carId), "bills/${file.fileName}")
+
+    /** Copies a page or file of a bill in. A bill is a PDF or a picture. */
+    fun importBill(carId: String, source: Uri): BillFile {
+        val mimeType = context.contentResolver.getType(source) ?: "image/jpeg" // Pages of the scanner come as plain files.
+        val kind = when {
+            mimeType == "application/pdf" -> DocumentKind.PDF
+            mimeType.startsWith("image/") -> DocumentKind.IMAGE
+            else -> throw UserException("Not a PDF or picture", R.string.problem_bill_kind, displayName(source))
+        }
+        val id = UUID.randomUUID().toString()
+        val file = BillFile(id = id, fileName = "$id.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"}", mimeType = mimeType, kind = kind, pageCount = 1)
+        copy(source, bill(carId, file))
+        return file
+    }
+
+    /** The place for a photo that the camera app takes. [delete] clears it for the next one. */
+    fun billPhoto(delete: Boolean): File = File(context.cacheDir, "shared/bill.jpg").apply { parentFile?.mkdirs(); if (delete) delete() }
+
+    /** Deletes files of bills that no entry has any more, such as those of a form that was never saved. */
+    fun keepBills(carId: String, names: Set<String>) {
+        File(carFolder(carId), "bills").listFiles().orEmpty().filter { it.name !in names }.forEach { it.delete() }
     }
 
     /** Adds a file from a website. [write] fills the file it is given. */

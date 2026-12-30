@@ -42,12 +42,16 @@ import com.carangels.app.R
 import com.carangels.app.ui.BackButton
 
 private const val ASSISTANT = 1
-private const val NOTES = 3
+private const val SERVICE = 2
+private const val OUT_SERVICES = 3
+private const val NOTES = 5
 
 private val TABS = listOf(
     PillTab(R.string.car_tab_documents, R.drawable.ic_description, Accent.SKY),
     PillTab(R.string.car_tab_assistant, R.drawable.ic_forum, Accent.LAVENDER),
     PillTab(R.string.car_tab_service, R.drawable.ic_handyman, Accent.SAGE),
+    PillTab(R.string.car_tab_out_services, R.drawable.ic_receipt_long, Accent.BUTTER),
+    PillTab(R.string.car_tab_state, R.drawable.ic_vital_signs, Accent.ROSE),
     PillTab(R.string.car_tab_notes, R.drawable.ic_sticky_note_2, Accent.PEACH),
 )
 
@@ -56,6 +60,8 @@ private val TABS = listOf(
 fun CarScreen(
     viewModel: CarViewModel,
     serviceViewModel: ServiceViewModel,
+    outServiceViewModel: OutServiceViewModel,
+    stateViewModel: StateViewModel,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onOpenCard: () -> Unit,
@@ -100,7 +106,9 @@ fun CarScreen(
                     0 -> DocumentsTab(viewModel, onOpenStore)
                     ASSISTANT -> AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels, onOpenStore, onOpenNotes = { tab = NOTES })
                     NOTES -> NotesTab(viewModel, onOpenAssistant = { tab = ASSISTANT })
-                    else -> ServiceTab(serviceViewModel, onEditCar = onEdit, onOpenModels = onOpenModels)
+                    SERVICE -> ServiceTab(serviceViewModel, onEditCar = onEdit, onOpenModels = onOpenModels)
+                    OUT_SERVICES -> OutServicesTab(outServiceViewModel)
+                    else -> StateTab(stateViewModel, onOpenModels)
                 }
             }
         }

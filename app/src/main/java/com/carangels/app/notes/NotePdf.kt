@@ -52,7 +52,16 @@ class NoteContent(
     val titleFont: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD),
     /** What to look at after the work, to tick off. */
     val checks: List<String> = emptyList(),
+    /** What to know about this car before the work begins. */
+    val notices: List<String> = emptyList(),
+    /** Values the work needs and no source has. */
+    val missing: List<NoteRow> = emptyList(),
+    /** Principle drawings, by the number of the step from 0. */
+    val drawings: Map<Int, Drawing> = emptyMap(),
 ) {
+    /** @param ratio its height for a width of one */
+    class Drawing(val title: String, val ratio: Float, val legend: List<Pair<String, String>>, val notes: List<String>, val draw: (Canvas, x: Float, y: Float, width: Float) -> Unit)
+
     class Figure(val caption: String, val bitmap: Bitmap)
     class Remark(val heading: String, val lines: List<String>)
 
@@ -63,6 +72,8 @@ class NoteContent(
         val pageNumber: (page: Int, pages: Int) -> String,
         /** Added when something had to be left out to fit. */
         val shortened: String,
+        val notices: String = "",
+        val missing: String = "",
     )
 }
 
@@ -72,7 +83,7 @@ class NoteContent(
  * engine. Only beyond that the drawings go, and then the last steps. Sizes are in points, the unit of a PDF.
  */
 object NotePdf {
-    const val MAX_PAGES = 4
+    const val MAX_PAGES = 6
     private const val USUAL_PAGES = 2
     private const val WIDTH = 595f
     private const val HEIGHT = 842f
@@ -164,8 +175,10 @@ object NotePdf {
             needed()
             if (note.manualValues.isNotEmpty()) place(values(note.words.manualValues, note.manualValues.take(MAX_ROWS)))
             if (note.values.isNotEmpty()) place(values(note.words.values, note.values.take(MAX_ROWS)))
+            if (note.missing.isNotEmpty()) place(values(note.words.missing, note.missing))
             sketches(note.sketches)
-            if (note.safety.isNotEmpty()) place(safety(note.safety.take(MAX_ROWS)))
+            if (note.notices.isNotEmpty()) place(warning(note.words.notices, note.notices.take(MAX_ROWS), Accent.BUTTER))
+            if (note.safety.isNotEmpty()) place(warning(note.words.safety, note.safety.take(MAX_ROWS), Accent.ROSE))
             if (steps.isNotEmpty()) procedure(steps, figures) else pictures(figures.map(::figure))
             if (note.checks.isNotEmpty()) place(table(note.words.checks, note.checks.take(MAX_ROWS).map { NoteRow(it, "") }, INNER, Accent.SAGE, tick = true))
             if (shortened) place(remark(NoteContent.Remark("", listOf(note.words.shortened))))
@@ -303,12 +316,12 @@ object NotePdf {
             }
         }
 
-        private fun safety(lines: List<String>): Block {
-            val accent = Accent.ROSE.print
+        private fun warning(heading: String, lines: List<String>, tone: Accent): Block {
+            val accent = tone.print
             val pad = 10f * scale
             val left = 34f
-            val title = layout(note.words.safety, bold(10.5f * scale, accent.ink.toArgb()), INNER - left - pad)
-            val rows = lines.map { layout(it, paint(9.5f * scale, accent.ink.toArgb()), INNER - left - pad - 10, maxLines = 3) }
+            val title = layout(heading, bold(10.5f * scale, accent.ink.toArgb()), INNER - left - pad)
+            val rows = lines.map { layout(it, paint(9.5f * scale, accent.ink.toArgb()), INNER - left - pad - 10, maxLines = 4) }
             val height = 2 * pad + title.height + rows.sumOf { it.height } + 3f * scale * rows.size
             return Block(height) { canvas, x, top ->
                 canvas.box(x, top, INNER, height, accent.container.toArgb())
@@ -380,7 +393,8 @@ object NotePdf {
             val text = layout(emphasised(step.text), paint(10.5f * scale, INK), room)
             val details = step.details.map { layout(emphasised(it), paint(9f * scale, FADED), room - 8) }
             val own = step.own?.let { layout(emphasised(it), paint(9.5f * scale, accent.ink.toArgb()), room - 12) }
-            val height = maxOf(icon, text.height + details.sumOf { it.height + 2 }.toFloat() + if (own == null) 0f else own.height + 2 * OWN_PAD + 4) + 2 * pad
+            val drawing = note.drawings[number - 1]?.let { drawing(it, room) }
+            val height = maxOf(icon, text.height + details.sumOf { it.height + 2 }.toFloat() + (if (own == null) 0f else own.height + 2 * OWN_PAD + 4) + if (drawing == null) 0f else drawing.height + 6) + 2 * pad
             return Block(height) { canvas, x, top ->
                 canvas.box(x, top, width, height, Color.WHITE, LINE)
                 val middle = top + pad + icon / 2
@@ -390,7 +404,7 @@ object NotePdf {
                 canvas.box(x + 34, top + pad, icon, icon, accent.container.toArgb(), radius = 6f)
                 val inside = icon * 0.18f
                 canvas.drawBitmap(note.icon(step.action), null, RectF(x + 34 + inside, top + pad + inside, x + 34 + icon - inside, top + pad + icon - inside), smooth(accent.ink.toArgb()))
-                var at = if (details.isEmpty() && own == null) top + (height - text.height) / 2 else top + pad
+                var at = if (details.isEmpty() && own == null && drawing == null) top + (height - text.height) / 2 else top + pad
                 canvas.at(x + left, at) { text.draw(this) }
                 at += text.height + 2
                 for (detail in details) {
@@ -401,8 +415,39 @@ object NotePdf {
                 own?.let {
                     canvas.box(x + left, at + 2, room, it.height + 2 * OWN_PAD, accent.container.toArgb(), radius = 5f)
                     canvas.at(x + left + 6, at + 2 + OWN_PAD) { it.draw(this) }
+                    at += it.height + 2 * OWN_PAD + 4
                 }
+                drawing?.draw(canvas, x + left, at + 4)
                 canvas.tickBox(x + width - 20, top + height / 2, 11f)
+            }
+        }
+
+        /** A principle drawing with its legend beside it, or below it when there is little room. */
+        private fun drawing(drawing: NoteContent.Drawing, room: Float): Block {
+            val beside = room >= 300
+            val wide = if (beside) room * 0.46f else room
+            val words = if (beside) room - wide - 10 else room
+            val title = layout(drawing.title, bold(9f * scale, INK), words)
+            val number = 13f * scale
+            val rows = drawing.legend.map { (key, text) -> key to layout(text, paint(8.5f * scale, INK), words - number - 4) } + drawing.notes.map { "" to layout(it, paint(8.5f * scale, INK), words) }
+            val text = title.height + rows.sumOf { it.second.height + 2 } + 3f
+            val high = wide * drawing.ratio
+            return Block(if (beside) maxOf(high, text) else high + text + 4) { canvas, x, top ->
+                drawing.draw(canvas, x, top, wide)
+                val left = if (beside) x + wide + 10 else x
+                var at = if (beside) top else top + high + 4
+                canvas.at(left, at) { title.draw(this) }
+                at += title.height + 3
+                val digits = bold(7f * scale, Color.WHITE)
+                for ((key, line) in rows) {
+                    if (key.isNotEmpty()) {
+                        val middle = at + 5.5f * scale
+                        canvas.drawCircle(left + 5 * scale, middle, 4.8f * scale, fill(INK))
+                        canvas.drawText(key, left + 5 * scale - digits.measureText(key) / 2, middle + 2.5f * scale, digits)
+                    }
+                    canvas.at(if (key.isEmpty()) left else left + number + 4, at) { line.draw(this) }
+                    at += line.height + 2
+                }
             }
         }
 

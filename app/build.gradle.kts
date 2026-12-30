@@ -26,8 +26,8 @@ android {
         // 31 is the first version that reports the chip model, which NPU support depends on.
         minSdk = 31
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.8.1"
+        versionCode = 10
+        versionName = "0.9.0"
         // Every phone this app can run on has this processor type. Only emulators and some Chromebooks need x86_64.
         if (buildsBundle) ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -135,6 +135,8 @@ dependencies {
     // Reads the owner's documents on the phone: text from PDFs, and OCR for scans and photos.
     implementation(libs.pdfbox)
     implementation(libs.mlkit.text)
+    // Scans bills with the camera. Google Play services bring the screen for it, so the app needs no camera permission.
+    implementation(libs.mlkit.scanner)
 
     // Reads web pages for web research and website scans.
     implementation(libs.jsoup)

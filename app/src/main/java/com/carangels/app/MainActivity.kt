@@ -27,7 +27,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.carangels.app.ui.car.CarScreen
 import com.carangels.app.ui.car.CarViewModel
+import com.carangels.app.ui.car.OutServiceViewModel
 import com.carangels.app.ui.car.ServiceViewModel
+import com.carangels.app.ui.car.StateViewModel
 import com.carangels.app.ui.card.CardScreen
 import com.carangels.app.ui.card.CardViewModel
 import com.carangels.app.ui.garage.EditCarScreen
@@ -102,6 +104,8 @@ private fun CarAngelsNavigation(container: AppContainer, openModels: Boolean, on
             CarScreen(
                 viewModel = viewModelOf { CarViewModel(carId, container) },
                 serviceViewModel = viewModelOf { ServiceViewModel(carId, container) },
+                outServiceViewModel = viewModelOf { OutServiceViewModel(carId, container) },
+                stateViewModel = viewModelOf { StateViewModel(carId, container) },
                 onBack = { nav.from(entry) { popBackStack() } },
                 onEdit = { nav.from(entry) { navigate("edit?carId=$carId") } },
                 onOpenCard = { nav.from(entry) { navigate("card/$carId") } },

@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carangels.app.AppContainer
+import com.carangels.app.AppLanguage
 import com.carangels.app.ai.CarPrompt
 import com.carangels.app.ai.ChatRequest
 import com.carangels.app.ai.EngineState
@@ -21,14 +22,19 @@ import com.carangels.app.data.DocumentStudy
 import com.carangels.app.data.FoundPage
 import com.carangels.app.data.MessagePicture
 import com.carangels.app.data.Note
+import com.carangels.app.data.ShownPage
 import com.carangels.app.data.SiteFile
+import com.carangels.app.data.Umlauts
 import com.carangels.app.data.WebPage
 import com.carangels.app.data.WebPicture
 import com.carangels.app.data.WebSite
 import com.carangels.app.guide.JobCard
 import com.carangels.app.guide.Procedures
+import com.carangels.app.guide.StepSchematic
 import com.carangels.app.notes.NoteText
+import com.carangels.app.notes.StepFigures
 import com.carangels.app.notes.ValueCheck
+import com.carangels.app.state.PointText
 import com.carangels.app.voice.ListenProblem
 import com.carangels.app.voice.SentenceReader
 import com.carangels.app.voice.Speaker
@@ -63,6 +69,10 @@ class CarViewModel(
     private val llm = container.llm
     private val web = container.web
     private val service = container.service
+    private val state = container.state
+    private val conditions = container.conditions
+    private val schematics = container.schematics
+    private val stepFigures = container.stepFigures
     val language = container.language
     private val noteWriter = container.notes
     private val guide = container.guide
@@ -305,7 +315,8 @@ class CarViewModel(
         if (current == null) newUsesWeb = on else viewModelScope.launch { garage.setUseWeb(current.id, on) }
     }
 
-    fun ask(question: String) {
+    fun ask(typed: String) {
+        val question = if (language.current == AppLanguage.GERMAN) Umlauts.restore(typed) else typed
         if (draft != null || noteState == NoteState.Writing) return
         draft = ""
         clearMessages()
@@ -329,11 +340,15 @@ class CarViewModel(
                 val history = CarPrompt.history(earlier, room.pairs, question)
                 val words = language.resources()
                 val specs = garage.observeSpecs(carId).first()
+                val points = PointText(words, car.unit)
+                val work = points.history(state.observeOutServices(carId).first(), asked)
+                val open = conditions.observe(carId).first().open.map(points::line)
                 val instructions = CarPrompt.instructions(
                     car,
                     specs,
                     garage.observeDocuments(carId).first(),
                     service.observeInspections(carId).first().firstOrNull()?.faults.orEmpty().filterNot { it.fixed }.map { it.description },
+                    work, open,
                     language.current,
                     CarPrompt.asksForFact(question),
                     step != null,
@@ -348,7 +363,7 @@ class CarViewModel(
                     instructions, history, CarPrompt.question(question, pages, found?.pages, looksAt.map { it.first }, step),
                     pictures = looksAt.map { it.second }, limit = room.answer,
                 )
-                val check = ValueCheck(sources(car, specs, question, pages, found?.pages.orEmpty()))
+                val check = ValueCheck(sources(car, specs, question, pages, found?.pages.orEmpty()) + work + open)
                 suspend fun answer(request: ChatRequest) = llm.reply(request).collect { written ->
                     val it = check.mark(written, finished = false)
                     draft = it
@@ -408,6 +423,12 @@ class CarViewModel(
         material.web?.let { found -> garage.addPictures(carId, message, found.pictures.map { WebPicture(it.caption, it.pageUrl, it.jpeg, if (it.source > 0) material.pages.size + it.source else 0) }) }
         if (voice.readAloud.value) speaker.read(message, answer)
     }
+
+    /** The principle drawings for the steps of a card, by the number of the step from 0. */
+    suspend fun schematics(card: JobCard): Map<Int, StepSchematic> = withContext(Dispatchers.Default) { schematics.of(card) }
+
+    /** The drawings of the owner's manual for the steps of a card. */
+    suspend fun figures(card: JobCard, pages: List<ShownPage>): Map<Int, List<StepFigures.Figure>> = stepFigures.of(card.steps, pages)
 
     /** The pages with drawings that a model with eyes gets to see, with their numbers. */
     private suspend fun looksAt(pages: List<FoundPage>, limit: Int): List<Pair<Int, ByteArray>> = withContext(Dispatchers.IO) {

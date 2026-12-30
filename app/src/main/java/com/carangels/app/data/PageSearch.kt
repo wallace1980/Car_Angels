@@ -4,8 +4,12 @@ import java.text.Normalizer
 import kotlin.math.abs
 import kotlin.math.ln
 
-/** A page that matches a question. */
-data class FoundPage(val document: CarDocument, val page: DocumentPage, val excerpt: String)
+/**
+ * A page that matches a question.
+ *
+ * @param otherYears the years it is for, when the car is not from one of them
+ */
+data class FoundPage(val document: CarDocument, val page: DocumentPage, val excerpt: String, val otherYears: YearRange? = null)
 
 /**
  * Finds the pages that answer a question by the words they contain.

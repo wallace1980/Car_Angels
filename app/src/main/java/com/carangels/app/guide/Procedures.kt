@@ -621,6 +621,9 @@ object Procedures {
 
     val all: List<Procedure> = (BY_JOB.values + NAMED + Repairs.all).distinct()
 
+    /** Also those that fit any part. */
+    val library: List<Procedure> get() = all + GENERAL + GENERAL_CARE
+
     private val INSPECTION = Regex("""(?<!\p{L})(?:check|inspect|examin|contrôl|vérif|inspec|comprob|revis|controll|verific|prüf|kontroll)""", RegexOption.IGNORE_CASE)
     private val BLEEDING = Regex("""(?<!\p{L})(?:bleed|purg|sangr|spurg|entlüft)""", RegexOption.IGNORE_CASE)
 

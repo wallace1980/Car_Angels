@@ -1,0 +1,225 @@
+@STANDS Apoyar el coche
+1 Borriqueta sobre suelo firme y nivelado
+2 Cabeza de la borriqueta bajo el punto de elevación del manual, no bajo la chapa fina
+3 Calzos a ambos lados de una rueda que queda en el suelo
+4 El gato solo levanta. Nunca sostiene el coche mientras se trabaja
+@DRAIN_PLUG Tapón de vaciado del cárter de aceite
+1 Tapón de vaciado
+2 Arandela de cierre: siempre nueva
+3 Cárter de aceite, en la parte baja del motor
+4 Bandeja un poco hacia un lado: el aceite sale primero en arco
+5 Visto desde abajo, el tapón se afloja en sentido antihorario
+@OIL_FILTER Filtro de aceite: roscado (izquierda) y de cartucho (derecha)
+1 Junta: mojarla con aceite nuevo. No debe quedar ninguna junta vieja en el motor
+2 Filtro roscado: apretar solo a mano
+3 Espárrago roscado del motor
+4 Cartucho
+5 Vaso: asentarlo recto en su ranura
+6 Tornillo central con su propia junta: apretar al par
+@DIPSTICK Varilla de aceite
+1 Marca inferior
+2 Marca superior: no pasar nunca de ella
+3 El nivel debe quedar entre las marcas, cerca de la superior
+@AIR_FILTER Filtro de aire redondo, en corte
+1 Tuerca de mariposa: apretar a mano
+2 Tapa
+3 Elemento filtrante, con las juntas planas en los dos bordes
+4 Admisión: mantenerla tapada mientras la tapa está quitada
+@FUEL_FILTER Filtro de combustible en la tubería
+1 Filtro: su flecha indica el sentido del combustible
+2 Abrazadera, cerca del extremo del manguito
+3 Boquilla del filtro: meter el manguito hasta el fondo
+4 Viene del depósito
+5 Va al carburador o a la inyección
+@SPARK_PLUG Bujía y separación
+1 Galga del grosor correcto: debe rozar apenas en la separación
+2 Electrodo de masa: doblar solo este
+3 Electrodo central: no apretar nunca sobre él
+4 Rosca: empezar a mano
+5 Arandela de cierre
+@COOLING Circuito de refrigeración
+1 Tapón: abrir solo en frío
+2 Manguito superior: refrigerante caliente al radiador
+3 Termostato
+4 Bomba de agua
+5 Manguito inferior: refrigerante frío de vuelta al motor
+6 Grifo de vaciado o conexión del manguito inferior
+7 Tornillo de purga en un punto alto, si lo hay
+@BLEED_ORDER Orden de purga habitual, volante a la izquierda, frente del coche a la izquierda
+1 Trasera derecha: la tubería más larga
+2 Trasera izquierda
+3 Delantera derecha
+4 Delantera izquierda: la tubería más corta
+5 Bomba de freno: mantener lleno su depósito
+- Con el volante a la derecha, izquierda y derecha se cambian. Si el manual da otro orden, vale el del manual.
+@BLEEDING Purgar un freno
+1 Purgador: abrir media vuelta, cerrar antes de que suba el pedal
+2 Tubo transparente bien ajustado: vigilar las burbujas
+3 El extremo del tubo queda dentro del líquido
+4 Llave de estrella, puesta antes que el tubo
+@GEARBOX_LEVEL Caja de cambios: nivel y vaciado
+1 Tapón de llenado y nivel: abrir este primero
+2 Tapón de vaciado en el punto más bajo
+3 El aceite llega al borde inferior del orificio de nivel
+4 Orificio de nivel
+@AXLE_LEVEL Diferencial: nivel y vaciado
+1 Tapón de llenado y nivel: abrir este primero
+2 Tapón de vaciado, si lo hay
+3 El aceite llega al borde inferior del orificio de nivel
+4 Respiradero: no debe estar obstruido
+@TIMING_BELT Correa de distribución, principio
+1 Marca de la rueda del árbol de levas frente a la marca fija
+2 Marca de la rueda del cigüeñal frente a la marca fija
+3 Tensor en el lado flojo
+4 Lado tenso: colocar aquí la correa sin holgura
+5 Girar el motor solo por el cigüeñal y en su sentido de marcha
+- El número de ruedas, las marcas y el sentido cambian de un motor a otro: usar la imagen del manual.
+@VALVE_GAP Juego de válvulas con balancines
+1 El juego: entre el balancín y el vástago de la válvula
+2 Galga de espesores: debe rozar ligeramente
+3 Tornillo de ajuste: sujetarlo
+4 Contratuerca: apretarla y volver a medir
+5 Varilla de empuje
+@POINTS_GAP Platinos
+1 La separación: se mide con los contactos abiertos del todo
+2 El patín está sobre la punta de la leva
+3 Contacto fijo con su tornillo: aflojar y mover este
+4 Eje del contacto móvil
+5 Leva del distribuidor
+@TIMING_MARKS Marcas de encendido
+0 Punto muerto superior
+1 Marca en la polea
+2 Escala en el motor: las marcas antes del 0 son avance
+3 Sentido de giro
+4 Lámpara estroboscópica en el cable del cilindro 1
+- El lado de la escala y el sentido varían: comprobarlos en el motor.
+@BELT_TENSION Tensión de la correa auxiliar
+1 Apretar con el pulgar en el centro del tramo más largo
+2 Tornillo de giro: aflojarlo primero
+3 Tornillo del soporte ranurado
+4 Separar el alternador para tensar la correa
+5 Polea del cigüeñal
+@DISC_BRAKE Freno de disco, en corte
+1 Disco de freno
+2 Pastilla: el forro mira al disco
+3 Pistón: empujarlo recto y despacio
+4 Pinza
+5 Pasadores y muelle: cambiarlos si están oxidados
+6 Purgador: siempre arriba
+7 Latiguillo: no dejar nunca la pinza colgada de él
+@DRUM_BRAKE Freno de tambor sin el tambor
+1 Bombín: debe estar seco
+2 Forro
+3 Muelle de retorno: anotar sus agujeros
+4 Ajustador
+5 Muelle de sujeción de la zapata
+6 Palanca del freno de mano, detrás
+- En muchos frenos las zapatas y los muelles de delante y de detrás son distintos. Hacer una foto antes de desmontar.
+@TYRE_WEAR Lo que indica el desgaste de un neumático
+1 Los dos bordes: presión demasiado baja
+2 El centro: presión demasiado alta
+3 Un solo borde: alineación o articulaciones gastadas
+@WHEEL_NUTS Orden de las tuercas de rueda
+- Apretar en el orden de los números, siempre en cruz, en dos o tres pasadas. La última, al par y con la rueda en el suelo.
+@GREASE_NIPPLE Engrasar una articulación
+1 Engrasador: limpiarlo primero
+2 Boquilla de la bomba de grasa, recta sobre el engrasador
+3 Parar cuando el fuelle empieza a hincharse
+4 Rótula
+@BATTERY Cables de la batería, negativo a masa
+1 Borne negativo: quitar el primero, poner el último
+2 Borne positivo: quitar el segundo, poner el primero
+3 Cable de masa a la carrocería
+4 Brida que sujeta la batería
+- Algunos clásicos llevan el positivo a masa. Entonces el cable unido a la carrocería, el positivo, se quita primero.
+@CARBURETTOR Carburador, principio
+1 Válvula de aguja: deja entrar la gasolina
+2 Flotador: su altura fija el nivel
+3 Nivel de gasolina en la cuba
+4 Surtidor principal: soplarlo, nunca usar alambre
+5 Tornillo de mezcla del ralentí
+6 Tornillo de tope de la mariposa: fija el régimen de ralentí
+@WHEEL_PLAY Buscar holgura: visto de frente (izquierda) y desde arriba (derecha)
+1 Manos arriba y abajo: holgura del rodamiento o de las rótulas
+2 Manos delante y detrás: la holgura añadida está en la dirección
+3 Borriqueta bajo el coche
+4 Rótula de dirección
+@PEDAL_PLAY Juego libre del embrague
+1 Juego libre: el recorrido hasta notar la resistencia
+2 Pedal
+3 Ajuste del cable, con su contratuerca
+4 Palanca de desembrague en la caja
+@HAND_BRAKE Freno de mano
+1 Palanca: contar los clics
+2 Trinquete
+3 Ajuste con su contratuerca
+4 Compensador: debe quedar recto con el freno puesto
+5 Cable a cada rueda trasera
+@WHEEL_BEARING Buje con rodamientos cónicos, en corte
+1 Retén: el labio mira al rodamiento
+2 Rodamiento interior
+3 Rodamiento exterior
+4 Arandela de empuje
+5 Tuerca del buje: ajusta el juego
+6 Pasador de aletas nuevo
+7 Tapa de grasa: no llenarla del todo
+@WATER_PUMP Bomba de agua, en corte
+1 Junta nueva sobre caras limpias
+2 Rodete
+3 Retén del eje
+4 Orificio de drenaje: si sale refrigerante, el retén está gastado
+5 Rodamiento
+6 Brida de la polea
+@THERMOSTAT Termostato, en corte
+1 La cápsula de cera mira al motor
+2 Agujero de aire o pequeña válvula arriba
+3 Borde en su ranura, con junta nueva
+4 Muelle
+5 Salida al manguito superior
+6 Tornillos: apretar por igual
+@DISC_RUNOUT Medir el alabeo de un disco de freno
+1 Palpador a unos 10 mm del borde del disco
+2 Reloj comparador: ponerlo a cero y dar una vuelta al disco
+3 Disco bien sujeto con tuercas de rueda
+4 Disco de freno
+5 Soporte fijado a una pieza que no gira
+@WHEEL_CYLINDER Bombín de freno, en corte
+1 Copela: sus labios miran al líquido
+2 Pistón
+3 Muelle
+4 Guardapolvo
+5 Purgador
+6 Tubo de freno
+@DAMPER Amortiguador
+1 Goma superior y tuerca
+2 Goma inferior del anclaje alto
+3 Amortiguador: en vertical
+4 Ojo inferior: apretar con el coche sobre sus ruedas
+5 Gato bajo el brazo: aguanta la carga del muelle
+@STARTER Motor de arranque
+1 Piñón: avanza hacia la corona
+2 Corona del volante motor
+3 Motor
+4 Solenoide
+5 Cable grueso de la batería: desconectar antes la batería
+6 Cable fino del contacto
+7 Tornillos de fijación
+@CLUTCH Embrague, en corte
+1 Volante motor
+2 Disco: el lado marcado para el volante mira hacia él
+3 Plato de presión: aflojar por igual y en cruz
+4 Cojinete de empuje
+5 Eje de la caja
+6 Cojinete piloto: el disco se centra en él
+7 Horquilla
+@FUEL_PUMP Bomba de gasolina mecánica
+1 Leva del motor: girarla para que no apriete
+2 Palanca: apoyada en la leva, no a su lado
+3 Brida de fijación
+4 Membrana
+5 Del depósito
+6 Al carburador
+@HEAD_BOLTS Orden de los tornillos de culata, ejemplo con diez tornillos
+- Apretar del centro hacia fuera, en las etapas del manual. Aflojar en el orden contrario. Los números del manual van primero.
+@BOLT_ORDER Orden para una tapa o una brida
+- Meter todos los tornillos a mano y apretar en cruz en dos o tres pasadas, la última al par.

@@ -6,6 +6,7 @@ import com.carangels.app.data.ChatMessage
 import com.carangels.app.data.ChatRole
 import com.carangels.app.data.DocumentPage
 import com.carangels.app.data.PageSearch
+import com.carangels.app.data.Umlauts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -14,7 +15,7 @@ import org.junit.Test
 import java.io.File
 
 class JobGuideTest {
-    private val headings = JobCard.Headings("Before you start", "Tools", "Parts and fluids", "Values", "Step by step", "Final checks", "Part", "Value", "Source", "No values found.", "Numbers in brackets show the page.", "These steps fit any part.")
+    private val headings = JobCard.Headings("Before you start", "Tools", "Parts and fluids", "Values", "Step by step", "Final checks", "Part", "Value", "Source", "No values found.", "Numbers in brackets show the page.", "These steps fit any part.", "For this car", "These steps are those of the manual.")
 
     private val card = JobCard(
         title = "Change the engine oil", safety = listOf("Drain the oil warm."), tools = listOf("Drain pan", "Torque wrench"), parts = listOf("Engine oil: 8.5 l"),
@@ -30,6 +31,8 @@ class JobGuideTest {
         val general = card.copy(isGeneral = true)
         assertEquals(general, JobCard.read(general.markdown(headings), headings))
         assertFalse("Values can still come", "No values found." in without.markdown(headings, finished = false))
+        val warned = card.copy(notices = listOf("Done before: 12 Mar 2024: new filter", "Look up the torque."))
+        assertEquals(warned, JobCard.read(warned.markdown(headings), headings))
         assertNull(JobCard.read("## Steps\n1. Open it.\n2. Close it.\n3. Done.", headings))
     }
 
@@ -222,5 +225,61 @@ class JobGuideTest {
         assertNull(CarPrompt.stepOf(messages, "Explain step 9"))
         assertNull(CarPrompt.stepOf(messages, "Which oil?"))
         assertEquals(listOf(1L, 2L), CarPrompt.history(messages, question = "And step 3?").map { it.id })
+    }
+
+    @Test fun `only the part of a page about the job is used`() {
+        val page = "ENGINE LUBRICATION\nUnscrew the centre bolt and withdraw the filter canister (B).\nDrain plug 34 Nm\nFRONT BRAKES\nWithdraw the split pins and lift out the brake pads.\nCaliper bolts 75 Nm\nTIGHTENING TORQUES\nWheel nuts 95 Nm"
+        val brakes = JobPages.about(page, "Replace the brake pads")
+        assertFalse(brakes, "canister" in brakes || "34 Nm" in brakes)
+        assertTrue(brakes, "split pins" in brakes && "75 Nm" in brakes && "95 Nm" in brakes)
+        val oil = JobPages.about(page, "Change the engine oil and the oil filter")
+        assertTrue(oil, "canister" in oil && "split pins" !in oil)
+        assertTrue("The page of the brakes also has their fluid", "split pins" in JobPages.about(page, "Change the brake fluid"))
+        assertTrue("The pump is part of the cooling", "hose" in JobPages.about("COOLING SYSTEM\nTake the hose off.\nDrain it.", "Replace the water pump"))
+        assertTrue("Oil and coolant are two jobs", "hose" !in JobPages.about("ENGINE OIL\nOpen the plug.\nDrain it.\nCOOLANT CHANGE\nTake the hose off.", "Change the engine oil"))
+        assertTrue(JobPages.isContents("SAMPLE MANUAL\nContents\n1. Engine lubrication\n2. Front brakes"))
+        assertFalse(JobPages.isContents(page))
+    }
+
+    @Test fun `a sentence of another page is not kept because of its bolts`() {
+        val page = "FRONT BRAKES - EXPLODED VIEW\nI Brake disc 2 Brake pad 3 Caliper 4 Bolt\nWithdraw the split pins and lift out the brake pads.\nRenew the pads when the lining is under 3 mm."
+        assertNull(JobGuide.supported("Unscrew the centre bolt and withdraw the filter canister (B) [1].", listOf(page), emptyList(), AppLanguage.ENGLISH))
+        assertTrue(JobGuide.supported("Withdraw the split pins and lift out the brake pads [1].", listOf(page), emptyList(), AppLanguage.ENGLISH) != null)
+        assertEquals("3 mm", Need.PAD_LIMIT.find(listOf(page), listOf(com.carangels.app.notes.ManualValues(listOf(page)).rows)).single().first.value)
+    }
+
+    @Test fun `taking apart never goes to a stage that puts together`() {
+        val pads = Procedures.all.first { it.key == "BRAKE_PADS" }.stages
+        assertTrue(JobGuide.placeOf("Withdraw the split pins and lift out the brake pads [1].", pads, null) in 2..3)
+        assertTrue(checkNotNull(JobGuide.placeOf("Refit the pins and the split pins, with new brake pads.", pads, null)) in 6..7)
+        val oil = Procedures.all.first { it.key == "ENGINE_OIL" }.stages
+        assertTrue(checkNotNull(JobGuide.placeOf("Unscrew the centre bolt and withdraw the filter canister (B) [1].", oil, null)) == 4)
+        assertTrue(JobGuide.isLabel("Brake disc 2 [1].") && JobGuide.isLabel("Brake disc [1]") && !JobGuide.isLabel("New copper washer [1]"))
+    }
+
+    @Test fun `a German question without umlauts finds its procedure`() {
+        assertEquals("Wie wechsle ich Motoröl und Filter?", Umlauts.restore("Wie wechsle ich Motoroel und Filter?"))
+        assertEquals("ENGINE_OIL", Procedures.of(Umlauts.restore("Wie wechsle ich Motoroel und Filter?"))?.key)
+        assertEquals("Neue Steuerkette, Öl und Zündkerzen prüfen", Umlauts.restore("Neue Steuerkette, Oel und Zuendkerzen pruefen"))
+        assertEquals("neue Schrauben von Noel", Umlauts.restore("neue Schrauben von Noel"))
+    }
+
+    @Test fun `a tool of the library is not added again in English`() {
+        assertTrue(JobGuide.repeatsTool("Drehmom meantime (Torque wrench) [1].", Procedures.GENERAL.tools))
+        assertFalse(JobGuide.repeatsTool("Abzieher (Churchill tool 18G 2)", Procedures.GENERAL.tools))
+    }
+
+    @Test fun `waiting for the oil belongs to draining it`() {
+        val oil = Procedures.all.first { it.key == "ENGINE_OIL" }.stages
+        assertEquals(2, JobGuide.placeOf("Allow the oil to drain for ten minutes [1].", oil, 6))
+        val rows = listOf(com.carangels.app.notes.NoteRow("Capacity with filter", "8.5 litres"))
+        assertEquals("8.5 litres", Need.OIL_QUANTITY.find(listOf(""), listOf(rows)).single().first.value)
+    }
+
+    @Test fun `a card with the steps of the manual says so and is read back`() {
+        val card = JobCard("Window regulator", steps = listOf("Look at it.", "Undo the four screws (B) [1].", "Count the bolts."), checks = listOf("It moves."), values = listOf(CardValue("Four screws", "8 Nm", 1)), isOfManual = true)
+        val text = card.markdown(headings)
+        assertTrue("These steps are those of the manual." in text && "fit any part" !in text)
+        assertEquals(card, JobCard.read(text, headings))
     }
 }

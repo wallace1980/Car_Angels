@@ -299,7 +299,7 @@ private fun RowScope.Tile(@DrawableRes icon: Int, accent: Accent, @StringRes lab
 }
 
 @Composable
-private fun Panel(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
+fun Panel(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(14.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge)

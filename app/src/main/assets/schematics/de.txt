@@ -1,0 +1,225 @@
+@STANDS Auto sicher abstützen
+1 Unterstellbock auf festem, ebenem Boden
+2 Kopf des Bocks unter dem Hebepunkt aus dem Handbuch, nicht unter dünnem Blech
+3 Keile auf beiden Seiten eines Rads, das am Boden bleibt
+4 Der Wagenheber hebt nur. Er trägt das Auto nie während der Arbeit
+@DRAIN_PLUG Ablassschraube der Ölwanne
+1 Ablassschraube
+2 Dichtring: immer neu
+3 Ölwanne unten am Motor
+4 Wanne etwas seitlich: Das Öl schießt zuerst im Bogen heraus
+5 Von unten gesehen gegen den Uhrzeigersinn lösen
+@OIL_FILTER Ölfilter: zum Anschrauben (links) und mit Einsatz (rechts)
+1 Dichtung: mit frischem Öl benetzen. Am Motor darf keine alte Dichtung kleben
+2 Anschraubfilter: nur von Hand festziehen
+3 Gewindestutzen am Motor
+4 Filtereinsatz
+5 Gehäuse: gerade in die Nut setzen
+6 Mittelschraube mit eigener Dichtung: mit Drehmoment anziehen
+@DIPSTICK Ölmessstab
+1 Untere Marke
+2 Obere Marke: nie darüber füllen
+3 Der Stand muss zwischen den Marken liegen, nahe der oberen
+@AIR_FILTER Runder Luftfilter im Schnitt
+1 Flügelmutter: handfest
+2 Deckel
+3 Filtereinsatz, die Dichtungen liegen an beiden Rändern flach auf
+4 Ansaugöffnung: abgedeckt halten, solange der Deckel ab ist
+@FUEL_FILTER Kraftstofffilter in der Leitung
+1 Filter: Der Pfeil zeigt in Fließrichtung
+2 Schelle, nahe am Schlauchende
+3 Stutzen des Filters: Schlauch ganz aufschieben
+4 Kommt vom Tank
+5 Geht zum Vergaser oder zur Einspritzung
+@SPARK_PLUG Zündkerze und Elektrodenabstand
+1 Lehre in der richtigen Dicke: Sie muss gerade spürbar schleifen
+2 Masseelektrode: nur diese biegen
+3 Mittelelektrode: nie darauf drücken
+4 Gewinde: von Hand ansetzen
+5 Dichtring
+@COOLING Kühlkreislauf
+1 Deckel: nur kalt öffnen
+2 Oberer Schlauch: heißes Kühlmittel zum Kühler
+3 Thermostat
+4 Wasserpumpe
+5 Unterer Schlauch: gekühltes Kühlmittel zurück zum Motor
+6 Ablasshahn oder Anschluss des unteren Schlauchs
+7 Entlüftungsschraube an einer hohen Stelle, falls vorhanden
+@BLEED_ORDER Übliche Entlüftungsfolge, Linkslenker, Wagenfront links
+1 Hinten rechts: die längste Leitung
+2 Hinten links
+3 Vorn rechts
+4 Vorn links: die kürzeste Leitung
+5 Hauptbremszylinder: Behälter gefüllt halten
+- Beim Rechtslenker sind links und rechts vertauscht. Nennt das Handbuch eine andere Folge, gilt das Handbuch.
+@BLEEDING Eine Bremse entlüften
+1 Entlüfternippel: eine halbe Umdrehung öffnen, schließen, bevor das Pedal hochkommt
+2 Klarer, stramm sitzender Schlauch: auf Blasen achten
+3 Das Schlauchende bleibt in der Flüssigkeit
+4 Ringschlüssel, vor dem Schlauch aufgesetzt
+@GEARBOX_LEVEL Getriebe: Füllstand und Ablass
+1 Einfüll- und Kontrollschraube: diese zuerst öffnen
+2 Ablassschraube an der tiefsten Stelle
+3 Das Öl reicht bis zur Unterkante der Kontrollöffnung
+4 Kontrollöffnung
+@AXLE_LEVEL Achsantrieb: Füllstand und Ablass
+1 Einfüll- und Kontrollschraube: diese zuerst öffnen
+2 Ablassschraube, falls vorhanden
+3 Das Öl reicht bis zur Unterkante der Kontrollöffnung
+4 Entlüftung: muss frei sein
+@TIMING_BELT Zahnriemen, Prinzip
+1 Marke am Nockenwellenrad gegenüber der festen Marke
+2 Marke am Kurbelwellenrad gegenüber der festen Marke
+3 Spannrolle auf der losen Seite
+4 Straffe Seite: Riemen hier ohne Spiel auflegen
+5 Motor nur an der Kurbelwelle und in Laufrichtung drehen
+- Zahl der Räder, Marken und Drehrichtung sind je nach Motor verschieden: Es gilt das Bild im Handbuch.
+@VALVE_GAP Ventilspiel mit Kipphebeln
+1 Das Spiel: zwischen Kipphebel und Ventilschaft
+2 Fühlerlehre: muss leicht schleifen
+3 Einstellschraube: festhalten
+4 Kontermutter: anziehen, dann nochmals messen
+5 Stößelstange
+@POINTS_GAP Unterbrecherkontakte
+1 Der Abstand: gemessen bei ganz geöffneten Kontakten
+2 Das Gleitstück steht auf der Spitze des Nockens
+3 Fester Kontakt mit seiner Schraube: diesen lösen und verschieben
+4 Drehpunkt des beweglichen Kontakts
+5 Nocken des Verteilers
+@TIMING_MARKS Marken für den Zündzeitpunkt
+0 Oberer Totpunkt
+1 Marke an der Riemenscheibe
+2 Skala am Motor: Die Marken vor 0 bedeuten Frühzündung
+3 Drehrichtung
+4 Stroboskoplampe am Kabel von Zylinder 1
+- Seite der Skala und Drehrichtung sind verschieden: am Motor prüfen.
+@BELT_TENSION Spannung des Keilriemens
+1 Mit dem Daumen in der Mitte des längsten Stücks drücken
+2 Drehschraube: zuerst lösen
+3 Schraube im Langloch
+4 Lichtmaschine nach außen ziehen, um den Riemen zu spannen
+5 Riemenscheibe der Kurbelwelle
+@DISC_BRAKE Scheibenbremse im Schnitt
+1 Bremsscheibe
+2 Belag: Die Belagseite zeigt zur Scheibe
+3 Kolben: gerade und langsam zurückdrücken
+4 Bremssattel
+5 Stifte und Feder: bei Rost erneuern
+6 Entlüfternippel: immer oben
+7 Bremsschlauch: Den Sattel nie daran hängen lassen
+@DRUM_BRAKE Trommelbremse ohne Trommel
+1 Radbremszylinder: muss trocken sein
+2 Belag
+3 Rückzugfeder: Löcher notieren
+4 Nachsteller
+5 Haltefeder der Backe
+6 Hebel der Handbremse, an der Hinterachse
+- Oft sind die Backen und Federn vorn und hinten verschieden. Vor dem Zerlegen ein Foto machen.
+@TYRE_WEAR Was der Verschleiß eines Reifens zeigt
+1 Beide Ränder: Druck zu niedrig
+2 Mitte: Druck zu hoch
+3 Ein Rand: Spur oder verschlissene Gelenke
+@WHEEL_NUTS Reihenfolge der Radmuttern
+- In der Reihenfolge der Zahlen anziehen, immer über Kreuz, in zwei oder drei Runden. Die letzte mit Drehmoment, das Rad am Boden.
+@GREASE_NIPPLE Ein Gelenk abschmieren
+1 Schmiernippel: zuerst reinigen
+2 Kupplung der Fettpresse gerade auf dem Nippel
+3 Aufhören, wenn sich die Manschette zu wölben beginnt
+4 Kugel des Gelenks
+@BATTERY Batteriekabel, Minus an Masse
+1 Minusklemme: zuerst ab, zuletzt an
+2 Plusklemme: als zweite ab, zuerst an
+3 Masseband zur Karosserie
+4 Halterung der Batterie
+- Manche alten Autos haben Plus an Masse. Dann kommt das Kabel zur Karosserie, das Pluskabel, zuerst ab.
+@CARBURETTOR Vergaser, Prinzip
+1 Nadelventil: lässt den Kraftstoff ein
+2 Schwimmer: Seine Höhe bestimmt den Stand
+3 Kraftstoffstand in der Kammer
+4 Hauptdüse: ausblasen, nie mit Draht reinigen
+5 Gemischschraube für den Leerlauf
+6 Anschlagschraube der Drosselklappe: stellt die Leerlaufdrehzahl ein
+@WHEEL_PLAY Spiel suchen: von vorn (links) und von oben (rechts)
+1 Hände oben und unten: Spiel im Radlager oder in den Traggelenken
+2 Hände vorn und hinten: Zusätzliches Spiel kommt von der Lenkung
+3 Unterstellbock unter dem Auto
+4 Spurstangenkopf
+@PEDAL_PLAY Kupplungsspiel
+1 Spiel: der Weg, bis Widerstand zu spüren ist
+2 Pedal
+3 Einstellung am Seilzug mit Kontermutter
+4 Ausrückhebel am Getriebe
+@HAND_BRAKE Handbremse
+1 Hebel: Rasten zählen
+2 Zahnsegment
+3 Einstellung mit Kontermutter
+4 Ausgleich: muss bei angezogener Bremse gerade stehen
+5 Seil zu jedem Hinterrad
+@WHEEL_BEARING Nabe mit Kegelrollenlagern im Schnitt
+1 Dichtring: Die Lippe zeigt zum Lager
+2 Inneres Lager
+3 Äußeres Lager
+4 Druckscheibe
+5 Achsmutter: stellt das Spiel ein
+6 Neuer Splint
+7 Fettkappe: nicht ganz füllen
+@WATER_PUMP Wasserpumpe im Schnitt
+1 Neue Dichtung auf sauberen Flächen
+2 Flügelrad
+3 Wellendichtung
+4 Ablaufbohrung: Kühlmittel hier zeigt eine verschlissene Dichtung
+5 Lager
+6 Flansch der Riemenscheibe
+@THERMOSTAT Thermostat im Schnitt
+1 Die Wachskapsel zeigt zum Motor
+2 Luftloch oder kleines Ventil oben
+3 Rand in der Nut, mit neuer Dichtung
+4 Feder
+5 Ausgang zum oberen Schlauch
+6 Schrauben: gleichmäßig anziehen
+@DISC_RUNOUT Schlag einer Bremsscheibe messen
+1 Taster etwa 10 mm vom Rand der Scheibe
+2 Messuhr: auf null stellen, dann die Scheibe einmal drehen
+3 Scheibe mit Radmuttern fest angezogen
+4 Bremsscheibe
+5 Halter an einem Teil, das sich nicht dreht
+@WHEEL_CYLINDER Radbremszylinder im Schnitt
+1 Manschette: Die Lippen zeigen zur Flüssigkeit
+2 Kolben
+3 Feder
+4 Staubkappe
+5 Entlüfternippel
+6 Bremsleitung
+@DAMPER Stoßdämpfer
+1 Oberes Gummi und Mutter
+2 Unteres Gummi der oberen Befestigung
+3 Stoßdämpfer: steht senkrecht
+4 Unteres Auge: anziehen, wenn das Auto auf den Rädern steht
+5 Wagenheber unter dem Lenker: Er hält die Last der Feder
+@STARTER Anlasser
+1 Ritzel: fährt in den Zahnkranz
+2 Zahnkranz des Schwungrads
+3 Motor
+4 Magnetschalter
+5 Dickes Kabel von der Batterie: zuerst die Batterie abklemmen
+6 Dünnes Kabel vom Zündschloss
+7 Befestigungsschrauben
+@CLUTCH Kupplung im Schnitt
+1 Schwungrad
+2 Kupplungsscheibe: Die für das Schwungrad markierte Seite zeigt dorthin
+3 Druckplatte: gleichmäßig und über Kreuz lösen
+4 Ausrücklager
+5 Getriebewelle
+6 Führungslager: Darauf wird die Scheibe zentriert
+7 Ausrückgabel
+@FUEL_PUMP Mechanische Kraftstoffpumpe
+1 Nocken des Motors: so drehen, dass er nicht drückt
+2 Hebel: liegt am Nocken an, nicht daneben
+3 Befestigungsflansch
+4 Membran
+5 Vom Tank
+6 Zum Vergaser
+@HEAD_BOLTS Reihenfolge der Zylinderkopfschrauben, Beispiel mit zehn Schrauben
+- Von der Mitte nach außen anziehen, in den Stufen des Handbuchs. In umgekehrter Folge lösen. Die Zahlen des Handbuchs gehen vor.
+@BOLT_ORDER Reihenfolge für einen Deckel oder Flansch
+- Alle Schrauben von Hand eindrehen, dann über Kreuz in zwei oder drei Runden anziehen, die letzte mit Drehmoment.

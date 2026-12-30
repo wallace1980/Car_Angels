@@ -1,6 +1,6 @@
 # Architecture
 
-One Gradle module, `app`, in eight packages under `com.carangels.app`:
+One Gradle module, `app`, in eleven packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
@@ -9,6 +9,9 @@ One Gradle module, `app`, in eight packages under `com.carangels.app`:
 | `web` | Page reader, web search, pictures of web pages, website scanner |
 | `notes` | Everything made from an answer: its layout, drawings, checked values, and the job card as a PDF |
 | `service` | Due dates, timetable, inspection rules, finding services and car details in text |
+| `guide` | Procedures, job cards, the values a job needs, principle drawings |
+| `bills` | Reading the bills of garages, and what their work settles |
+| `state` | The state of the car: its rules, its words and its summary |
 | `ai` | Hardware probe, automatic choice of the processor, model catalog, downloads and updates, LLM engine, loop protection, per-car prompt |
 | `voice` | Listening to a question, reading answers aloud |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings`. Colours in `theme`, shared shapes in `Look.kt` |
@@ -21,7 +24,9 @@ One Gradle module, `app`, in eight packages under `com.carangels.app`:
 files/garage/<carId>/photo-...        the stamp's photo
 files/garage/<carId>/documents/...    PDFs, pictures, videos
 files/garage/<carId>/notes/...        generated notes, as PDFs
+files/garage/<carId>/bills/...        pages of garage bills
 garage.db                             cars, specs, documents, pages, conversations, services, inspections,
+                                      work of garages, points and summary of the car's state,
                                       websites and the files found there, notes
 <external files>/models/*.litertlm    shared by all cars
 ```
@@ -116,6 +121,25 @@ One scan runs at a time, and it stops if Android closes the app. The list is in 
 - `ServicePlan` works out what is due from the last time a job was done. Distance and time both count, and the one closest to its end decides.
 - `InspectionRules` is a table in code. When a law changes, update the rule, its note in `strings.xml`, and `CHECKED`. A date from the owner's certificate always wins over the rule.
 
+## Out services
+
+A bill becomes an `OutService` with one `OutServiceItem` for each line of work.
+
+1. `BillReader` takes the text of a PDF, or runs text recognition on its pages. The pictures come from Google's document scanner, the camera app or a file.
+2. `BillText` finds the date, odometer, total, garage and work by rules, in five languages. A loaded model sorts the work too, but `readAnswer` drops every line that is not on the bill. Chassis, engine and gearbox numbers are removed from the text before the model sees it.
+3. `Follows` lists the services and faults that the work settles. The owner confirms them. A service logged this way keeps the id of its stamp, and is deleted with it.
+4. `PointText.history` gives the assistant the work that matches a question.
+
+## The state of the car
+
+`CarCondition.of` turns the timetable, the last inspection, the work of garages and the owner's points into `Point`s. **Only rules set a level, never a model.** Each point says where it comes from.
+
+- `CarAreas` sorts texts into the sections of `CarArea`.
+- The key of a point holds its situation. `StatePoint.replaces` stores that key for a correction by the owner, so the app's own point returns when the situation changes.
+- `CarSchema` draws the car. Colours always come with a sign and a word.
+- `StateWriter` writes the summary from the points. It asks the model about one open point at a time, only for the reason why it matters, and `explanation` drops answers with numbers, judgements or an all-clear. In an earlier version the model wrote the whole summary. It called spark plugs urgent and unknown parts good.
+- `CatalogModel.explains` keeps the smallest models out of this.
+
 ## Job cards
 
 A question about a job, and every DIY note of a service, becomes a `JobCard`. A small model forgets steps, so it never writes the procedure:
@@ -123,7 +147,22 @@ A question about a job, and every DIY note of a service, becomes a `JobCard`. A 
 1. `Procedures` and `Repairs` hold complete procedures in English, and `assets/procedures` holds the same texts in the other languages. `Procedures.of` finds the one for a question or service. For any other job, `Procedures.general` chooses between two general ones, for a repair and for care. The card then says that it is general.
 2. `JobGuide.gather` finds the pages of the manual, and web pages when the owner allows it. `isAboutAnother` drops pages about another job: the torque of the sump plug must not reach the cooling system.
 3. The model lists what the pages say about this job, one line for each instruction, with the number of the page.
-4. `JobGuide` checks each line against its page, drops what is not printed there, and places the rest in the right step as "On this car". It adds a torque of the manual that the model left out.
+4. `JobGuide` checks each line against its page, drops what is not printed there, and places the rest in the right step as "On this car". `isAgainst` keeps an instruction to take something apart out of a step that puts it together. It adds a torque of the manual that the model left out.
+5. For a job outside the library, three or more instructions of the manual replace the general steps between the preparation and the end, in the manual's order.
+
+`Need` lists the values each procedure cannot do without. A value that no page gives gets a row that says so, and a warning above the first step.
+
+Pages are chosen with care, because one wrong page makes a wrong instruction:
+
+- `JobPages` leaves out contents pages and the sections of a page about another job.
+- `YearRange` recognises pages for other years than the car's. They count less, and the card and the prompt say so.
+
+### Schematics
+
+- **Principle drawings:** `assets/schematics/drawings.txt` holds 38 drawings as simple shapes, and one file for each language holds their legends. `Schematics.places` says at which step of which procedure each one stands. `SchematicDrawer` draws them on the screen and in the PDF.
+- **Drawings of the manual:** `StepFigures` puts the cut-outs of a page beside the step that cites it, and draws a ring around the letters that the step names.
+
+`SchematicTest` checks that each drawing has a place and a complete legend in every language.
 
 `JobGuideTest` checks that every language has every procedure with every step and number.
 
@@ -131,14 +170,13 @@ A question about a job, and every DIY note of a service, becomes a `JobCard`. A 
 
 A conversation that ends with a job card, and every DIY note, prints that card. For other conversations:
 
-
 1. `NoteWriter` gives the model the conversation, shortened to fit, and the names of the car's services. It asks for a title and fixed sections.
 2. `NoteText` reads the reply. It also lists the figures that are not in the conversation, because small models invent values. The note prints them as figures to check.
 3. `ManualValues` reads the torques and other values from the text of the cited pages. They go into the note without passing through the model. It also finds the manual's name for each torque in a step.
 4. `PageFigures` cuts the drawings out of the cited pages. `FigureFinder` looks for areas that hold lines and little text.
 5. `StepAction` picks the symbol of a step from its verb, in five languages.
 6. `SketchDrawer` draws the same sketches as in the conversation.
-7. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds four pages. Two are the aim, and only a job with many steps gets more.
+7. `NotePdf` prints the card with Android's own PDF classes. It tries smaller letters first, then leaves out the drawings, and then the last steps, so the result never exceeds six pages. Two are the aim, and only a job with many steps or drawings gets more.
 
 **Never let the model be the only source of a safety value.** An earlier version printed the torque of the wheel nuts for a brake hose.
 

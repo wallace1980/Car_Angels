@@ -25,7 +25,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,10 +80,22 @@ import com.carangels.app.ui.theme.isDark
 /** One choice in [PillTabs]. */
 class PillTab(@StringRes val label: Int, @DrawableRes val icon: Int, val accent: Accent)
 
-/** Tabs with an icon in a coloured pill and the name below. They share the width, so every tab is always in view. */
+/**
+ * Tabs with an icon in a coloured pill and the name below. They share the width when there is room for all of them.
+ * On a narrow screen the row scrolls, and half of a tab at the edge shows that there are more.
+ */
 @Composable
-fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    Row(modifier.fillMaxWidth().selectableGroup().padding(horizontal = 8.dp, vertical = 8.dp)) {
+fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth()) {
+    val room = maxWidth - 16.dp
+    val least = 76.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+    val each = if (least * tabs.size <= room) room / tabs.size else room / ((room / least).toInt().coerceAtLeast(2) - 0.5f)
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    LaunchedEffect(selected, each) {
+        // The chosen tab in the middle, as far as the row goes.
+        scroll.animateScrollTo(with(density) { (each * (selected + 0.5f) - room / 2).roundToPx() }.coerceAtLeast(0))
+    }
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).selectableGroup().padding(horizontal = 8.dp, vertical = 8.dp)) {
         tabs.forEachIndexed { index, tab ->
             val chosen = index == selected
             val colors = tab.accent.colors
@@ -86,7 +103,7 @@ fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, 
             val background by animateColorAsState(if (chosen) colors.container else colors.container.copy(alpha = 0f), tween(250), label = "tab")
             Column(
                 Modifier
-                    .weight(1f)
+                    .width(each)
                     .clip(MaterialTheme.shapes.small)
                     .selectable(chosen, role = Role.Tab) { onSelect(index) }
                     .padding(vertical = 6.dp, horizontal = 2.dp),

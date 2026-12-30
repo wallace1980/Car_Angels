@@ -14,7 +14,12 @@ import java.util.concurrent.ExecutionException
 class PageFigures {
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    fun of(page: Bitmap): List<Bitmap> {
+    /** @param labels where the letters and numbers of the parts are in the drawing */
+    class Figure(val bitmap: Bitmap, val labels: Map<String, List<Rect>>)
+
+    fun of(page: Bitmap): List<Bitmap> = labelled(page).map { it.bitmap }
+
+    fun labelled(page: Bitmap): List<Figure> {
         val text = try {
             Tasks.await(recognizer.process(InputImage.fromBitmap(page, 0)))
         } catch (e: ExecutionException) {
@@ -30,12 +35,20 @@ class PageFigures {
         val words = lines.mapNotNull { it.boundingBox?.area(margin = 6) }
         val pixels = IntArray(page.width * page.height)
         page.getPixels(pixels, 0, page.width, 0, 0, page.width, page.height)
-        return FigureFinder.find(pixels, page.width, page.height, prose, words).map { Bitmap.createBitmap(page, it.left, it.top, it.width, it.height) }
+        return FigureFinder.find(pixels, page.width, page.height, prose, words).map { area ->
+            val labels = lines.flatMap { it.elements }.mapNotNull { word -> LABEL.matchEntire(word.text.trim())?.let { match -> word.boundingBox?.let { match.groupValues[1] to it } } }
+                .filter { (_, at) -> at.centerX() in area.left..area.left + area.width && at.centerY() in area.top..area.top + area.height }
+                .groupBy({ it.first }, { (_, at) -> Rect(at).apply { offset(-area.left, -area.top) } })
+            Figure(Bitmap.createBitmap(page, area.left, area.top, area.width, area.height), labels)
+        }
     }
 
     private fun Rect.area(margin: Int) = Area(left - margin, top - margin, right + margin, bottom + margin)
 
     private companion object {
         const val PROSE = 5
+
+        /** "A", "(3)", "12." */
+        val LABEL = Regex("""\(?([A-Z]|\d{1,2})[).]?""")
     }
 }

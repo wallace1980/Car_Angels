@@ -1,6 +1,7 @@
 package com.carangels.app.data
 
 import android.net.Uri
+import com.carangels.app.guide.JobGuide
 import com.carangels.app.guide.JobPages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -119,22 +120,33 @@ class GarageRepository(
             val search = PageSearch.forQuestion(question)
             if (search.isEmpty) return@withContext emptyList()
             // The same manual can be there twice, for example once added by hand and once from a website.
-            val ranked = search.rank(candidates(carId, search)).distinctBy { it.text }
+            val years = years(carId)
+            val ranked = search.rank(candidates(carId, search), years::weight).distinctBy { it.text }
             val best = ranked.take(forText)
             val shown = (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)
             best.mapNotNull { page ->
-                dao.document(page.documentId)?.let { FoundPage(it, page, withNextPage(it, page, search.excerpt(page.text, excerpt), excerpt, ranked)) }
+                dao.document(page.documentId)?.let { FoundPage(it, page, withNextPage(it, page, search.excerpt(page.text, excerpt), excerpt, ranked), years.other(page)) }
             } + shown.mapNotNull { page ->
                 // The owner sees these pages. The model only has to know what is on them.
-                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, minOf(excerpt, SHORT_EXCERPT))) }
+                dao.document(page.documentId)?.let { FoundPage(it, page, search.excerpt(page.text, minOf(excerpt, SHORT_EXCERPT)), years.other(page)) }
             }
         }
 
+    /** Tells pages for other model years than the car's. A torque from there can be wrong for this car. */
+    private class Years(private val car: Int?, private val titles: Map<String, String>) {
+        /** The years of [page], or null when they include the car's or nobody says. */
+        fun other(page: DocumentPage): YearRange? = if (car == null) null else YearRange.of(titles[page.documentId].orEmpty(), page.text)?.takeUnless { it.covers(car) }
+
+        fun weight(page: DocumentPage): Double = if (other(page) == null) 1.0 else OTHER_YEARS
+    }
+
+    private suspend fun years(carId: String) = Years(dao.car(carId)?.year, dao.observeDocuments(carId).first().associate { it.id to it.title })
+
     /** A job often goes on over the page. When there is room left, the start of the next page follows. */
-    private suspend fun withNextPage(document: CarDocument, page: DocumentPage, excerpt: String, room: Int, found: List<DocumentPage>): String {
+    private suspend fun withNextPage(document: CarDocument, page: DocumentPage, excerpt: String, room: Int, found: List<DocumentPage>, use: (String) -> String? = { it }): String {
         val left = room - excerpt.length
         if (document.kind == DocumentKind.IMAGE || left < SHORT_EXCERPT || found.any { it.documentId == page.documentId && it.number > page.number && it.number <= page.number + 1 }) return excerpt
-        val next = dao.pagesAfter(page.documentId, page.number, 1).firstOrNull()?.text?.trim().orEmpty()
+        val next = dao.pagesAfter(page.documentId, page.number, 1).firstOrNull()?.text?.let(use)?.trim().orEmpty()
         return if (next.isEmpty()) excerpt else "$excerpt\n(next page:) ${PageSearch.cut(next, left - 20)}"
     }
 
@@ -171,14 +183,16 @@ class GarageRepository(
         val search = PageSearch.forQuestion(job)
         val value = PageSearch.forQuestion("$job $settings")
         if (search.isEmpty) return@withContext emptyList()
-        val ranked = search.rank(candidates(carId, search), JobPages::usefulness).distinctBy { it.text }
+        val years = years(carId)
+        val ranked = search.rank(candidates(carId, search)) { JobPages.usefulness(it) * years.weight(it) }.filterNot { JobPages.isContents(it.text) }.distinctBy { it.text }
         val steps = ranked.take(work)
         val known = steps.map { it.text }.toSet()
-        val tables = candidates(carId, value).filter { it.text !in known }.distinctBy { it.text }
-            .map { it to JobPages.values(it.text, value) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(values).map { it.first }
+        val tables = candidates(carId, value).filter { it.text !in known && !JobPages.isContents(it.text) }.distinctBy { it.text }
+            .map { it to JobPages.values(it.text, value) * years.weight(it) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(values).map { it.first }
         (steps.map { it to search } + tables.map { it to value }).mapIndexedNotNull { index, (page, by) ->
             val length = excerpts.getOrElse(index) { excerpts.last() }
-            dao.document(page.documentId)?.let { FoundPage(it, page, withNextPage(it, page, by.excerpt(page.text, length), length, steps)) }
+            val about = page.copy(text = JobPages.about(page.text, job))
+            dao.document(page.documentId)?.let { FoundPage(it, about, withNextPage(it, page, by.excerpt(about.text, length), length, steps) { next -> JobPages.about(next, job).takeUnless { text -> JobGuide.isAboutAnother(text, job) } }, years.other(page)) }
         }
     }
 
@@ -256,6 +270,9 @@ class GarageRepository(
 
     private companion object {
         const val SHORT_EXCERPT = 320
+
+        /** How much a page for other model years counts beside one for the car. */
+        const val OTHER_YEARS = 0.45
         const val MAX_CANDIDATES = 1_500
     }
 }

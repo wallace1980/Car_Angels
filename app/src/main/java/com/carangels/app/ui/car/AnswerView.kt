@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.carangels.app.R
@@ -89,7 +91,7 @@ private fun Item(item: AnswerBlock.Item) {
 }
 
 @Composable
-private fun AnswerTable(table: AnswerBlock.Table) {
+fun AnswerTable(table: AnswerBlock.Table) {
     val accent = Accent.LAVENDER.colors
     val shape = MaterialTheme.shapes.small
     // Columns with long texts get more room, within limits, so three columns stay readable on a phone.
@@ -101,6 +103,17 @@ private fun AnswerTable(table: AnswerBlock.Table) {
             maxOf(cells.maxOf { it.length }.coerceAtMost(24), word + 3).coerceIn(9, 26).toFloat()
         }
     }
+    // A column with only a word or a number, such as the source, is exactly as wide as that, so nothing in it breaks.
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyMedium
+    val density = LocalDensity.current
+    val widths = remember(table, style, density) {
+        table.header.indices.map { column ->
+            val cells = table.rows.map { it[column] } + table.header[column]
+            if (cells.any { it.length > SHORT_CELL }) return@map null
+            with(density) { cells.maxOf { measurer.measure(bold(it), style.copy(fontWeight = FontWeight.SemiBold), softWrap = false).size.width }.toDp() } + 18.dp
+        }.takeIf { all -> all.any { it == null } } ?: table.header.map { null }
+    }
     Column(Modifier.fillMaxWidth().clip(shape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)) {
         (listOf(table.header) + table.rows).forEachIndexed { index, row ->
             Row(
@@ -110,8 +123,8 @@ private fun AnswerTable(table: AnswerBlock.Table) {
                 row.forEachIndexed { column, cell ->
                     Text(
                         bold(cell),
-                        Modifier.weight(weights[column]).fillMaxHeight().padding(horizontal = 8.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.bodyMedium,
+                        (widths[column]?.let(Modifier::width) ?: Modifier.weight(weights[column])).fillMaxHeight().padding(horizontal = 8.dp, vertical = 6.dp),
+                        style = style,
                         color = if (index == 0) accent.ink else MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (index == 0) FontWeight.SemiBold else null,
                     )
@@ -120,6 +133,9 @@ private fun AnswerTable(table: AnswerBlock.Table) {
         }
     }
 }
+
+/** A table column with nothing longer than this does not take part in sharing the width. */
+private const val SHORT_CELL = 9
 
 /** Charts and drawings the app makes from the values of an answer. */
 @Composable
@@ -157,7 +173,7 @@ fun Resources.sketchWords() = SketchWords(
 )
 
 /** Models mark key terms as **bold**. Shows them that way instead of printing the asterisks. */
-private fun bold(text: String): AnnotatedString = buildAnnotatedString {
+fun bold(text: String): AnnotatedString = buildAnnotatedString {
     text.split("**").forEachIndexed { index, part ->
         if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
     }

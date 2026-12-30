@@ -5,7 +5,7 @@ import com.carangels.app.notes.NoteText
 
 /** What the model is asked for a job card, and how its answers are read. The card is there already, and the model only [adapt]s it to the car. */
 object GuideText {
-    class Task(val job: String, val question: String, val car: String, val excerpts: String, val values: String)
+    class Task(val job: String, val question: String, val car: String, val excerpts: String, val values: String, val version: String = "", val missing: List<String> = emptyList())
 
     fun instructions(language: AppLanguage) =
         "You are a master mechanic who writes job cards for a garage. The reader does the job alone, with this card beside the car, and needs every detail: where the part is, which tool and which size, " +
@@ -20,8 +20,12 @@ object GuideText {
      */
     fun adapt(task: Task, language: AppLanguage): String = buildString {
         start(task)
+        if (task.version.isNotEmpty()) {
+            appendLine("This car is ${task.version}. Manuals print several versions on one page: other years, engines, gearboxes, or left and right. Use only what is for this car. When an excerpt does not say which version a line is for, name the version it is printed under. Leave out lines that are clearly for another one.")
+        }
+        if (task.missing.isNotEmpty()) appendLine("No excerpt gives these values, so never write a number for them: ${task.missing.joinToString(", ")}.")
         appendLine("List every instruction that the excerpts give for exactly this job on this car, in the order of the work, in ${language.englishName}. One line for each, in this form. Keep the words STEP, TOOL and PART as they are:")
-        appendLine("STEP: the instruction in one or two full sentences, with the names and letters of the parts in the drawings, the torque, clearance, quantity or grade that belongs to it, and the number of the excerpt behind, like [1]")
+        appendLine("STEP: the instruction in one or two full sentences, with the names and letters of the parts in the drawings, how many bolts there are and in which order, which side or direction, the torque, clearance, quantity or grade that belongs to it, and the number of the excerpt behind, like [1]")
         appendLine("After the last STEP, only when an excerpt names them for this job:")
         appendLine("TOOL: a tool with its size [1]")
         appendLine("PART: a part or fluid with its grade, quantity or number [1]")

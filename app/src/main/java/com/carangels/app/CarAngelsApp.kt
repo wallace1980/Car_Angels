@@ -10,6 +10,7 @@ import com.carangels.app.ai.ModelRegistry
 import com.carangels.app.ai.ModelStore
 import com.carangels.app.ai.ModelUpdates
 import com.carangels.app.billing.PlayBilling
+import com.carangels.app.bills.BillReader
 import com.carangels.app.data.CarPhotoFinder
 import com.carangels.app.data.DocumentReader
 import com.carangels.app.data.DocumentStudy
@@ -20,11 +21,15 @@ import com.carangels.app.data.PagePictures
 import com.carangels.app.data.Store
 import com.carangels.app.guide.JobGuide
 import com.carangels.app.guide.ProcedureTexts
+import com.carangels.app.guide.Schematics
 import com.carangels.app.guide.ServiceNotes
 import com.carangels.app.notes.NoteWriter
 import com.carangels.app.notes.PageFigures
+import com.carangels.app.notes.StepFigures
 import com.carangels.app.service.ServiceFinder
 import com.carangels.app.service.SpecFinder
+import com.carangels.app.state.CarConditions
+import com.carangels.app.state.StateWriter
 import com.carangels.app.web.SiteScanner
 import com.carangels.app.web.WebFetcher
 import com.carangels.app.voice.Listener
@@ -63,6 +68,7 @@ class AppContainer(app: Application) {
         conversationLimit = { store.conversations.active.value.limit },
     )
     val service = database.service()
+    val state = database.state()
     val pictures = PagePictures(files)
     val photoFinder = CarPhotoFinder()
     val models = ModelStore(app, scope)
@@ -70,6 +76,10 @@ class AppContainer(app: Application) {
     val deviceProbe = DeviceProbe(app)
     val llm: LlmEngine = LiteRtLlmEngine(app, deviceProbe, aiSettings, models.files)
 
+    val bills = BillReader(app, files, pictures, llm)
+    val billFiles = files
+    val conditions = CarConditions(garage, service, state)
+    val stateWriter = StateWriter(state, llm, language)
     val study = DocumentStudy(dao, files, pictures, llm) { language.current }
 
     private val fetcher = WebFetcher()
@@ -81,8 +91,12 @@ class AppContainer(app: Application) {
     val siteScanner = SiteScanner(app, fetcher, garage, llm, store, scope)
     val serviceFinder = ServiceFinder(garage, web, llm, language)
     val specFinder = SpecFinder(garage, web, llm) { language.current }
-    val guide = JobGuide(garage, web, llm, language, ProcedureTexts(app))
-    val notes = NoteWriter(app, garage, service, pictures, PageFigures(), llm, language, guide)
+    private val procedureTexts = ProcedureTexts(app)
+    val guide = JobGuide(garage, web, llm, language, procedureTexts, state)
+    val schematics = Schematics(app, procedureTexts)
+    private val pageFigures = PageFigures()
+    val stepFigures = StepFigures(pictures, pageFigures)
+    val notes = NoteWriter(app, garage, service, pictures, pageFigures, stepFigures, schematics, llm, language, guide)
     val serviceNotes = ServiceNotes(notes, service, scope)
 
     init {

@@ -2,7 +2,7 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
-- **Install it:** `deliverables/CarAngels-0.8.1-arm64.apk`, for phones with Android 12 or newer
+- **Install it:** `deliverables/CarAngels-0.9.0-arm64.apk`, for phones with Android 12 or newer
 - **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
 - **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
 - **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -15,8 +15,9 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads pages with several columns and tables, and uses text recognition on scanned pages and pictures. A bar at the top shows how many documents are read and ready for the assistant.
 - **Videos and photos:** a model that can see and hear, such as Gemma 4, watches the videos and writes down what each moment shows and what is said. The assistant then uses them like pages of a manual.
-- **Assistant:** a question about a job gets a job card in the detail of a garage: safety, tools, parts, values, every step and the final checks. The steps come with the app, and the assistant adds what the car's own manual says, with the page. Ask about "step 5" to have it explained in single movements. A question about one value gets a short answer.
-- **Drawings:** the app draws torques, tyre pressures, fluids and the order of the wheel nuts from the values in an answer. Web answers can show diagrams from the pages found.
+- **Assistant:** a question about a job gets a job card in the detail of a garage: safety, tools, parts, values, every step and the final checks. The steps come with the app, and the assistant adds what the car's own manual says, with the page. The card also names each value the job needs that no source gives, and what garages have already done there. Ask about "step 5" to have it explained in single movements. A question about one value gets a short answer.
+- **Schematics:** 38 drawings of how parts work, such as a disc brake cut open, stand at the step they belong to, with a numbered legend. Drawings of the car's own manual appear at the step that cites their page, with a ring around the letters the step names.
+- **Drawings of values:** the app draws torques, tyre pressures, fluids and the order of the wheel nuts from the values in an answer. Web answers can show diagrams from the pages found.
 - **Protection:** values that are in no source get the mark ⚠, and an answer that goes in circles is stopped.
 - **Voice:** ask a question with the microphone, and let the phone read the answers aloud.
 - **Conversations:** each question can start a new conversation or continue a stored one.
@@ -24,6 +25,8 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
 - **Generated notes:** turns a conversation into a printable job card, with steps to tick off, tables, torques and drawings from the car's manuals.
 - **Service:** the services the car needs, found in the documents and completed from the web, then checked by the owner. Oil, filters, spark plugs, fluids and belts always come first. When no document names them, the app suggests the usual interval. It shows what is due, the distance driven, and the history.
+- **Out services:** work done by a garage. Scan the bill or describe the work, and the app makes a stamp with the date, the odometer, the garage and each thing that was replaced, repaired, serviced, checked or advised.
+- **Car state:** a drawing of the car with ten sections, from the engine to the interior, each with its state and the reasons for it. The owner can add, change and remove points.
 - **DIY notes:** tap a service to open its job card, or to have it written. One button writes all missing ones.
 - **Service timetable:** one row for each job and one column for each stop, by distance or by date.
 - **Car details:** lists to choose from, with 77 makes and about 500 collector models, and suggestions for most other fields. The app can also look up the technical details in the documents and on the web, and the owner ticks what is right.
@@ -75,7 +78,17 @@ A value                          # One to three sentences
 
 The app has complete procedures for 33 jobs, from the oil change to the head gasket, in all five languages. The assistant looks for the same job in the car's documents and adds their instructions to the right step as "On this car", with the page. So a small model cannot leave out a step.
 
-For any other job, the card shows how a garage works on any part, and says that it does. Add the workshop manual or switch on the web search to get the details of the car.
+For any other job, the steps of the car's manual appear in their own order, between "make it safe" and the last check. When no manual describes the job, the card shows how a garage works on any part, and says that it does.
+
+Before the first step, a card tells the owner what matters for this car:
+
+```text
+Missing values                   # Such as "Caliper bolts: torque". Look them up before you start
+Another version                  # The page found is for other years than this car
+Done before                      # What a garage did there, with the date and the odometer
+```
+
+Principle drawings show how a part works in general and are not to scale. The part of the car can look different, and the card says so.
 
 Three things protect the owner from the mistakes of small models:
 
@@ -94,6 +107,36 @@ Processor                        # When there is no usable graphics chip, or whe
 ```
 
 The app measures every longer answer and starts the model on the faster part next time. A hot phone, or one in power saving mode, uses half the processor cores. Phones with 12 GB of memory get longer excerpts from the documents. **Settings > This phone** shows what was chosen and why.
+
+### Out services
+
+In **Out services**, tap **Add work by a garage**:
+
+```text
+1. Scan, Photo or File           # The pages of the bill. Or only describe the work in your own words
+2. Read and analyse              # The app reads the date, odometer, garage, total and each line of work
+3. Check                         # Compare each line with the bill. Tap one to correct it
+4. This also settles             # Services of the timetable and open faults that this work has done. Untick what is wrong
+5. Make the stamp                # Now it counts for the timetable, the state of the car and the assistant
+```
+
+The date, the odometer and the total are only taken as printed, never from the model. Without a model, the app reads the bill with its own rules. What the garage only advised stays open until the owner marks it as done.
+
+### Car state
+
+Fixed rules decide about every colour, never the model:
+
+```text
+Urgent                           # Dangerous faults of the inspection, an overdue timing belt
+To do                            # Overdue services, major faults, advice about brakes, steering, suspension or tyres
+Watch                            # Services due soon, minor faults, other advice
+In order                         # Services on time. Work of a garage in the last 4 years, checks in the last 2
+Not known                        # Nobody has noted anything, or a service was never logged
+```
+
+A section is as good as its worst point. Tap a point to change or remove it, or add what you see yourself. A correction ends when the situation behind it changes, for example with the next inspection.
+
+**Write the summary** puts all points into one text. The app writes the state, the order and the reasons. The model only explains why each of the first five points matters, one at a time. The smallest models are not asked, because their explanations were often wrong.
 
 ### Service timetable
 
@@ -182,7 +225,7 @@ Sources                          # The pages and websites used
 
 A torque in a step is followed by the name the manual gives it. When the two do not match, the assistant mixed up two bolts, and the manual is right.
 
-A note has one or two pages, and up to four for a job with many steps. If it is too long, the letters get smaller first, then the drawings go, and then the last steps. The note says so when something was left out.
+A note has one or two pages, and up to six for a job card with many steps and drawings. If it is too long, the letters get smaller first, then the drawings go, and then the last steps. The note says so when something was left out.
 
 ## Limits to know about
 
@@ -191,6 +234,9 @@ A note has one or two pages, and up to four for a job with many steps. If it is 
 - **There is no backup.** When the phone is lost, so is the garage.
 - **Videos need a model that sees and hears**, which are Gemma 4 E2B and E4B. Until such a model has watched a video, it is only found by its title. Up to 60 moments of a video are read, in the background, so a long one takes time.
 - **The mark ⚠ only means "not found".** A value without it is printed in a source, but can still belong to another part.
+- **The built-in procedures and schematics have not been checked by a mechanic.** Compare each step with the car and its manual.
+- **The state of the car is only as good as its records.** The app cannot see the car, and "in order" means that a record says so.
+- **Bills must be checked.** Handwriting and unusual layouts can be misread. The scanner needs Google Play services, and the first scan needs the internet once.
 - **Small models follow a page too closely.** When a page describes two jobs, steps of the second one can appear in the answer.
 - **Search matches words**, with common workshop synonyms in the five languages. A question worded very differently from the manual can miss the right page.
 - **Found services need checking.** The app only accepts an interval that is printed on the page, but it can miss a job in an unusual chart, and a web page can be about another version of the car.
@@ -207,7 +253,7 @@ A note has one or two pages, and up to four for a job with many steps. If it is 
 
 ## What leaves the phone
 
-Documents, photos, conversations and notes stay on the phone. The app goes online for these things only:
+Documents, photos, bills, the state of the car, conversations and notes stay on the phone. The app goes online for these things only:
 
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
 - Downloading models from Hugging Face, and asking it once a day for new versions. It receives the names of the models in the app's list, and nothing about the cars.
@@ -220,7 +266,7 @@ Documents, photos, conversations and notes stay on the phone. The app goes onlin
 
 Old car sites often have no https, so the app may read public pages without it. Hugging Face, Wikimedia and DuckDuckGo always use https.
 
-Google's text recognition library, ML Kit, can also send usage statistics to Google. It processes the pictures on the phone.
+Google's text recognition and document scanner, both part of ML Kit, can also send usage statistics to Google. They process the pictures on the phone. Google Play services downloads the scanner before its first use.
 
 ## Run it on Windows
 
@@ -254,8 +300,8 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ### Files to deliver
 
 ```text
-deliverables/CarAngels-0.8.1-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
-deliverables/CarAngels-0.8.1.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/CarAngels-0.9.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-0.9.0.aab         # Upload to Google Play. It cannot be installed directly
 deliverables/SHA256SUMS.txt              # Checksums of both
 ```
 

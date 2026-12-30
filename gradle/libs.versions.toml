@@ -19,6 +19,7 @@ litert = "2.5.0"
 qnn = "2.50.0"
 pdfbox = "2.0.27.0"
 mlkitText = "16.0.1"
+documentScanner = "16.0.0"
 jsoup = "1.24.1"
 billing = "9.2.1"
 junit = "4.13.2"
@@ -50,6 +51,7 @@ litert-npu-qualcomm = { module = "com.google.ai.edge.litert:litert-npu-runtime-q
 qualcomm-qnn-runtime = { module = "com.qualcomm.qti:qnn-runtime", version.ref = "qnn" }
 pdfbox = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox" }
 mlkit-text = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitText" }
+mlkit-scanner = { module = "com.google.android.gms:play-services-mlkit-document-scanner", version.ref = "documentScanner" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 json = { module = "org.json:json", version.ref = "json" }

@@ -24,15 +24,19 @@ import java.time.LocalDate
         Conversation::class, ChatMessage::class, MessagePage::class, MessageLink::class, WebSite::class,
         ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
         SiteFile::class, Note::class, MessagePicture::class,
+        OutService::class, OutServiceItem::class, BillFile::class, StatePoint::class, StateReport::class,
     ],
-    version = 6,
+    version = 7,
     // Room writes these itself because they only add tables or columns. 2 to 3 changes data, so it is written by hand.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7),
+    ],
 )
 @TypeConverters(Dates::class)
 abstract class GarageDatabase : RoomDatabase() {
     abstract fun dao(): GarageDao
     abstract fun service(): ServiceDao
+    abstract fun state(): StateDao
 
     companion object {
         fun open(context: Context): GarageDatabase =

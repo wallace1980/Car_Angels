@@ -5,6 +5,8 @@ import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.carangels.app.R
+import com.carangels.app.guide.Schematic
+import com.carangels.app.guide.SchematicWords
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -28,7 +30,7 @@ class NotePdfTest {
 
     private val icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
 
-    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList(), sketches: List<Sketch> = emptyList(), checks: List<String> = emptyList()) = NoteContent(
+    private fun note(steps: List<NoteStep>, pictures: Int = 0, others: List<NoteRow> = emptyList(), sketches: List<Sketch> = emptyList(), checks: List<String> = emptyList(), notices: List<String> = emptyList(), drawings: Map<Int, NoteContent.Drawing> = emptyMap()) = NoteContent(
         title = "Front brake pad replacement",
         facts = listOf("Scarlett · 1967 Jaguar E-Type", "25 December 2026"),
         photo = Bitmap.createBitmap(600, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) },
@@ -51,6 +53,8 @@ class NotePdfTest {
         warningIcon = icon,
         titleFont = context.resources.getFont(R.font.jost),
         checks = checks,
+        notices = notices,
+        drawings = drawings,
     )
 
     private fun steps(count: Int, details: Int = 0) = List(count) { step -> NoteStep("Step number $step with a little text.", List(details) { "Detail $it of the work." }) }
@@ -62,6 +66,22 @@ class NotePdfTest {
         return PDDocument.load(file).use {
             assertEquals(pages, it.numberOfPages)
             pages to PDFTextStripper().getText(it).replace(Regex("\\s+"), " ")
+        }
+    }
+
+    @Test fun everyPrincipleDrawingIsPrintedWithItsLegend() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        fun asset(name: String) = app.assets.open("schematics/$name").bufferedReader().use { it.readText() }
+        val words = SchematicWords.read(asset("fr.txt"))
+        val drawer = SchematicDrawer()
+        for (part in Schematic.read(asset("drawings.txt")).values.chunked(4)) {
+            val drawings = part.mapIndexed { index, it ->
+                val said = words.getValue(it.key)
+                index to NoteContent.Drawing(said.title, it.height / Schematic.WIDTH, said.legend, said.notes) { canvas, x, y, width -> drawer.draw(canvas, it, x, y, width) }
+            }.toMap()
+            val (_, text) = print(note(steps(4), notices = listOf("Look up the torque first."), drawings = drawings))
+            assertTrue("Look up the torque first." in text)
+            for (drawing in drawings.values) for (line in drawing.legend.map { it.second } + drawing.notes + drawing.title) assertTrue(line, line.replace(Regex("\\s+"), " ") in text)
         }
     }
 

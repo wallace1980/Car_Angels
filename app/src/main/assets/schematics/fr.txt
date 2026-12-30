@@ -1,0 +1,225 @@
+@STANDS Soutenir la voiture
+1 Chandelle sur un sol ferme et plat
+2 Tête de la chandelle sous le point de levage du manuel, pas sous la tôle mince
+3 Cales des deux côtés d’une roue qui reste au sol
+4 Le cric sert seulement à lever. Il ne tient jamais la voiture pendant le travail
+@DRAIN_PLUG Bouchon de vidange du carter d’huile
+1 Bouchon de vidange
+2 Joint : toujours neuf
+3 Carter d’huile, en bas du moteur
+4 Bac un peu décalé : l’huile sort d’abord en arc
+5 Vu de dessous, le bouchon se desserre dans le sens inverse des aiguilles d’une montre
+@OIL_FILTER Filtre à huile : à visser (à gauche) et à cartouche (à droite)
+1 Joint : l’enduire d’huile neuve. Aucun ancien joint ne doit rester sur le moteur
+2 Filtre à visser : serrer à la main seulement
+3 Embout fileté du moteur
+4 Cartouche filtrante
+5 Cloche : bien droite dans sa gorge
+6 Vis centrale avec son propre joint : serrer au couple
+@DIPSTICK Jauge d’huile
+1 Repère inférieur
+2 Repère supérieur : ne jamais le dépasser
+3 Le niveau doit être entre les repères, près du supérieur
+@AIR_FILTER Filtre à air rond, en coupe
+1 Écrou papillon : serrer à la main
+2 Couvercle
+3 Élément filtrant, ses joints bien à plat sur les deux bords
+4 Admission : la garder couverte quand le couvercle est ôté
+@FUEL_FILTER Filtre à carburant sur la conduite
+1 Filtre : sa flèche indique le sens du carburant
+2 Collier, près du bout de la durite
+3 Embout du filtre : enfoncer la durite à fond
+4 Vient du réservoir
+5 Va au carburateur ou à l’injection
+@SPARK_PLUG Bougie et écartement
+1 Jauge de la bonne épaisseur : elle doit juste frotter dans l’écartement
+2 Électrode de masse : plier seulement celle-ci
+3 Électrode centrale : ne jamais appuyer dessus
+4 Filetage : commencer à la main
+5 Joint
+@COOLING Circuit de refroidissement
+1 Bouchon : ouvrir seulement à froid
+2 Durite supérieure : liquide chaud vers le radiateur
+3 Thermostat
+4 Pompe à eau
+5 Durite inférieure : liquide refroidi vers le moteur
+6 Robinet de vidange ou raccord de la durite inférieure
+7 Vis de purge à un point haut, s’il y en a une
+@BLEED_ORDER Ordre de purge habituel, conduite à gauche, avant de la voiture à gauche
+1 Arrière droit : la conduite la plus longue
+2 Arrière gauche
+3 Avant droit
+4 Avant gauche : la conduite la plus courte
+5 Maître-cylindre : garder son réservoir rempli
+- Avec la conduite à droite, gauche et droite s’inversent. Si le manuel donne un autre ordre, c’est le manuel qui compte.
+@BLEEDING Purger un frein
+1 Vis de purge : ouvrir d’un demi-tour, fermer avant que la pédale remonte
+2 Tuyau transparent bien ajusté : surveiller les bulles
+3 Le bout du tuyau reste dans le liquide
+4 Clé polygonale, posée avant le tuyau
+@GEARBOX_LEVEL Boîte de vitesses : niveau et vidange
+1 Bouchon de remplissage et de niveau : l’ouvrir en premier
+2 Bouchon de vidange au point le plus bas
+3 L’huile arrive au bord inférieur de l’orifice de niveau
+4 Orifice de niveau
+@AXLE_LEVEL Pont : niveau et vidange
+1 Bouchon de remplissage et de niveau : l’ouvrir en premier
+2 Bouchon de vidange, s’il y en a un
+3 L’huile arrive au bord inférieur de l’orifice de niveau
+4 Reniflard : ne doit pas être bouché
+@TIMING_BELT Courroie de distribution, principe
+1 Repère de la roue d’arbre à cames face au repère fixe
+2 Repère de la roue de vilebrequin face au repère fixe
+3 Tendeur côté mou
+4 Côté tendu : poser ici la courroie sans mou
+5 Tourner le moteur seulement par le vilebrequin et dans son sens de marche
+- Le nombre de roues, les repères et le sens changent d’un moteur à l’autre : suivre l’image du manuel.
+@VALVE_GAP Jeu aux soupapes avec culbuteurs
+1 Le jeu : entre le culbuteur et la queue de soupape
+2 Cale d’épaisseur : doit frotter légèrement
+3 Vis de réglage : la maintenir
+4 Contre-écrou : serrer, puis mesurer de nouveau
+5 Tige de culbuteur
+@POINTS_GAP Vis platinées (rupteur)
+1 L’écartement : se mesure contacts complètement ouverts
+2 Le toucheau est sur la pointe de la came
+3 Contact fixe et sa vis : desserrer et déplacer celui-ci
+4 Axe du contact mobile
+5 Came de l’allumeur
+@TIMING_MARKS Repères d’allumage
+0 Point mort haut
+1 Repère sur la poulie
+2 Échelle sur le moteur : les repères avant 0 donnent l’avance
+3 Sens de rotation
+4 Lampe stroboscopique sur le câble du cylindre 1
+- Le côté de l’échelle et le sens varient : les vérifier sur le moteur.
+@BELT_TENSION Tension de la courroie d’accessoires
+1 Appuyer avec le pouce au milieu du brin le plus long
+2 Vis de pivot : la desserrer d’abord
+3 Vis dans la patte à lumière
+4 Écarter l’alternateur pour tendre la courroie
+5 Poulie de vilebrequin
+@DISC_BRAKE Frein à disque, en coupe
+1 Disque de frein
+2 Plaquette : la garniture vers le disque
+3 Piston : le repousser bien droit et lentement
+4 Étrier
+5 Goupilles et ressort : les remplacer s’ils sont rouillés
+6 Vis de purge : toujours en haut
+7 Flexible : ne jamais laisser l’étrier pendre dessus
+@DRUM_BRAKE Frein à tambour, tambour déposé
+1 Cylindre de roue : doit être sec
+2 Garniture
+3 Ressort de rappel : noter ses trous
+4 Dispositif de réglage
+5 Ressort de maintien de la mâchoire
+6 Levier du frein à main, à l’arrière
+- Souvent, les mâchoires et les ressorts diffèrent entre l’avant et l’arrière du frein. Prendre une photo avant de démonter.
+@TYRE_WEAR Ce que montre l’usure d’un pneu
+1 Les deux bords : pression trop basse
+2 Le milieu : pression trop haute
+3 Un seul bord : géométrie ou articulations usées
+@WHEEL_NUTS Ordre de serrage des roues
+- Serrer dans l’ordre des numéros, toujours en croix, en deux ou trois passes. Faire la dernière au couple, la roue au sol.
+@GREASE_NIPPLE Graisser une articulation
+1 Graisseur : le nettoyer d’abord
+2 Embout de la pompe à graisse, bien droit sur le graisseur
+3 Arrêter quand le soufflet commence à gonfler
+4 Rotule
+@BATTERY Câbles de batterie, négatif à la masse
+1 Cosse négative : débrancher en premier, rebrancher en dernier
+2 Cosse positive : débrancher en second, rebrancher en premier
+3 Tresse de masse vers la caisse
+4 Bride qui tient la batterie
+- Certaines anciennes ont le positif à la masse. Alors le câble relié à la caisse, le positif, se débranche en premier.
+@CARBURETTOR Carburateur, principe
+1 Pointeau : laisse entrer l’essence
+2 Flotteur : sa hauteur règle le niveau
+3 Niveau d’essence dans la cuve
+4 Gicleur principal : le souffler, jamais de fil métallique
+5 Vis de richesse du ralenti
+6 Vis de butée du papillon : règle le régime de ralenti
+@WHEEL_PLAY Chercher du jeu : vu de face (à gauche) et de dessus (à droite)
+1 Mains en haut et en bas : jeu du roulement ou des rotules
+2 Mains devant et derrière : un jeu en plus vient de la direction
+3 Chandelle sous la voiture
+4 Rotule de biellette de direction
+@PEDAL_PLAY Garde de l’embrayage
+1 Garde : la course avant de sentir la résistance
+2 Pédale
+3 Réglage sur le câble, avec son contre-écrou
+4 Levier de débrayage sur la boîte
+@HAND_BRAKE Frein à main
+1 Levier : compter les crans
+2 Secteur denté
+3 Réglage avec son contre-écrou
+4 Palonnier : doit rester droit, frein serré
+5 Câble vers chaque roue arrière
+@WHEEL_BEARING Moyeu à roulements coniques, en coupe
+1 Joint : sa lèvre vers le roulement
+2 Roulement intérieur
+3 Roulement extérieur
+4 Rondelle d’appui
+5 Écrou de moyeu : règle le jeu
+6 Goupille fendue neuve
+7 Capuchon de graisse : ne pas le remplir entièrement
+@WATER_PUMP Pompe à eau, en coupe
+1 Joint neuf sur des faces propres
+2 Turbine
+3 Joint d’arbre
+4 Trou d’écoulement : du liquide ici signale un joint usé
+5 Roulement
+6 Bride de la poulie
+@THERMOSTAT Thermostat, en coupe
+1 La capsule de cire est tournée vers le moteur
+2 Trou d’air ou petit clapet en haut
+3 Collerette dans sa gorge, avec un joint neuf
+4 Ressort
+5 Sortie vers la durite supérieure
+6 Vis : serrer régulièrement
+@DISC_RUNOUT Mesurer le voile d’un disque de frein
+1 Touche à environ 10 mm du bord du disque
+2 Comparateur : mettre à zéro, puis faire un tour de disque
+3 Disque bien plaqué par des écrous de roue
+4 Disque de frein
+5 Support fixé à une pièce qui ne tourne pas
+@WHEEL_CYLINDER Cylindre de roue, en coupe
+1 Coupelle : ses lèvres vers le liquide
+2 Piston
+3 Ressort
+4 Soufflet
+5 Vis de purge
+6 Conduite de frein
+@DAMPER Amortisseur
+1 Silentbloc supérieur et écrou
+2 Silentbloc inférieur du haut
+3 Amortisseur : vertical
+4 Œil inférieur : serrer la voiture posée sur ses roues
+5 Cric sous le bras : il retient la charge du ressort
+@STARTER Démarreur
+1 Pignon : avance dans la couronne
+2 Couronne du volant moteur
+3 Moteur
+4 Solénoïde
+5 Gros câble de la batterie : débrancher d’abord la batterie
+6 Petit câble du contacteur
+7 Vis de fixation
+@CLUTCH Embrayage, en coupe
+1 Volant moteur
+2 Disque : le côté marqué pour le volant est tourné vers lui
+3 Mécanisme : desserrer régulièrement, en croix
+4 Butée
+5 Arbre de boîte
+6 Roulement pilote : le disque se centre dessus
+7 Fourchette
+@FUEL_PUMP Pompe à essence mécanique
+1 Came du moteur : la tourner pour qu’elle n’appuie pas
+2 Levier : posé contre la came, pas à côté
+3 Bride de fixation
+4 Membrane
+5 Du réservoir
+6 Vers le carburateur
+@HEAD_BOLTS Ordre des vis de culasse, exemple à dix vis
+- Serrer du centre vers l’extérieur, selon les étapes du manuel. Desserrer dans l’ordre inverse. Les numéros du manuel passent avant.
+@BOLT_ORDER Ordre pour un couvercle ou une bride
+- Visser toutes les vis à la main, puis serrer en croix en deux ou trois passes, la dernière au couple.

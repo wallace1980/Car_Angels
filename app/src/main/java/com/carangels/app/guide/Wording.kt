@@ -36,6 +36,15 @@ data class Wording(val name: String, val safety: List<String>, val tools: List<S
 class ProcedureTexts(private val app: Context) {
     private val read = HashMap<AppLanguage, Map<String, Wording>>()
 
+    /** The procedure whose stages a card has as its [steps], and the language they are in. Null when they come from somewhere else. */
+    fun find(steps: List<String>): Pair<Procedure, AppLanguage>? {
+        for (language in AppLanguage.entries) for (procedure in Procedures.library) {
+            val stages = of(procedure, language).stages
+            if (stages.size == steps.size && steps.first().startsWith(stages.first()) && steps.last().startsWith(stages.last())) return procedure to language
+        }
+        return null
+    }
+
     @Synchronized
     fun of(procedure: Procedure, language: AppLanguage): Wording {
         if (language == AppLanguage.ENGLISH) return procedure.wording

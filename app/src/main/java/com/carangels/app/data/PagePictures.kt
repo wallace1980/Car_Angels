@@ -26,8 +26,10 @@ class PagePictures(private val files: GarageFiles) {
         null
     }
 
-    fun pageCount(document: CarDocument): Int = try {
-        openPdf(files.document(document)) { it.pageCount }
+    fun pageCount(document: CarDocument): Int = pageCount(files.document(document))
+
+    fun pageCount(pdf: File): Int = try {
+        openPdf(pdf) { it.pageCount }
     } catch (e: SecurityException) {
         throw IOException("The PDF is protected by a password", e)
     }

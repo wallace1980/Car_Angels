@@ -1,0 +1,225 @@
+@STANDS Sostenere l’auto
+1 Cavalletto su terreno solido e piano
+2 Testa del cavalletto sotto il punto di sollevamento del manuale, non sotto la lamiera sottile
+3 Cunei ai due lati di una ruota che resta a terra
+4 Il cric serve solo a sollevare. Non regge mai l’auto mentre si lavora
+@DRAIN_PLUG Tappo di scarico della coppa dell’olio
+1 Tappo di scarico
+2 Rondella di tenuta: sempre nuova
+3 Coppa dell’olio, in basso sul motore
+4 Vaschetta un po’ di lato: all’inizio l’olio esce ad arco
+5 Visto da sotto, il tappo si allenta in senso antiorario
+@OIL_FILTER Filtro dell’olio: a vite (sinistra) e a cartuccia (destra)
+1 Guarnizione: bagnarla con olio nuovo. Nessuna vecchia guarnizione deve restare sul motore
+2 Filtro a vite: stringere solo a mano
+3 Attacco filettato del motore
+4 Cartuccia
+5 Bicchiere: ben dritto nella sua sede
+6 Vite centrale con la sua guarnizione: serrare alla coppia
+@DIPSTICK Astina dell’olio
+1 Tacca inferiore
+2 Tacca superiore: non superarla mai
+3 Il livello deve stare tra le tacche, vicino a quella superiore
+@AIR_FILTER Filtro dell’aria rotondo, in sezione
+1 Dado a farfalla: stringere a mano
+2 Coperchio
+3 Elemento filtrante, con le guarnizioni piane sui due bordi
+4 Aspirazione: tenerla coperta quando il coperchio è tolto
+@FUEL_FILTER Filtro del carburante sul tubo
+1 Filtro: la freccia indica il verso del carburante
+2 Fascetta, vicino all’estremità del tubo
+3 Attacco del filtro: infilare il tubo fino in fondo
+4 Arriva dal serbatoio
+5 Va al carburatore o all’iniezione
+@SPARK_PLUG Candela e distanza degli elettrodi
+1 Spessimetro della misura giusta: deve appena strisciare tra gli elettrodi
+2 Elettrodo di massa: piegare solo questo
+3 Elettrodo centrale: non premerci mai sopra
+4 Filetto: iniziare a mano
+5 Rondella di tenuta
+@COOLING Circuito di raffreddamento
+1 Tappo: aprire solo a freddo
+2 Manicotto superiore: liquido caldo al radiatore
+3 Termostato
+4 Pompa dell’acqua
+5 Manicotto inferiore: liquido raffreddato verso il motore
+6 Rubinetto di scarico o attacco del manicotto inferiore
+7 Vite di spurgo in un punto alto, se c’è
+@BLEED_ORDER Ordine di spurgo abituale, guida a sinistra, parte anteriore a sinistra
+1 Posteriore destra: il tubo più lungo
+2 Posteriore sinistra
+3 Anteriore destra
+4 Anteriore sinistra: il tubo più corto
+5 Pompa dei freni: tenere pieno il serbatoio
+- Con la guida a destra, sinistra e destra si scambiano. Se il manuale dà un altro ordine, vale il manuale.
+@BLEEDING Spurgare un freno
+1 Vite di spurgo: aprire di mezzo giro, chiudere prima che il pedale risalga
+2 Tubo trasparente ben aderente: osservare le bolle
+3 L’estremità del tubo resta nel liquido
+4 Chiave poligonale, messa prima del tubo
+@GEARBOX_LEVEL Cambio: livello e scarico
+1 Tappo di riempimento e livello: aprire prima questo
+2 Tappo di scarico nel punto più basso
+3 L’olio arriva al bordo inferiore del foro di livello
+4 Foro di livello
+@AXLE_LEVEL Differenziale: livello e scarico
+1 Tappo di riempimento e livello: aprire prima questo
+2 Tappo di scarico, se c’è
+3 L’olio arriva al bordo inferiore del foro di livello
+4 Sfiato: deve essere libero
+@TIMING_BELT Cinghia di distribuzione, principio
+1 Segno della ruota dell’albero a camme di fronte al segno fisso
+2 Segno della ruota dell’albero motore di fronte al segno fisso
+3 Tenditore sul lato lento
+4 Lato teso: qui la cinghia va montata senza gioco
+5 Girare il motore solo dall’albero motore e nel suo verso di marcia
+- Numero di ruote, segni e verso cambiano da motore a motore: usare la figura del manuale.
+@VALVE_GAP Gioco delle valvole con bilancieri
+1 Il gioco: tra il bilanciere e lo stelo della valvola
+2 Spessimetro: deve strisciare leggermente
+3 Vite di registro: tenerla ferma
+4 Controdado: stringerlo e misurare di nuovo
+5 Asta di spinta
+@POINTS_GAP Puntine
+1 La distanza: si misura con i contatti del tutto aperti
+2 Il pattino sta sulla punta della camma
+3 Contatto fisso con la sua vite: allentare e spostare questo
+4 Perno del contatto mobile
+5 Camma dello spinterogeno
+@TIMING_MARKS Segni di accensione
+0 Punto morto superiore
+1 Segno sulla puleggia
+2 Scala sul motore: i segni prima dello 0 sono l’anticipo
+3 Verso di rotazione
+4 Pistola stroboscopica sul cavo del cilindro 1
+- Il lato della scala e il verso cambiano: controllarli sul motore.
+@BELT_TENSION Tensione della cinghia dei servizi
+1 Premere con il pollice a metà del tratto più lungo
+2 Vite di snodo: allentarla per prima
+3 Vite nella staffa con asola
+4 Spostare l’alternatore verso l’esterno per tendere la cinghia
+5 Puleggia dell’albero motore
+@DISC_BRAKE Freno a disco, in sezione
+1 Disco del freno
+2 Pastiglia: il materiale d’attrito verso il disco
+3 Pistone: spingerlo dentro dritto e piano
+4 Pinza
+5 Perni e molla: sostituirli se arrugginiti
+6 Vite di spurgo: sempre in alto
+7 Tubo flessibile: non lasciarci mai appesa la pinza
+@DRUM_BRAKE Freno a tamburo senza tamburo
+1 Cilindretto: deve essere asciutto
+2 Guarnizione d’attrito
+3 Molla di richiamo: annotare i suoi fori
+4 Registro
+5 Molla di fermo della ganascia
+6 Leva del freno a mano, al posteriore
+- In molti freni le ganasce e le molle davanti e dietro sono diverse. Fare una foto prima di smontare.
+@TYRE_WEAR Che cosa mostra l’usura di una gomma
+1 I due bordi: pressione troppo bassa
+2 Il centro: pressione troppo alta
+3 Un solo bordo: assetto o snodi consumati
+@WHEEL_NUTS Ordine dei dadi delle ruote
+- Stringere nell’ordine dei numeri, sempre a croce, in due o tre giri. L’ultimo alla coppia, con la ruota a terra.
+@GREASE_NIPPLE Ingrassare uno snodo
+1 Ingrassatore: prima pulirlo
+2 Testina della pompa del grasso, dritta sull’ingrassatore
+3 Fermarsi quando la cuffia comincia a gonfiarsi
+4 Sfera dello snodo
+@BATTERY Cavi della batteria, negativo a massa
+1 Morsetto negativo: staccare per primo, collegare per ultimo
+2 Morsetto positivo: staccare per secondo, collegare per primo
+3 Cavo di massa alla carrozzeria
+4 Staffa che tiene la batteria
+- Alcune auto d’epoca hanno il positivo a massa. Allora il cavo collegato alla carrozzeria, il positivo, si stacca per primo.
+@CARBURETTOR Carburatore, principio
+1 Valvola a spillo: fa entrare la benzina
+2 Galleggiante: la sua altezza regola il livello
+3 Livello della benzina nella vaschetta
+4 Getto principale: soffiarlo, mai usare fil di ferro
+5 Vite della miscela del minimo
+6 Vite di fermo della farfalla: regola i giri del minimo
+@WHEEL_PLAY Cercare il gioco: visto davanti (sinistra) e dall’alto (destra)
+1 Mani in alto e in basso: gioco del cuscinetto o degli snodi
+2 Mani davanti e dietro: il gioco in più è nello sterzo
+3 Cavalletto sotto l’auto
+4 Testina dello sterzo
+@PEDAL_PLAY Gioco della frizione
+1 Gioco: la corsa finché si sente resistenza
+2 Pedale
+3 Registro del cavo, con il suo controdado
+4 Leva di disinnesto sul cambio
+@HAND_BRAKE Freno a mano
+1 Leva: contare gli scatti
+2 Settore dentato
+3 Registro con il suo controdado
+4 Bilanciere: deve stare dritto a freno tirato
+5 Cavo per ogni ruota posteriore
+@WHEEL_BEARING Mozzo con cuscinetti conici, in sezione
+1 Paraolio: il labbro verso il cuscinetto
+2 Cuscinetto interno
+3 Cuscinetto esterno
+4 Rondella di spinta
+5 Dado del mozzo: regola il gioco
+6 Copiglia nuova
+7 Coperchietto del grasso: non riempirlo del tutto
+@WATER_PUMP Pompa dell’acqua, in sezione
+1 Guarnizione nuova su superfici pulite
+2 Girante
+3 Tenuta dell’albero
+4 Foro di scolo: se esce liquido, la tenuta è consumata
+5 Cuscinetto
+6 Flangia della puleggia
+@THERMOSTAT Termostato, in sezione
+1 La capsula di cera è rivolta al motore
+2 Foro dell’aria o piccola valvola in alto
+3 Bordo nella sua sede, con guarnizione nuova
+4 Molla
+5 Uscita verso il manicotto superiore
+6 Viti: stringere in modo uniforme
+@DISC_RUNOUT Misurare lo svergolamento di un disco
+1 Tastatore a circa 10 mm dal bordo del disco
+2 Comparatore: azzerarlo e far fare un giro al disco
+3 Disco ben fissato con dadi della ruota
+4 Disco del freno
+5 Supporto fissato a una parte che non gira
+@WHEEL_CYLINDER Cilindretto del freno, in sezione
+1 Gommino: i labbri verso il liquido
+2 Pistoncino
+3 Molla
+4 Cuffia parapolvere
+5 Vite di spurgo
+6 Tubo del freno
+@DAMPER Ammortizzatore
+1 Gommino superiore e dado
+2 Gommino inferiore dell’attacco alto
+3 Ammortizzatore: in verticale
+4 Occhiello inferiore: serrare con l’auto sulle ruote
+5 Cric sotto il braccio: regge il carico della molla
+@STARTER Motorino di avviamento
+1 Pignone: avanza nella corona
+2 Corona del volano
+3 Motore
+4 Solenoide
+5 Cavo grosso della batteria: prima staccare la batteria
+6 Cavo sottile del blocchetto di accensione
+7 Viti di fissaggio
+@CLUTCH Frizione, in sezione
+1 Volano
+2 Disco: il lato segnato per il volano è rivolto al volano
+3 Spingidisco: allentare in modo uniforme, a croce
+4 Cuscinetto reggispinta
+5 Albero del cambio
+6 Cuscinetto pilota: il disco si centra su di esso
+7 Forcella
+@FUEL_PUMP Pompa meccanica della benzina
+1 Camma del motore: girarla in modo che non prema
+2 Leva: appoggiata alla camma, non di fianco
+3 Flangia di fissaggio
+4 Membrana
+5 Dal serbatoio
+6 Al carburatore
+@HEAD_BOLTS Ordine delle viti della testata, esempio con dieci viti
+- Serrare dal centro verso l’esterno, nelle fasi del manuale. Allentare nell’ordine opposto. I numeri del manuale vengono prima.
+@BOLT_ORDER Ordine per un coperchio o una flangia
+- Avvitare tutte le viti a mano, poi stringere a croce in due o tre giri, l’ultimo alla coppia.

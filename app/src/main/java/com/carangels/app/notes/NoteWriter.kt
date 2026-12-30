@@ -31,7 +31,9 @@ import com.carangels.app.data.VideoReader
 import com.carangels.app.guide.CardValue
 import com.carangels.app.guide.JobCard
 import com.carangels.app.guide.JobGuide
+import com.carangels.app.guide.Schematic
 import com.carangels.app.guide.Procedures
+import com.carangels.app.guide.Schematics
 import com.carangels.app.service.InspectionRules
 import com.carangels.app.ui.car.sketchWords
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +50,8 @@ class NoteWriter(
     private val service: ServiceDao,
     private val pictures: PagePictures,
     private val pageFigures: PageFigures,
+    private val stepFigures: StepFigures,
+    private val schematics: Schematics,
     private val llm: LlmEngine,
     private val language: LanguageSetting,
     private val guide: JobGuide,
@@ -138,11 +142,13 @@ class NoteWriter(
         // On paper there is no warning beside a value, so one that nobody can check is not printed.
         fun sure(text: String) = ValueCheck.replaceMarked(text, inManual)
         val byNumber = pages.associateBy { it.position }
+        val lookUp = words.getString(R.string.guide_look_up)
         fun source(value: CardValue): String = byNumber[value.source]?.caption(words) ?: links[value.source]?.substringBefore(": ") ?: words.getString(R.string.guide_from_car)
-        val (manual, other) = card.values.partition { it.source in byNumber }
+        val (missing, known) = card.values.partition { it.value == lookUp }
+        val (manual, other) = known.partition { it.source in byNumber }
         val cited = (card.steps + card.parts + card.tools + card.checks).flatMap { NoteText.CITATION.findAll(it).flatMap { match -> NUMBER.findAll(match.value) } }.map { it.value.toInt() } + card.values.mapNotNull { it.source }
         val used = pages.filter { it.position in cited }.ifEmpty { pages }
-        val rows = card.values.map { NoteRow(it.name, it.value) }
+        val rows = known.map { NoteRow(it.name, it.value) }
         val label = " ${words.getString(R.string.guide_on_this_car)} "
         val steps = card.steps.map { step ->
             val text = sure(step).replace("**", "")
@@ -150,12 +156,21 @@ class NoteWriter(
             NoteText.sentences(text.substringBefore(label)).let { NoteStep(it.first(), it.drop(1), own = text.substringAfter(label, "").takeIf(String::isNotEmpty)?.let { own -> label.trim() + " " + own }) }
         }
         fun NoteContent.Figure.isNew(others: List<NoteContent.Figure>) = others.none { it.caption == caption }
-        val drawings = figures(words, used)
+        val placed = stepFigures.of(card.steps, used).flatMap { (step, all) ->
+            val number: Int = step + 1
+            val name = words.getString(R.string.note_step, number)
+            all.map { NoteContent.Figure("$name · ${it.page.caption(words)}${it.marked.joinToString(", ").let { marked -> if (marked.isEmpty()) "" else " · $marked" }}", it.bitmap) }
+        }
+        val drawings = placed.ifEmpty { figures(words, used) }
+        val drawer = SchematicDrawer()
+        val principles = schematics.of(card).mapValues { (_, it) ->
+            NoteContent.Drawing(it.words.title, it.drawing.height / Schematic.WIDTH, it.words.legend, it.words.notes) { canvas, x, y, width -> drawer.draw(canvas, it.drawing, x, y, width) }
+        }
         NoteContent(
             title = title,
             facts = facts(car, words) + listOf(interval).filter { it.isNotEmpty() },
             photo = photo(car),
-            goal = if (card.isGeneral) words.getString(R.string.guide_general) else "",
+            goal = JobCard.Headings.of(words).intro(card).orEmpty(),
             steps = steps,
             parts = card.parts.map { part ->
                 // "Oil filter: a spin-on filter or an element" is a sentence, "Oil filter: C 104" a name and its value.
@@ -165,7 +180,10 @@ class NoteWriter(
             tools = card.tools.map { sure(it).replace(NoteText.CITATION, "").trimEnd('.') },
             manualValues = manual.map { NoteRow(it.name, it.value, source(it)) },
             values = other.map { NoteRow(it.name, it.value, source(it)) },
+            missing = missing.map { NoteRow(it.name, it.value) },
             safety = card.safety.map(::sure),
+            notices = card.notices,
+            drawings = principles,
             figures = (drawings + webFigures().filter { it.isNew(drawings) }).take(MAX_FIGURES),
             sketches = Sketches.of("| Part | Value |\n" + rows.joinToString("") { "| ${it.name} | ${it.value} |\n" } + "\n" + card.steps.joinToString("\n") { "1. $it" }),
             sketchWords = words.sketchWords(),
@@ -173,9 +191,9 @@ class NoteWriter(
             remarks = listOfNotNull(
                 later.takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_later), it) },
                 (pages.map { "[${it.position}] ${it.caption(words)}" } + links.toSortedMap().map { "[${it.key}] ${it.value}" }).takeIf { it.isNotEmpty() }?.let { NoteContent.Remark(words.getString(R.string.note_sources), it) },
-                NoteContent.Remark("", listOfNotNull(words.getString(R.string.guide_origin), words.getString(R.string.guide_no_values).takeIf { card.values.isEmpty() })),
+                NoteContent.Remark("", listOfNotNull(words.getString(R.string.guide_origin), words.getString(R.string.schematic_origin).takeIf { principles.isNotEmpty() }, words.getString(R.string.guide_no_values).takeIf { card.values.isEmpty() })),
             ),
-            words = noteWords(words).copy(goal = "", values = words.getString(R.string.note_values_other)),
+            words = noteWords(words).copy(goal = "", values = words.getString(R.string.note_values_other), missing = words.getString(R.string.note_values_missing)),
             icon = StepAction.entries.associateWith { icon(it.icon) }::getValue,
             warningIcon = icon(R.drawable.ic_warning),
             titleFont = app.resources.getFont(R.font.jost),
@@ -202,6 +220,7 @@ class NoteWriter(
         values = words.getString(R.string.note_values),
         safety = words.getString(R.string.note_safety),
         checks = words.getString(R.string.guide_checks),
+        notices = words.getString(R.string.guide_notices),
         warning = words.getString(R.string.note_warning),
         pageNumber = { page, all -> words.getString(R.string.page_of, page, all) },
         shortened = words.getString(R.string.note_shortened),

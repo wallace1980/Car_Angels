@@ -148,6 +148,9 @@ object CarPrompt {
         specs: List<CarSpec>,
         documents: List<CarDocument>,
         faults: List<String> = emptyList(),
+        /** What garages did, and what the state of the car shows now. */
+        work: List<String> = emptyList(),
+        open: List<String> = emptyList(),
         language: AppLanguage = AppLanguage.ENGLISH,
         fact: Boolean = false,
         step: Boolean = false,
@@ -201,6 +204,16 @@ object CarPrompt {
             appendLine("Faults from its last official inspection that are not fixed yet:")
             faults.take(MAX_FAULTS).forEach { appendLine("- $it") }
         }
+        if (work.isNotEmpty()) {
+            appendLine()
+            appendLine("Work that garages did on this car, from their bills. Do not advise to renew a part again that was renewed a short time ago:")
+            work.forEach { appendLine("- $it") }
+        }
+        if (open.isNotEmpty()) {
+            appendLine()
+            appendLine("What needs attention on this car now:")
+            open.take(MAX_FAULTS).forEach { appendLine("- $it") }
+        }
         if (documents.isNotEmpty()) {
             appendLine()
             appendLine("All documents of this car:")
@@ -225,6 +238,7 @@ object CarPrompt {
                 appendLine()
                 append("[${index + 1}] ${found.document.title}, ")
                 append(if (found.document.kind == DocumentKind.VIDEO) "video at ${VideoReader.clock(found.page.number)}" else "page ${found.page.number}")
+                append(found.otherYears?.let { ", for the years $it, NOT for this car: say so when you use it" }.orEmpty())
                 appendLine(if (found.page.hasPicture && found.document.kind == DocumentKind.PDF) " (has a picture)" else "")
                 appendLine(found.excerpt)
             }

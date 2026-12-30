@@ -61,7 +61,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @Composable
-private fun FormDialog(
+fun FormDialog(
     title: String,
     canSave: Boolean,
     onSave: () -> Unit,
@@ -81,7 +81,7 @@ private fun FormDialog(
 }
 
 @Composable
-private fun NumberField(@StringRes label: Int, value: String, suffix: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
+fun NumberField(@StringRes label: Int, value: String, suffix: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value,
         { onChange(it.filter(Char::isDigit).take(7)) },
@@ -95,7 +95,7 @@ private fun NumberField(@StringRes label: Int, value: String, suffix: String, mo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateButton(@StringRes label: Int, date: LocalDate?, allowFuture: Boolean, onChoose: (LocalDate) -> Unit) {
+fun DateButton(@StringRes label: Int, date: LocalDate?, allowFuture: Boolean, onChoose: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
     OutlinedButton({ open = true }, Modifier.fillMaxWidth()) {
         Text("${stringResource(label)}: ${date?.shown() ?: stringResource(R.string.date_choose)}")

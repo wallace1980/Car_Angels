@@ -106,6 +106,7 @@ import com.carangels.app.notes.caption
 import com.carangels.app.data.PagePictures
 import com.carangels.app.data.ShownPage
 import com.carangels.app.explain
+import com.carangels.app.guide.JobCard
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.EmptyState
 import com.carangels.app.ui.LoadingProgress
@@ -158,6 +159,8 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
     var enlarged by remember { mutableStateOf<MessagePicture?>(null) }
     var question by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val headings = remember(resources) { JobCard.Headings.of(resources) }
     val list = rememberLazyListState()
     // The list keeps its place when something is added, which would hide the new question, answer or pictures.
     LaunchedEffect(conversation?.id, messages.size, draft != null, pages.size, links.size) { list.scrollToItem(0) }
@@ -238,14 +241,16 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
                     val waiting = if (viewModel.searchingWeb) R.string.web_searching else R.string.assistant_thinking
                     val part = viewModel.guideStep?.let { (done, all) -> stringResource(R.string.guide_writing, (done + 1).coerceAtMost(all), all) }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (draft.isNotBlank()) Bubble(draft, fromOwner = false)
+                        val card = if (part == null) null else remember(draft, headings) { JobCard.read(draft, headings) }
+                        if (card != null) JobCardView(card, viewModel, emptyList(), onOpen = {}) else if (draft.isNotBlank()) Bubble(draft, fromOwner = false)
                         if (draft.isBlank() || part != null) Waiting(part ?: stringResource(waiting))
                     }
                 }
             }
             items(messages.asReversed(), key = { it.id }) { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Bubble(message.text, message.role == ChatRole.OWNER)
+                    val card = if (message.role == ChatRole.OWNER) null else remember(message.id, headings) { JobCard.read(message.text, headings) }
+                    if (card != null) JobCardView(card, viewModel, pagesByMessage[message.id].orEmpty(), onOpen = { page -> viewing = page }) else Bubble(message.text, message.role == ChatRole.OWNER)
                     if (message.role == ChatRole.ASSISTANT) SketchList(message.text)
                     if (message.role == ChatRole.ASSISTANT) {
                         val current = reading == message.id

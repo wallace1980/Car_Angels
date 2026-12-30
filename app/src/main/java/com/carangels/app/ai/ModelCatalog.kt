@@ -32,6 +32,9 @@ data class CatalogModel(
     val context: Int = 4096,
     val senses: Boolean = false,
 ) {
+    /** Whether it knows enough about cars to explain a fault. Smaller ones mix up parts and causes. */
+    val explains get() = quality >= 3
+
     val tested get() = ModelVersion(sha256, bytes, revision, published = null)
 
     fun url(version: ModelVersion) = "https://huggingface.co/$PUBLISHER/$repository/resolve/${version.revision}/$fileName"

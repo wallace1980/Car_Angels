@@ -36,8 +36,11 @@ data class ServiceItem(
 /** One time a job was done. */
 @Entity(
     tableName = "service_records",
-    foreignKeys = [ForeignKey(ServiceItem::class, ["id"], ["itemId"], onDelete = ForeignKey.CASCADE)],
-    indices = [Index("itemId")],
+    foreignKeys = [
+        ForeignKey(ServiceItem::class, ["id"], ["itemId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(OutService::class, ["id"], ["outServiceId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("itemId"), Index("outServiceId")],
 )
 data class ServiceRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -45,6 +48,8 @@ data class ServiceRecord(
     val doneOn: LocalDate,
     val odometerKm: Int? = null,
     val note: String = "",
+    /** The work of a garage it was part of. Null when the owner logged it alone. */
+    val outServiceId: Long? = null,
 )
 
 @Entity(
