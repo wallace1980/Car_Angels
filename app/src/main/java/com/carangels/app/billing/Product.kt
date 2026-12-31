@@ -24,6 +24,10 @@ enum class Product(val id: String, val cents: Int, val scans: Int = 0) {
     CONVERSATIONS_20("conversations_20", 349),
     CONVERSATIONS_UPGRADE("conversations_10_to_20", 149),
 
+    TRAININGS_5("trainings_5", 299),
+    TRAININGS_UNLIMITED("trainings_unlimited", 599),
+    TRAININGS_UPGRADE("trainings_5_to_unlimited", 299),
+
     SCANS_1("website_scans_1", 99, scans = 1),
     SCANS_5("website_scans_5", 399, scans = 5),
     ;

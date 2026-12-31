@@ -30,6 +30,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -44,7 +45,6 @@ import com.carangels.app.ui.BackButton
 private const val ASSISTANT = 1
 private const val SERVICE = 2
 private const val OUT_SERVICES = 3
-private const val NOTES = 5
 
 private val TABS = listOf(
     PillTab(R.string.car_tab_documents, R.drawable.ic_description, Accent.SKY),
@@ -52,7 +52,6 @@ private val TABS = listOf(
     PillTab(R.string.car_tab_service, R.drawable.ic_handyman, Accent.SAGE),
     PillTab(R.string.car_tab_out_services, R.drawable.ic_receipt_long, Accent.BUTTER),
     PillTab(R.string.car_tab_state, R.drawable.ic_vital_signs, Accent.ROSE),
-    PillTab(R.string.car_tab_notes, R.drawable.ic_sticky_note_2, Accent.PEACH),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +70,7 @@ fun CarScreen(
     val car by viewModel.car.collectAsStateWithLifecycle()
     val place by viewModel.place.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var notes by rememberSaveable { mutableStateOf(false) }
     // The colour of the car's stamp continues in the bar above its screens.
     val bar by animateColorAsState(place?.let { Accent.ofCar(it).colors.container } ?: MaterialTheme.colorScheme.surface, tween(300), label = "bar")
     val ink = place?.let { Accent.ofCar(it).colors.ink } ?: MaterialTheme.colorScheme.onSurface
@@ -103,9 +103,8 @@ fun CarScreen(
             PillTabs(TABS, tab) { tab = it }
             TabContent(tab, Modifier.weight(1f)) { shown ->
                 when (shown) {
-                    0 -> DocumentsTab(viewModel, onOpenStore)
-                    ASSISTANT -> AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels, onOpenStore, onOpenNotes = { tab = NOTES })
-                    NOTES -> NotesTab(viewModel, onOpenAssistant = { tab = ASSISTANT })
+                    0 -> DocumentsTab(viewModel, notes, onNotes = { notes = it }, onOpenStore, onOpenModels, onOpenAssistant = { tab = ASSISTANT })
+                    ASSISTANT -> AssistantTab(viewModel, car?.name.orEmpty(), onOpenModels, onOpenStore, onOpenNotes = { notes = true; tab = 0 })
                     SERVICE -> ServiceTab(serviceViewModel, onEditCar = onEdit, onOpenModels = onOpenModels)
                     OUT_SERVICES -> OutServicesTab(outServiceViewModel)
                     else -> StateTab(stateViewModel, onOpenModels)

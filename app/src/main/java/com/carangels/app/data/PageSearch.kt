@@ -125,11 +125,11 @@ class PageSearch private constructor(private val concepts: List<Set<String>>) {
 
         /** Words that say nothing about which page is wanted: English, French, Spanish, Italian, German. */
         private val IGNORED = (
-            "the and for with what which when where how does did can could should would you your this that these those from " +
+            "the and for with what which when where why how does did can could should would you your this that these those from " +
                 "into are was were have has had not but its about need want tell show give please help car cars vehicle own " +
                 "make get use using work way best change changing replace replacing repair repairing fix fixing remove " +
                 "removing install check checking picture pictures photo image diagram drawing schematic manual page " +
-                "les des une est sont dans pour avec sur que qui quoi quel quelle quels quelles comment quand mon mes son ses " +
+                "pourquoi perche warum wieso les des une est sont dans pour avec sur que qui quoi quel quelle quels quelles comment quand mon mes son ses " +
                 "votre vos cette ces faire fait dois doit peut puis faut voiture vehicule changer remplacer reparer verifier " +
                 "montrer montre moi image schema dessin manuel aux par pas plus " +
                 "los las una uno del con para por como cual cuales cuando donde mis sus este esta estos estas ser son hay hacer " +

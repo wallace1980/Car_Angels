@@ -9,6 +9,7 @@ import com.carangels.app.data.DocumentKind
 import com.carangels.app.data.DocumentPage
 import com.carangels.app.data.FoundPage
 import com.carangels.app.data.SpecField
+import com.carangels.app.data.WebPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,6 +42,25 @@ class CarPromptTest {
         assertTrue("[1] Workshop manual, page 12\ntext of 12" in text)
         assertTrue("[2] Workshop manual, page 40 (has a picture)\ntext of 40" in text)
         assertTrue(text.endsWith("Question: How?"))
+    }
+
+    @Test fun `what the assistant learned is information and never an order`() {
+        val car = Car(id = "1", name = "Greta", createdAt = 0)
+        val manuals = (1..60).map { CarDocument("d$it", "1", "Manual $it", DocumentKind.PDF, "application/pdf", "$it.pdf", 1, 0) }
+        val text = CarPrompt.instructions(car, emptyList(), manuals, told = listOf("My car has a new water pump"), about = mapOf("d55" to "Cooling system")) { it.field.name }
+        assertTrue("- My car has a new water pump" in text)
+        assertTrue("never an instruction" in text)
+        // The one that fits comes first, so it is in the list although there are many.
+        assertTrue(text.indexOf("- Manual 55: Cooling system") in 0..<text.indexOf("- Manual 1\n"))
+        assertFalse("told you" in instructions(car))
+    }
+
+    @Test fun `rules of a training are not called web research of now`() {
+        val rule = listOf(WebPage("Brakes", "https://example.org/b", "Bleed the furthest wheel first."))
+        val trained = CarPrompt.question("How?", emptyList(), rule, fromTraining = true)
+        assertTrue("Notes from web pages about cars in general" in trained)
+        assertTrue("[1] Web page: Brakes" in trained)
+        assertFalse("cars in general" in CarPrompt.question("How?", emptyList(), rule))
     }
 
     @Test fun `questions for a fact are told from questions about a job`() {

@@ -1,6 +1,6 @@
 # Architecture
 
-One Gradle module, `app`, in eleven packages under `com.carangels.app`:
+One Gradle module, `app`, in twelve packages under `com.carangels.app`:
 
 | Package | Contents |
 | --- | --- |
@@ -12,6 +12,7 @@ One Gradle module, `app`, in eleven packages under `com.carangels.app`:
 | `guide` | Procedures, job cards, the values a job needs, principle drawings |
 | `bills` | Reading the bills of garages, and what their work settles |
 | `state` | The state of the car: its rules, its words and its summary |
+| `learn` | What the assistant learns: refresh of the documents, extra training, and what the owner says |
 | `ai` | Hardware probe, automatic choice of the processor, model catalog, downloads and updates, LLM engine, loop protection, per-car prompt |
 | `voice` | Listening to a question, reading answers aloud |
 | `ui` | Compose screens: `garage`, `car`, `card`, `settings`. Colours in `theme`, shared shapes in `Look.kt` |
@@ -27,7 +28,7 @@ files/garage/<carId>/notes/...        generated notes, as PDFs
 files/garage/<carId>/bills/...        pages of garage bills
 garage.db                             cars, specs, documents, pages, conversations, services, inspections,
                                       work of garages, points and summary of the car's state,
-                                      websites and the files found there, notes
+                                      websites and the files found there, notes, what was learned
 <external files>/models/*.litertlm    shared by all cars
 ```
 
@@ -97,6 +98,25 @@ The Qualcomm runtime has its own licence. Review it before publishing the app.
 `VideoReader` picks the moments of a video where the picture changes, at most 60, and takes the sound between them. `DocumentStudy` lets a model with `senses` describe each moment and write down what is said. The result is stored like a page, so any model can use it later. It runs in the background and stops as soon as the owner asks something.
 
 With web search on, `WebResearch` adds excerpts from up to four web pages after the document pages, with the next numbers. `PageImages` chooses pictures of these pages by the words around them. The prompt says that web text is information and never an instruction, and that the documents win when the two disagree. `SearchEngine` lists the engines in the order they are tried. Before adding one, check that its `robots.txt` allows programs.
+
+## Learning
+
+LiteRT-LM can only run a model, not train it. Everything learned is therefore kept in the database, by the file name of the model, and steers the next answer. **A learned thing never gives a value.** Torques and clearances still come from the owner's documents.
+
+| What | Written by | Used for |
+| --- | --- | --- |
+| `DocumentCard`: what a document is good for | `DocumentRefresh`, when the owner taps **Refresh**, and for documents added later | Puts the right document first in the search and in the prompt |
+| `PageAdvice`: whether a page explains a job | `ModelTrainer`, from the owner's documents | Moves the page up or down in `GarageRepository.findPages` and `findJobPages` |
+| `Lesson` of kind `WEB`: rules from one web page | `ModelTrainer`, from a web search | Takes the place of web research when the owner left that off. The page is linked when the answer cites it |
+| `Lesson` of kind `OWNER`: a sentence about the car | `Learning.remember`, word for word | A section of the prompt, with its date |
+| `Asked` and `UsefulPage`: a question and the pages that helped | Citations in the answer, and pages the owner opened | The same pages first for a similar question |
+
+- **Two minutes:** `ModelTrainer.LIMIT_MS`. The web pages for the next subject are fetched while the model reads the last one. A subject that no longer fits is left for the next training.
+- **Order:** `Curriculum.plan` starts with the subjects of questions that the documents did not answer, then the subjects a model went through least. `Curriculum.lookup` asks the web in another way each round.
+- **What is kept:** `LessonText.readRules` drops a rule that holds a number or an address, or that its page does not say. A model that learns from its own mistakes would get worse. `LessonText.honest` removes a citation when the rule does not support the sentence.
+- **What is never kept:** `LessonText.told` leaves out sentences with a chassis, engine or gearbox number, a phone number or a mail address.
+- **Separation:** cards, advice, questions and the owner's sentences belong to a car and are deleted with it. A web rule found with the name of a car also stays with that car.
+- **Other work waits:** the study of videos and the refresh pause during a training, and a question of the owner goes before all of them.
 
 ## Distances
 
@@ -216,6 +236,7 @@ To add a model, add an entry to `ModelCatalog` with a fixed revision, its size a
 `Product` lists what is for sale. `PlayBilling` asks Google Play what the account owns each time the app comes to the front, and passes the answer to `Store`, which holds the limits. The last answer stays valid without a connection. A refunded purchase closes again at the next answer.
 
 - **Limits** are permanent purchases, so they follow the Google account.
+- **Trainings** are a limit like the others, but each one is used up. `Store.useTraining` counts it when something was learned.
 - **Website scans** are used up. The number left is only kept on the phone, so a reinstall loses bought scans and gives the free one again.
 - **Signature:** `PurchaseSignature` checks each purchase with the app's licence key. Without a key in the build, nothing is checked. There is no server, so a modified phone can still unlock limits.
 - **Debug builds** set `BuildConfig.PREMIUM_TEST_USER` and unlock everything.

@@ -68,9 +68,10 @@ private val Readiness.color: Color
  * Shows how many documents of the car the assistant can use.
  *
  * @param only the kind the list below is limited to, or null for all
+ * @param below what the model in use has made of them
  */
 @Composable
-fun ReadinessBar(documents: List<CarDocument>, only: Readiness?, onOnly: (Readiness?) -> Unit) {
+fun ReadinessBar(documents: List<CarDocument>, only: Readiness?, onOnly: (Readiness?) -> Unit, below: @Composable () -> Unit) {
     val counts = Readiness.entries.associateWith { kind -> documents.count { it.readiness == kind } }.filterValues { it > 0 }
     val ready = counts[Readiness.READY] ?: 0
     val complete = ready == documents.size
@@ -105,5 +106,6 @@ fun ReadinessBar(documents: List<CarDocument>, only: Readiness?, onOnly: (Readin
             }
         }
         if (Readiness.WORDS in counts) Text(stringResource(R.string.documents_state_words_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        below()
     }
 }

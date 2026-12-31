@@ -1,2 +1,2 @@
-13e860491c3374bff768270cb18b196ae77805eb47843ca92e699eeda442eb09  CarAngels-0.9.0-arm64.apk
-88bbec45f1daac2b8a4b1ef4bae4cfe7ab6edcfff4ef5ed6bef3a2ec689bf6ef  CarAngels-0.9.0.aab
+f112c82edaf5fe6c1809c11105807946333be75e37eda3e8b629ecb839d49021  CarAngels-1.0.0-arm64.apk
+ce6ebfe474ee9ed365b42c20c1aef353568f9b0437a7bc57e3c2473de45d8686  CarAngels-1.0.0.aab

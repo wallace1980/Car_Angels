@@ -1,5 +1,7 @@
 package com.carangels.app.ui.car
 
+import com.carangels.app.ui.MenuAction
+import com.carangels.app.ui.MoreMenu
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,13 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,7 +65,7 @@ fun Context.open(note: Note, file: File) = openFile(file, "${note.title}.pdf", P
 
 /** The PDF notes written from this car's conversations. */
 @Composable
-fun NotesTab(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
+fun NotesPage(viewModel: CarViewModel, onOpenAssistant: () -> Unit) {
     val notes = viewModel.notes.collectAsStateWithLifecycle().value ?: return
     val context = LocalContext.current
     var viewing by remember { mutableStateOf<Note?>(null) }
@@ -126,7 +122,6 @@ private fun NoteRow(
     note: Note, file: File, pictures: PagePictures, modifier: Modifier,
     onOpen: () -> Unit, onShare: () -> Unit, onOpenElsewhere: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit,
 ) {
-    var menu by remember { mutableStateOf(false) }
     val written = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(note.createdAt).atZone(ZoneId.systemDefault()))
     val accent = Accent.PEACH.colors
     Row(
@@ -153,14 +148,14 @@ private fun NoteRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onShare) { Icon(Icons.Default.Share, stringResource(R.string.notes_share, note.title)) }
-        Box {
-            IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.notes_more, note.title)) }
-            DropdownMenu(menu, { menu = false }) {
-                DropdownMenuItem({ Text(stringResource(R.string.notes_open_elsewhere)) }, { menu = false; onOpenElsewhere() })
-                DropdownMenuItem({ Text(stringResource(R.string.documents_rename)) }, { menu = false; onRename() })
-                DropdownMenuItem({ Text(stringResource(R.string.delete)) }, { menu = false; onDelete() })
-            }
-        }
+        MoreMenu(
+            note.title,
+            listOf(
+                MenuAction(stringResource(R.string.notes_share), onShare),
+                MenuAction(stringResource(R.string.notes_open_elsewhere), onOpenElsewhere),
+                MenuAction(stringResource(R.string.documents_rename), onRename),
+                MenuAction(stringResource(R.string.delete), onDelete),
+            ),
+        )
     }
 }

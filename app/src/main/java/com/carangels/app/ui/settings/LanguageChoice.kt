@@ -30,17 +30,10 @@ import com.carangels.app.LanguageSetting
 import com.carangels.app.R
 
 @Composable
-fun LanguageTab(setting: LanguageSetting) {
+fun LanguageChoice(setting: LanguageSetting) {
     val activity = LocalActivity.current
-    SettingsPage {
-        Heading(R.string.language_title)
-        LanguageList(setting.current) { language -> activity?.let { setting.choose(language, it) } }
-        Text(
-            stringResource(R.string.language_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    Heading(R.string.settings_language)
+    LanguageList(setting.current) { language -> activity?.let { setting.choose(language, it) } }
 }
 
 /** Asked once, at the first start. The phone's own language is chosen in advance. */

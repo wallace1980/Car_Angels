@@ -67,10 +67,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.carangels.app.R
 import com.carangels.app.ThemeMode
 import com.carangels.app.ThemeSetting
@@ -80,22 +82,32 @@ import com.carangels.app.ui.theme.isDark
 /** One choice in [PillTabs]. */
 class PillTab(@StringRes val label: Int, @DrawableRes val icon: Int, val accent: Accent)
 
+/** How much of its usual size a tab's name keeps at least. */
+private const val SMALLEST_NAME = 0.84f
+
 /**
- * Tabs with an icon in a coloured pill and the name below. They share the width when there is room for all of them.
- * On a narrow screen the row scrolls, and half of a tab at the edge shows that there are more.
+ * Tabs with an icon in a coloured pill and the name below. They share the width, and the names get a little smaller
+ * before a word would break. Only when that is not enough, the row scrolls, and half of a tab at the edge shows that
+ * there are more.
  */
 @Composable
 fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) = BoxWithConstraints(modifier.fillMaxWidth()) {
-    val room = maxWidth - 16.dp
-    val least = 76.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+    val room = maxWidth - 8.dp
+    // Without the usual gap between letters, which only takes room here.
+    val style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold)
+    val measurer = rememberTextMeasurer()
+    val words = tabs.flatMap { stringResource(it.label).split(' ') }
+    val longest = with(LocalDensity.current) { words.maxOf { measurer.measure(it, style).size.width }.toDp() } + 2.dp
+    val least = longest * SMALLEST_NAME
     val each = if (least * tabs.size <= room) room / tabs.size else room / ((room / least).toInt().coerceAtLeast(2) - 0.5f)
+    val size = style.fontSize * (each / longest).coerceIn(SMALLEST_NAME, 1f)
     val scroll = rememberScrollState()
     val density = LocalDensity.current
     LaunchedEffect(selected, each) {
         // The chosen tab in the middle, as far as the row goes.
         scroll.animateScrollTo(with(density) { (each * (selected + 0.5f) - room / 2).roundToPx() }.coerceAtLeast(0))
     }
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).selectableGroup().padding(horizontal = 8.dp, vertical = 8.dp)) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).selectableGroup().padding(horizontal = 4.dp, vertical = 8.dp)) {
         tabs.forEachIndexed { index, tab ->
             val chosen = index == selected
             val colors = tab.accent.colors
@@ -106,7 +118,7 @@ fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, 
                     .width(each)
                     .clip(MaterialTheme.shapes.small)
                     .selectable(chosen, role = Role.Tab) { onSelect(index) }
-                    .padding(vertical = 6.dp, horizontal = 2.dp),
+                    .padding(vertical = 6.dp),
                 Arrangement.spacedBy(4.dp),
                 Alignment.CenterHorizontally,
             ) {
@@ -116,8 +128,9 @@ fun PillTabs(tabs: List<PillTab>, selected: Int, modifier: Modifier = Modifier, 
                 Text(
                     stringResource(tab.label),
                     color = if (chosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (chosen) FontWeight.Bold else null,
+                    style = style,
+                    fontSize = size,
+                    fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

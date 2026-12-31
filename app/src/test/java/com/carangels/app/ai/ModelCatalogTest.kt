@@ -20,6 +20,11 @@ class ModelCatalogTest {
         assertTrue(ModelCatalog.models.any { "Mistral" in it.maker })
     }
 
-    @Test fun `sorting by download starts with the smallest`() =
-        assertEquals("Qwen 3 0.6B", ModelCatalog.models.sortedWith(ModelOrder.SIZE.comparator).first().name)
+    @Test fun `the suggested model is the best one that fits`() {
+        assertEquals("Gemma 4 E4B", ModelCatalog.best(11_400_000_000)?.name)
+        val small = checkNotNull(ModelCatalog.best(5_600_000_000))
+        assertTrue(small.name, small.phoneMemory <= 6)
+        assertTrue(ModelCatalog.models.none { it.phoneMemory <= 6 && it.quality > small.quality })
+        assertEquals(null, ModelCatalog.best(900_000_000))
+    }
 }

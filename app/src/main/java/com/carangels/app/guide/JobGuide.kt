@@ -17,6 +17,7 @@ import com.carangels.app.data.GarageRepository
 import com.carangels.app.data.PageSearch
 import com.carangels.app.data.StateDao
 import com.carangels.app.data.VideoReader
+import com.carangels.app.learn.Learning
 import com.carangels.app.notes.ManualValues
 import com.carangels.app.notes.NoteRow
 import com.carangels.app.notes.NoteText
@@ -46,6 +47,8 @@ class JobMaterial(
     val pages: List<FoundPage>, val web: WebFindings?, val webFailed: Throwable?,
     /** What garages already did on the parts of this job, one line each. */
     val done: List<String> = emptyList(),
+    /** The pages in [web] are rules from a training, not from a search of now. */
+    val fromTraining: Boolean = false,
 )
 
 /** Writes job cards: how one job is done on one car, step by step, with the values of its manual. */
@@ -56,6 +59,7 @@ class JobGuide(
     private val language: LanguageSetting,
     private val texts: ProcedureTexts,
     private val state: StateDao,
+    private val learning: Learning,
 ) {
     /** @param excerpts characters of each page, see [GarageRepository.findJobPages] */
     private class Room(val work: Int, val values: Int, val excerpts: List<Int>, val webPages: Int, val webExcerpt: Int)
@@ -80,7 +84,8 @@ class JobGuide(
         val words = "$job ${chosen.name}"
         val pages = garage.findJobPages(carId, words, chosen.settings, room.work, room.values, room.excerpts).filterNot { isAboutAnother(it.page.text, words) }
         var failure: Throwable? = null
-        val found = if (!useWeb) null else try {
+        val rules = if (useWeb) emptyList() else learning.rules(carId, words)
+        val found = if (!useWeb) rules.takeIf { it.isNotEmpty() }?.let { WebFindings(it, emptyList()) } else try {
             onWeb()
             // Repair pages are mostly in English, so its name in that language finds more.
             val query = "${car.identity} ${question.ifEmpty { chosen.name.ifEmpty { job } }} ${if (question.isEmpty()) "how to step by step torque" else ""}".trim()
@@ -94,7 +99,7 @@ class JobGuide(
         val done = PointText(language.resources(), car.unit).history(
             state.observeOutServices(carId).first(), words, MAX_DONE,
         ) { about.matches(it) >= maxOf(1, (about.size + 1) / 2) }
-        return JobMaterial(car, garage.observeSpecs(carId).first(), job, question, chosen, pages, found, failure, done)
+        return JobMaterial(car, garage.observeSpecs(carId).first(), job, question, chosen, pages, found, failure, done, fromTraining = rules.isNotEmpty())
     }
 
     /**
@@ -105,7 +110,7 @@ class JobGuide(
      * @param onDraft gets the card as it grows, and how many of its parts are done
      */
     suspend fun write(material: JobMaterial, pictures: List<ByteArray> = emptyList(), background: Boolean = false, onDraft: (JobCard, done: Int, all: Int) -> Unit): JobCard =
-        adapt(Work(material, room(material.web != null), language.current, texts.of(material.procedure, language.current), pictures, background, onDraft))
+        adapt(Work(material, room(material.web != null && !material.fromTraining), language.current, texts.of(material.procedure, language.current), pictures, background, onDraft))
 
     private inner class Work(
         val material: JobMaterial, val room: Room, val language: AppLanguage, val wording: Wording, val pictures: List<ByteArray>, val background: Boolean,
@@ -222,7 +227,7 @@ class JobGuide(
         val otherYears = material.pages.filter { it.otherYears != null }.distinctBy { it.document.id }
             .map { words.getString(R.string.guide_other_years, it.document.title, it.otherYears.toString(), material.car.year.toString()) }
         return listOfNotNull(
-            words.getString(R.string.guide_no_page).takeIf { material.pages.isEmpty() && material.web?.pages.isNullOrEmpty() },
+            words.getString(R.string.guide_no_page).takeIf { material.pages.isEmpty() && (material.fromTraining || material.web?.pages.isNullOrEmpty()) },
             missing.takeIf { it.isNotEmpty() }?.let { words.getString(R.string.guide_missing, it.joinToString("; ")) },
         ) + otherYears + material.done.map { words.getString(R.string.guide_done_before, it) }
     }
@@ -377,6 +382,12 @@ class JobGuide(
 
         /** How many words of a sentence a page must share. Only words of the trade are known in several languages, so fewer agree with a page in another one. */
         private fun needed(said: PageSearch, language: AppLanguage) = if (language == AppLanguage.ENGLISH) ceil(said.size * 0.6).toInt() else (said.size + 3) / 4
+
+        /** Whether [source] says something like [text], also when they are in different languages. */
+        fun agrees(text: String, source: String, language: AppLanguage): Boolean {
+            val said = PageSearch.forQuestion(text)
+            return !said.isEmpty && said.matches(source) >= maxOf(2, needed(said, language))
+        }
 
         /**
          * An addition with the page it comes from, or null when no page says it or the [general] texts already do.

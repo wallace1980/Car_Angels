@@ -26,23 +26,19 @@ import java.text.DateFormat
 import java.util.Date
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,20 +65,22 @@ import com.carangels.app.ai.CatalogModel
 import com.carangels.app.ai.DownloadState
 import com.carangels.app.ai.EngineState
 import com.carangels.app.ai.ModelCatalog
-import com.carangels.app.ai.ModelOrder
 import com.carangels.app.explain
 import com.carangels.app.ui.ConfirmDelete
 import com.carangels.app.ui.LoadingProgress
+import com.carangels.app.ui.MenuAction
+import com.carangels.app.ui.MoreMenu
 import java.io.File
 
 @Composable
-fun ModelsTab(viewModel: SettingsViewModel) {
+fun ModelsTab(viewModel: SettingsViewModel, onOpenStore: () -> Unit) {
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     val installed by viewModel.installed.collectAsStateWithLifecycle()
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     // Android has no file type for .litertlm, so every file is offered and the name is checked on import.
     val picker = rememberLauncherForActivityResult(OpenDocument()) { uri -> uri?.let(viewModel::import) }
-    var order by rememberSaveable { mutableStateOf(ModelOrder.QUALITY) }
+    // A phone too small for every model gets no suggestion, so it sees the whole list with what each one needs.
+    var more by rememberSaveable { mutableStateOf(ModelCatalog.best(viewModel.device.totalMemory) == null) }
     var deleting by remember { mutableStateOf<File?>(null) }
     var starting by remember { mutableStateOf<CatalogModel?>(null) }
     val status by viewModel.updates.status.collectAsStateWithLifecycle()
@@ -113,47 +112,47 @@ fun ModelsTab(viewModel: SettingsViewModel) {
             }
         }
 
-        if (installed.any { ModelCatalog.byFile(it.name) != null }) {
-            Updates(viewModel, status)
-            Reminder(viewModel.updates, notifications)
-        }
+        val updatable = installed.any { ModelCatalog.byFile(it.name) != null }
+        if (updatable) Updates(viewModel, status)
+        if (installed.isNotEmpty()) TrainingCard(viewModel, onOpenStore)
 
-        Heading(R.string.models_free)
-        Text(
-            stringResource(R.string.models_free_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-            ModelOrder.entries.forEach {
-                FilterChip(order == it, { order = it }, label = { Text(stringResource(it.label)) })
-            }
-        }
         val names = installed.map { it.name }
-        ModelCatalog.models.filterNot { it.fileName in names }.sortedWith(order.comparator).forEach { model ->
+        val best = ModelCatalog.best(viewModel.device.totalMemory)?.takeIf { it.fileName !in names }
+        // A download that was started from the longer list stays in view when that is folded again.
+        val (first, others) = ModelCatalog.models.filterNot { it.fileName in names }.sortedByDescending { it.quality }.partition { it == best || downloads[it.fileName] != null }
+        val offer = @Composable { model: CatalogModel ->
             key(model.fileName) {
                 FreeModel(
                     model = model,
                     bytes = viewModel.updates.version(model).bytes,
                     download = downloads[model.fileName],
-                    // Phones report a little less than the size on the box.
-                    fits = viewModel.device.totalMemory > model.phoneMemory * 0.85 * 1_000_000_000,
+                    fits = model.fits(viewModel.device.totalMemory),
                     onDownload = { starting = model },
                     onCancel = { viewModel.cancelDownload(model) },
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
+        if (best != null) Heading(R.string.models_recommended)
+        first.forEach { offer(it) }
 
-        Heading(R.string.models_own)
+        OutlinedButton({ more = !more }, Modifier.fillMaxWidth()) { Text(stringResource(if (more) R.string.models_less else R.string.models_more)) }
         val progress = viewModel.importProgress
+        if (more) {
+            if (updatable) Reminder(viewModel.updates, notifications)
+            if (others.isNotEmpty()) {
+                Heading(R.string.models_free)
+                Text(stringResource(R.string.models_free_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            others.forEach {
+                offer(it)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            Heading(R.string.models_own)
+            OutlinedButton({ picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = progress == null) { Text(stringResource(R.string.models_import)) }
+        }
         if (progress != null) {
             LinearProgressIndicator({ progress / 100f }, Modifier.fillMaxWidth())
             Text(stringResource(R.string.models_importing, progress))
-        } else {
-            OutlinedButton({ picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.models_import))
-            }
         }
         viewModel.importError?.let {
             Text(stringResource(R.string.models_import_failed, explain(it)), color = MaterialTheme.colorScheme.error)
@@ -327,13 +326,21 @@ private fun InstalledModel(
                 }
             }
             if (loaded) {
-                OutlinedButton(onUnload) { Text(stringResource(R.string.engine_unload)) }
+                Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(stringResource(R.string.models_in_use), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelLarge)
+                }
             } else {
                 Button(onLoad, enabled = !loading) { Text(stringResource(R.string.engine_load)) }
             }
-            IconButton(onDelete, enabled = !loading) {
-                Icon(Icons.Default.Delete, stringResource(R.string.models_delete, model.title))
-            }
+            MoreMenu(
+                model.title,
+                listOfNotNull(
+                    MenuAction(stringResource(R.string.engine_unload), onUnload).takeIf { loaded },
+                    MenuAction(stringResource(R.string.delete), onDelete),
+                ),
+                enabled = !loading,
+            )
         }
         if (engine is EngineState.Loading && engine.model == model.name) LoadingProgress(engine)
         if (download != null) DownloadProgress(download, onCancelUpdate)

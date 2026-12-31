@@ -35,6 +35,9 @@ data class CatalogModel(
     /** Whether it knows enough about cars to explain a fault. Smaller ones mix up parts and causes. */
     val explains get() = quality >= 3
 
+    /** @param totalMemory of the phone. It reports a little less than the size on the box. */
+    fun fits(totalMemory: Long) = totalMemory > phoneMemory * 0.85 * 1_000_000_000
+
     val tested get() = ModelVersion(sha256, bytes, revision, published = null)
 
     fun url(version: ModelVersion) = "https://huggingface.co/$PUBLISHER/$repository/resolve/${version.revision}/$fileName"
@@ -44,14 +47,11 @@ data class CatalogModel(
     }
 }
 
-enum class ModelOrder(@StringRes val label: Int, val comparator: Comparator<CatalogModel>) {
-    QUALITY(R.string.models_order_quality, compareByDescending { it.quality }),
-    SIZE(R.string.models_order_size, compareBy { it.bytes }),
-    MEMORY(R.string.models_order_memory, compareBy { it.memory }),
-}
-
 /** Chosen for phones: every model here peaks below 6 GB of memory. Figures are from the model cards, December 2026. */
 object ModelCatalog {
+    /** The one with the best answers that a phone with this memory can load, or null. */
+    fun best(totalMemory: Long): CatalogModel? = models.filter { it.fits(totalMemory) }.maxByOrNull { it.quality }
+
     val models = listOf(
         CatalogModel(
             name = "Gemma 4 E4B", maker = "Google", license = "Apache 2.0", summary = R.string.model_gemma4_e4b,

@@ -235,7 +235,7 @@ data class NoteText(val title: String, val parts: Map<NotePart, List<String>>) {
             plain(text).trim('"', '\'', '«', '»', '“', '”', '„', '.', ' ', '*').take(MAX_TITLE).takeIf { it.count(Char::isLetter) >= 4 }.orEmpty()
 
         /** After ".", "!" or "?" when a new sentence follows, but not after a short word such as "Nr." or "inkl.". A short unit such as "mm." can end one. */
-        private val SENTENCE_END = Regex("""(?:(?<=[\p{L}\d)%°]{4}[.;])|(?<=\s\p{Ll}{3}[.;])(?<!\s(?:max|min|abb|bzw|ggf|usw|etc|env|vol|pos|art|fig|dia|ref|réf|nos|acc|gem|inc)\.)|(?<=][.;])|(?<=\d-?W-?\d\d[.;])|(?<=\d\s?\p{L}{1,3}[.;])|(?<=[!?]))(?<!inkl\.|evtl\.)\s+(?=\p{Lu})""")
+        private val SENTENCE_END = Regex("""(?:(?<=[\p{L}\d)%°]{4}[.;])|(?<=\s\p{Ll}{3}[.;])(?<!\s(?:max|min|abb|bzw|ggf|usw|etc|env|vol|pos|art|fig|dia|ref|réf|nos|acc|gem|inc)\.)|(?<=][.;])|(?<=\d-?W-?\d\d[.;])|(?<=\d\s?\p{L}{1,3}[.;])|(?<=[!?]))(?<!inkl\.|evtl\.)\s+(?=[¿¡]?\p{Lu})""")
 
         fun sentences(line: String): List<String> = line.split(SENTENCE_END).map(String::trim).filter(String::isNotEmpty).ifEmpty { listOf(line) }
 

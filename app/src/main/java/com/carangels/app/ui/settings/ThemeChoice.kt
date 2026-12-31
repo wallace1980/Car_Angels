@@ -28,14 +28,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carangels.app.R
 import com.carangels.app.ThemeMode
 import com.carangels.app.ThemeSetting
-import com.carangels.app.ui.RoadScene
 
-/** Light, dark, or whatever the phone uses. The change shows at once in the picture below. */
+/** Light, dark, or whatever the phone uses. */
 @Composable
-fun AppearanceTab(theme: ThemeSetting) {
+fun ThemeChoice(theme: ThemeSetting) {
     val choice by theme.choice.collectAsStateWithLifecycle()
-    SettingsPage {
-        Heading(R.string.theme_title)
+    Heading(R.string.settings_appearance)
         Row(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(12.dp)) {
             ThemeMode.entries.forEach { mode ->
                 val colors = MaterialTheme.colorScheme
@@ -55,9 +53,6 @@ fun AppearanceTab(theme: ThemeSetting) {
                 }
             }
         }
-        RoadScene(Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.large), carAt = 0.5f)
-        Text(stringResource(R.string.theme_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 @get:DrawableRes

@@ -40,6 +40,11 @@ enum class ConversationPlan(override val limit: Int, override val product: Produ
     INCLUDED(5), PLUS(10, Product.CONVERSATIONS_10), MAX(20, Product.CONVERSATIONS_20, Product.CONVERSATIONS_UPGRADE)
 }
 
+/** How often a model can be trained, over all models together. */
+enum class TrainingPlan(override val limit: Int, override val product: Product? = null, override val upgrade: Product? = null) : Plan {
+    INCLUDED(2), PLUS(5, Product.TRAININGS_5), MAX(UNLIMITED, Product.TRAININGS_UNLIMITED, Product.TRAININGS_UPGRADE)
+}
+
 /**
  * What the user may use. Google Play is the source of truth: [setOwned] receives what the Google account owns. The last
  * answer is kept, so paid options also work without a connection.
@@ -93,6 +98,7 @@ class Store(context: Context, private val premium: Boolean = BuildConfig.PREMIUM
     val cars = Choice("carPlan", CarPlan.entries)
     val documents = Choice("plan", DocumentPlan.entries)
     val conversations = Choice("conversationPlan", ConversationPlan.entries)
+    val trainings = Choice("trainingPlan", TrainingPlan.entries)
 
     /**
      * Opens and closes the paid levels. What is already stored stays when a level ends, for example after a refund; only
@@ -106,7 +112,18 @@ class Store(context: Context, private val premium: Boolean = BuildConfig.PREMIUM
             _owned.value = if (complete) lasting else _owned.value + lasting
             prefs.edit { putStringSet(OWNED, _owned.value.map { it.id }.toSet()) }
         }
-        listOf(cars, documents, conversations).forEach { it.refresh() }
+        listOf(cars, documents, conversations, trainings).forEach { it.refresh() }
+    }
+
+    private val _trainingsUsed = MutableStateFlow(prefs.getInt(TRAININGS, 0))
+    val trainingsUsed: StateFlow<Int> = _trainingsUsed.asStateFlow()
+
+    val canTrain get() = _trainingsUsed.value < trainings.active.value.limit
+
+    fun useTraining() = synchronized(this) {
+        val used = _trainingsUsed.value + 1
+        prefs.edit { putInt(TRAININGS, used) }
+        _trainingsUsed.value = used
     }
 
     // Website scans are used up one by one. The first is free.
@@ -141,6 +158,7 @@ class Store(context: Context, private val premium: Boolean = BuildConfig.PREMIUM
 
     companion object {
         const val FREE_SITE_SCANS = 1
+        private const val TRAININGS = "trainingsUsed"
         private const val SCANS = "siteScans"
         private const val OWNED = "owned"
         private const val COUNTED = "countedPurchases"

@@ -22,7 +22,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
@@ -156,6 +155,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
     val useWeb = conversation?.useWeb ?: viewModel.newUsesWeb
     var choosing by rememberSaveable { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<ShownPage?>(null) }
+    val open = { page: ShownPage -> viewModel.opened(page); viewing = page }
     var enlarged by remember { mutableStateOf<MessagePicture?>(null) }
     var question by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
@@ -198,9 +198,6 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
                     overflow = TextOverflow.Ellipsis,
                 )
                 Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.conversation_choose))
-            }
-            IconToggleButton(readAloud, viewModel::setReadAloud) {
-                Icon(painterResource(if (readAloud) R.drawable.ic_volume_up else R.drawable.ic_volume_off), stringResource(R.string.speak_toggle))
             }
             IconButton(viewModel::startNewConversation, enabled = conversation != null) {
                 Icon(Icons.Default.Add, stringResource(R.string.conversation_new))
@@ -250,7 +247,7 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
             items(messages.asReversed(), key = { it.id }) { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val card = if (message.role == ChatRole.OWNER) null else remember(message.id, headings) { JobCard.read(message.text, headings) }
-                    if (card != null) JobCardView(card, viewModel, pagesByMessage[message.id].orEmpty(), onOpen = { page -> viewing = page }) else Bubble(message.text, message.role == ChatRole.OWNER)
+                    if (card != null) JobCardView(card, viewModel, pagesByMessage[message.id].orEmpty(), onOpen = open) else Bubble(message.text, message.role == ChatRole.OWNER)
                     if (message.role == ChatRole.ASSISTANT) SketchList(message.text)
                     if (message.role == ChatRole.ASSISTANT) {
                         val current = reading == message.id
@@ -262,11 +259,12 @@ private fun Conversation(viewModel: CarViewModel, carName: String, onOpenModels:
                             )
                         }
                     }
-                    pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = { page -> viewing = page }) }
+                    pagesByMessage[message.id]?.let { PageStrip(it, viewModel.pictures, onOpen = open) }
                     picturesByMessage[message.id]?.let { WebPictureStrip(it, viewModel, onOpen = { picture -> enlarged = picture }) }
                     linksByMessage[message.id]?.let { links ->
                         WebLinks(links)
-                        messages.lastOrNull { it.role == ChatRole.OWNER && it.id < message.id }?.let { BrowserButtons(viewModel, it.text) }
+                        // Under every answer they would repeat themselves.
+                        if (message.id == messages.last().id) messages.lastOrNull { it.role == ChatRole.OWNER }?.let { BrowserButtons(viewModel, it.text) }
                     }
                 }
             }

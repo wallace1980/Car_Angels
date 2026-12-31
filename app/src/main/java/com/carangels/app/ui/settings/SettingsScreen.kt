@@ -32,9 +32,7 @@ import com.carangels.app.ui.theme.Accent
 enum class SettingsTab(@StringRes val label: Int, @DrawableRes val icon: Int, val accent: Accent) {
     MODELS(R.string.settings_models, R.drawable.ic_memory, Accent.LAVENDER),
     STORE(R.string.settings_store, R.drawable.ic_storefront, Accent.PEACH),
-    APPEARANCE(R.string.settings_appearance, R.drawable.ic_palette, Accent.BUTTER),
-    LANGUAGE(R.string.settings_language, R.drawable.ic_translate, Accent.SKY),
-    PHONE(R.string.settings_phone, R.drawable.ic_smartphone, Accent.SAGE),
+    APP(R.string.settings_app, R.drawable.ic_smartphone, Accent.SAGE),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,11 +48,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, startTab: SettingsTab, onBack: 
             PillTabs(SettingsTab.entries.map { PillTab(it.label, it.icon, it.accent) }, tab.ordinal) { tab = SettingsTab.entries[it] }
             TabContent(tab.ordinal, Modifier.weight(1f)) { shown ->
                 when (SettingsTab.entries[shown]) {
-                    SettingsTab.MODELS -> ModelsTab(viewModel)
+                    SettingsTab.MODELS -> ModelsTab(viewModel, onOpenStore = { tab = SettingsTab.STORE })
                     SettingsTab.STORE -> StoreTab(viewModel)
-                    SettingsTab.APPEARANCE -> AppearanceTab(viewModel.theme)
-                    SettingsTab.LANGUAGE -> LanguageTab(viewModel.language)
-                    SettingsTab.PHONE -> PhoneTab(viewModel)
+                    SettingsTab.APP -> AppTab(viewModel)
                 }
             }
         }

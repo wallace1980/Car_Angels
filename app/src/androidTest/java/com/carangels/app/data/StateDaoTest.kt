@@ -39,7 +39,7 @@ class StateDaoTest {
             insert("inspections", "id" to 2, "carId" to "c", "inspectedOn" to day.minusMonths(1).toEpochDay(), "result" to "PASSED")
             insert("inspection_faults", "id" to 5, "inspectionId" to 2, "description" to "Brake pads worn", "level" to "MAJOR", "fixed" to 0)
         }
-        helper.runMigrationsAndValidate(NAME, 7, true).close()
+        helper.runMigrationsAndValidate(NAME, 8, true).close()
         return Room.databaseBuilder(instrumentation.targetContext, GarageDatabase::class.java, NAME).build()
     }
 

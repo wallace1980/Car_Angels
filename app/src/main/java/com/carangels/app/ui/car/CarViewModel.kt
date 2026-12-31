@@ -31,6 +31,8 @@ import com.carangels.app.data.WebSite
 import com.carangels.app.guide.JobCard
 import com.carangels.app.guide.Procedures
 import com.carangels.app.guide.StepSchematic
+import com.carangels.app.learn.Learning
+import com.carangels.app.learn.LessonText
 import com.carangels.app.notes.NoteText
 import com.carangels.app.notes.StepFigures
 import com.carangels.app.notes.ValueCheck
@@ -62,7 +64,7 @@ import kotlinx.coroutines.withContext
 /** Everything about a single car. The id is fixed for the life of the screen. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CarViewModel(
-    private val carId: String,
+    val carId: String,
     container: AppContainer,
 ) : ViewModel() {
     private val garage = container.garage
@@ -80,6 +82,8 @@ class CarViewModel(
     private val speaker = container.speaker
     private val listener = container.listener
     private val updates = container.updates
+    private val learning = container.learning
+    private val refresh = container.refresh
 
     /** A new version of the model in use, or null. */
     val modelReminder = updates.reminder
@@ -91,6 +95,10 @@ class CarViewModel(
     val place = garage.observeCars().map { cars -> cars.indexOfFirst { it.car.id == carId }.takeIf { it >= 0 } }.stateIn(viewModelScope, sharing, null)
     val documents = garage.observeDocuments(carId).stateIn(viewModelScope, sharing, null)
     val pictures = container.pictures
+
+    /** How many documents the loaded model has taken into account. */
+    val refreshStatus = refresh.observe(carId).stateIn(viewModelScope, sharing, null)
+    val refreshing = refresh.current
     val engine = llm.state
 
     val webSites = garage.observeWebSites(carId).stateIn(viewModelScope, sharing, emptyList())
@@ -221,6 +229,13 @@ class CarViewModel(
         }
     }
 
+    /** Lets the loaded model take every document of this car into account. With [again] it starts over. */
+    fun refreshDocuments(again: Boolean) {
+        viewModelScope.launch { refresh.refresh(carId, again) }
+    }
+
+    fun stopRefresh() = refresh.stop(carId)
+
     fun deleteDocument(document: CarDocument) {
         viewModelScope.launch { garage.deleteDocument(document) }
     }
@@ -343,24 +358,30 @@ class CarViewModel(
                 val points = PointText(words, car.unit)
                 val work = points.history(state.observeOutServices(carId).first(), asked)
                 val open = conditions.observe(carId).first().open.map(points::line)
+                val large = room.excerpt > SMALL_EXCERPT
+                val told = learning.told(carId, asked).take(if (large) MAX_TOLD else MAX_TOLD / 2)
                 val instructions = CarPrompt.instructions(
                     car,
                     specs,
                     garage.observeDocuments(carId).first(),
                     service.observeInspections(carId).first().firstOrNull()?.faults.orEmpty().filterNot { it.fixed }.map { it.description },
-                    work, open,
+                    work, open, told,
+                    learning.documents(carId, asked).entries.take(if (large) MAX_ABOUT else MAX_ABOUT / 2).associate { it.key to it.value },
                     language.current,
                     CarPrompt.asksForFact(question),
                     step != null,
                 ) { words.getString(it.field.label) }
                 val pages = garage.findPages(carId, asked, room.pages, room.pictures, room.excerpt)
                 garage.addMessage(id, ChatRole.OWNER, question)
+                val memory = learning.remember(car, question, answered = pages.isNotEmpty(), specs.filter { it.field.identifies }.map { it.value })
                 val found = if (useWeb) searchWeb(car, question, room) else null
+                // Without a web search, the rules from trainings take its place. A question for one value needs none.
+                val rules = if (useWeb || CarPrompt.asksForFact(question)) emptyList() else learning.rules(carId, asked, if (large) 2 else 1)
                 val looksAt = looksAt(pages, room.looksAt)
                 val sentences = SentenceReader()
                 var aloud = false
                 val request = ChatRequest(
-                    instructions, history, CarPrompt.question(question, pages, found?.pages, looksAt.map { it.first }, step),
+                    instructions, history, CarPrompt.question(question, pages, found?.pages ?: rules.takeIf { it.isNotEmpty() }, looksAt.map { it.first }, step, fromTraining = rules.isNotEmpty()),
                     pictures = looksAt.map { it.second }, limit = room.answer,
                 )
                 val check = ValueCheck(sources(car, specs, question, pages, found?.pages.orEmpty()) + work + open)
@@ -376,8 +397,11 @@ class CarViewModel(
                 answer(request)
                 // The old messages are what distracts a small model most.
                 if (draft?.let(CarPrompt::saysNothing) == true) answer(request.copy(history = emptyList()))
-                draft?.takeIf { it.isNotBlank() }?.let(check::mark)?.let {
-                    val message = garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, found?.pages.orEmpty())
+                draft?.takeIf { it.isNotBlank() }?.let(check::mark)?.let { LessonText.honest(it, pages.size, rules, language.current) }?.let {
+                    val cited = Learning.cited(it)
+                    val web = found?.pages ?: rules.takeIf { cited.any { number -> number > pages.size } }.orEmpty()
+                    val message = garage.addMessage(id, ChatRole.ASSISTANT, it.trim(), pages, web)
+                    learning.helped(memory, cited.mapNotNull { number -> pages.getOrNull(number - 1) }.map { page -> page.document to page.page.number })
                     // The number of a web page follows after those of the documents.
                     if (found != null) garage.addPictures(carId, message, found.pictures.map { WebPicture(it.caption, it.pageUrl, it.jpeg, if (it.source > 0) pages.size + it.source else 0) })
                     if (aloud) {
@@ -409,6 +433,8 @@ class CarViewModel(
             searchingWeb = false
         }
         webFailed = material.webFailed != null
+        val secrets = material.specs.filter { it.field.identifies }.map { it.value }
+        val memory = learning.remember(material.car, question, answered = material.pages.isNotEmpty(), secrets)
         val headings = JobCard.Headings.of(language.resources())
         val room = CarPrompt.room(checkNotNull(llm.state.value as? EngineState.Ready) { "no model is loaded" }, useWeb)
         val seen = looksAt(material.pages, room.looksAt).map { it.second }
@@ -419,7 +445,10 @@ class CarViewModel(
         }
         if (card.steps.isEmpty()) return
         val answer = card.markdown(headings)
-        val message = garage.addMessage(id, ChatRole.ASSISTANT, answer, material.pages, material.web?.pages.orEmpty())
+        val cited = Learning.cited(answer)
+        val web = material.web?.pages.orEmpty().takeUnless { material.fromTraining && cited.none { it > material.pages.size } }.orEmpty()
+        val message = garage.addMessage(id, ChatRole.ASSISTANT, answer, material.pages, web)
+        learning.helped(memory, cited.mapNotNull { material.pages.getOrNull(it - 1) }.map { it.document to it.page.number })
         material.web?.let { found -> garage.addPictures(carId, message, found.pictures.map { WebPicture(it.caption, it.pageUrl, it.jpeg, if (it.source > 0) material.pages.size + it.source else 0) }) }
         if (voice.readAloud.value) speaker.read(message, answer)
     }
@@ -453,6 +482,12 @@ class CarViewModel(
         } finally {
             searchingWeb = false
         }
+    }
+
+    /** The owner opened a page under an answer. The next answer to such a question looks there first. */
+    fun opened(shown: ShownPage) {
+        val question = messages.value.lastOrNull { it.role == ChatRole.OWNER && it.id < shown.messageId }?.text ?: return
+        viewModelScope.launch { learning.opened(carId, question, shown.document, shown.page) }
     }
 
     fun stop() {
@@ -508,6 +543,11 @@ class CarViewModel(
     private companion object {
         const val NEW = 0L
         const val MAX_TITLE = 60
+
+        /** A model with little room gets shorter excerpts, and less of what was learned. */
+        const val SMALL_EXCERPT = 1_000
+        const val MAX_TOLD = 6
+        const val MAX_ABOUT = 6
 
         /** Enough to read the labels of a drawing. */
         const val LOOK_WIDTH = 1024

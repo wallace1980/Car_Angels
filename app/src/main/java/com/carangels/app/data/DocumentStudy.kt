@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.ByteArrayOutputStream
 
 /**
@@ -40,15 +43,24 @@ class DocumentStudy(
     private val _progress = MutableStateFlow<Progress?>(null)
     val progress: StateFlow<Progress?> = _progress.asStateFlow()
 
-    fun start(scope: CoroutineScope) {
+    // The owner can ask for a second look while the first one goes on.
+    private val mutex = Mutex()
+
+    /** @param paused true while something more urgent needs the model */
+    fun start(scope: CoroutineScope, paused: Flow<Boolean>) {
         scope.launch(Dispatchers.IO) {
-            combine(llm.state.map { (it as? EngineState.Ready)?.senses == true }, dao.observeNextToStudy().map { it?.id }) { able, next -> next.takeIf { able } }
+            combine(llm.state.map { (it as? EngineState.Ready)?.senses == true }, dao.observeNextToStudy().map { it?.id }, paused) { able, next, wait -> next.takeIf { able && !wait } }
                 .distinctUntilChanged()
                 .collectLatest { id -> if (id != null) study(id) }
         }
     }
 
-    private suspend fun study(documentId: String) {
+    /** Looks at a photo or video again with the model of now. What an earlier one saw stays until there is something new. */
+    suspend fun lookAgain(documentId: String) = study(documentId, again = true)
+
+    private suspend fun study(documentId: String, again: Boolean = false) = mutex.withLock { studyNow(documentId, again) }
+
+    private suspend fun studyNow(documentId: String, again: Boolean) {
         val document = dao.document(documentId) ?: return
         try {
             val pages = dao.pagesOf(documentId)
@@ -56,12 +68,13 @@ class DocumentStudy(
             pages.forEachIndexed { index, page ->
                 _progress.value = Progress(documentId, index, pages.size)
                 // Already done before the app was closed.
-                if (StudyText.isStudied(page.text)) return@forEachIndexed
+                if (!again && StudyText.isStudied(page.text)) return@forEachIndexed
                 val until = pages.getOrNull(index + 1)?.let { VideoReader.second(it.number) } ?: video?.seconds
                 val seen = pictures.load(document, page.number, PICTURE_WIDTH)?.let { patiently(StudyText.LOOK, StudyText.look(document.title, language()), picture = jpeg(it)) }
                 val heard = video?.let { listen(it, VideoReader.second(page.number), checkNotNull(until)) }
                 if (dao.document(documentId) == null) return
-                dao.addPage(page.copy(id = 0, text = StudyText.add(page.text, seen.orEmpty(), heard.orEmpty())))
+                if (again && seen.isNullOrBlank() && heard.isNullOrBlank()) return@forEachIndexed
+                dao.addPage(page.copy(id = 0, text = StudyText.add(StudyText.forget(page.text), seen.orEmpty(), heard.orEmpty())))
             }
             dao.setStudied(documentId)
         } catch (e: CancellationException) {
@@ -122,6 +135,9 @@ object StudyText {
             "Do not guess the name of a part you do not recognise. Write in ${language.englishName}."
 
     fun isStudied(text: String) = SEEN in text || HEARD in text
+
+    /** The text of the page without what a model saw and heard. */
+    fun forget(text: String) = text.lines().filterNot { it.startsWith(SEEN.trim()) || it.startsWith(HEARD.trim()) }.joinToString("\n")
 
     fun add(text: String, seen: String, heard: String): String = buildString {
         append(text.trimEnd())

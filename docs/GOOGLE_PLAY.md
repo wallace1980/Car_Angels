@@ -12,14 +12,14 @@ These steps need the developer account, so its owner has to do them. Menu names 
 ## 2. Upload the app
 
 1. Create an app called **Car Angels**, type **App**, price **Free**.
-2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-0.9.0.aab`.
+2. Open **Internal testing**, create a release and upload `deliverables/CarAngels-1.0.0.aab`.
 3. Accept **Play App Signing**. Google then keeps the key that signs the app for owners, and yours only proves that an upload comes from you.
 
 The first upload fixes the app id `com.carangels.app` for good. Play Console refuses it if another developer already uses that id. In that case, change `applicationId` in `app/build.gradle.kts` and build again.
 
 ## 3. Create the products
 
-Create these eleven **one-time products** under the monetisation menu. The ids must match exactly. An id cannot be used again after it was deleted.
+Create these fourteen **one-time products** under the monetisation menu. The ids must match exactly. An id cannot be used again after it was deleted.
 
 | Product id | Name | Price |
 | --- | --- | --- |
@@ -32,12 +32,15 @@ Create these eleven **one-time products** under the monetisation menu. The ids m
 | `conversations_10` | 10 conversations | €1.99 |
 | `conversations_20` | 20 conversations | €3.49 |
 | `conversations_10_to_20` | From 10 to 20 conversations | €1.49 |
+| `trainings_5` | 5 trainings of a model | €2.99 |
+| `trainings_unlimited` | Unlimited trainings | €5.99 |
+| `trainings_5_to_unlimited` | From 5 to unlimited trainings | €2.99 |
 | `website_scans_1` | 1 website scan | €0.99 |
 | `website_scans_5` | 5 website scans | €3.99 |
 
 - Give each product one purchase option of the type **Buy**, not **Rent**, and activate it.
 - Let Play Console convert the prices to other currencies. The app shows the price Google returns, so a price can be changed in Play Console without a new version of the app.
-- The three "From ... to ..." products are only offered to owners of the smaller plan, so nobody pays twice.
+- The four "From ... to ..." products are only offered to owners of the smaller plan, so nobody pays twice.
 
 To change what a product contains, edit `app/src/main/java/com/carangels/app/billing/Product.kt`.
 

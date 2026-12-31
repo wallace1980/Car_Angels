@@ -173,7 +173,6 @@ private fun Summary(viewModel: StateViewModel, state: StateViewModel.State, onOp
             report == null || !state.upToDate -> Button(viewModel::write, Modifier.fillMaxWidth(), enabled = state.condition.points.isNotEmpty()) {
                 Text(stringResource(if (report == null) R.string.state_write else R.string.state_write_again))
             }
-            else -> OutlinedButton(viewModel::write, Modifier.fillMaxWidth()) { Text(stringResource(R.string.state_write_again)) }
         }
     }
 }

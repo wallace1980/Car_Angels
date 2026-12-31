@@ -31,10 +31,10 @@ import com.carangels.app.ui.theme.Accent
 import kotlin.math.roundToInt
 
 @Composable
-fun PhoneTab(viewModel: SettingsViewModel) {
+fun PhoneDetails(viewModel: SettingsViewModel) {
     val engine by viewModel.engine.collectAsStateWithLifecycle()
     val device = viewModel.device
-    SettingsPage {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(R.string.engine_auto_title)
         Text(stringResource(R.string.engine_auto_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(Accent.SKY.colors.container, Accent.SKY.colors.ink)) {
@@ -66,9 +66,6 @@ fun PhoneTab(viewModel: SettingsViewModel) {
             R.string.engine_condition,
             stringResource(if (device.hot) R.string.engine_hot else if (device.savingPower) R.string.engine_saving else R.string.engine_normal),
         )
-
-        Heading(R.string.privacy_title)
-        Text(stringResource(R.string.privacy_body))
     }
 }
 

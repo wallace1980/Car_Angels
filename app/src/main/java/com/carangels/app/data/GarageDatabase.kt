@@ -25,11 +25,13 @@ import java.time.LocalDate
         ServiceItem::class, ServiceRecord::class, OdometerReading::class, Inspection::class, InspectionFault::class,
         SiteFile::class, Note::class, MessagePicture::class,
         OutService::class, OutServiceItem::class, BillFile::class, StatePoint::class, StateReport::class,
+        Lesson::class, DocumentCard::class, PageAdvice::class, Asked::class, UsefulPage::class, TrainedTopic::class, Training::class,
     ],
-    version = 7,
+    version = 8,
     // Room writes these itself because they only add tables or columns. 2 to 3 changes data, so it is written by hand.
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
 )
 @TypeConverters(Dates::class)
@@ -37,6 +39,7 @@ abstract class GarageDatabase : RoomDatabase() {
     abstract fun dao(): GarageDao
     abstract fun service(): ServiceDao
     abstract fun state(): StateDao
+    abstract fun learn(): LearnDao
 
     companion object {
         fun open(context: Context): GarageDatabase =
@@ -153,6 +156,10 @@ abstract class GarageDao {
     /** Reads documents again that a version before [version] has read. */
     @Query("UPDATE documents SET readState = 'WAITING', pagesRead = 0, studied = 0 WHERE readState = 'READY' AND readBy < :version")
     abstract suspend fun readAgain(version: Int)
+
+    /** Tries the documents of a car again that could not be read. */
+    @Query("UPDATE documents SET readState = 'WAITING', pagesRead = 0 WHERE carId = :carId AND readState = 'FAILED'")
+    abstract suspend fun readFailedAgain(carId: String)
 
     @Query("UPDATE documents SET readState = :state, readBy = :version WHERE id = :documentId")
     abstract suspend fun finishReading(documentId: String, state: ReadState, version: Int)

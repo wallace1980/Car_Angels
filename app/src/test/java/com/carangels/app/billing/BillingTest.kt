@@ -3,6 +3,7 @@ package com.carangels.app.billing
 import com.carangels.app.data.CarPlan
 import com.carangels.app.data.ConversationPlan
 import com.carangels.app.data.DocumentPlan
+import com.carangels.app.data.TrainingPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -43,7 +44,7 @@ class BillingTest {
     }
 
     @Test fun `going up one level at a time never costs more than buying the top level`() {
-        for ((plus, max) in listOf(CarPlan.PLUS to CarPlan.MAX, DocumentPlan.PLUS to DocumentPlan.MAX, ConversationPlan.PLUS to ConversationPlan.MAX)) {
+        for ((plus, max) in listOf(CarPlan.PLUS to CarPlan.MAX, DocumentPlan.PLUS to DocumentPlan.MAX, ConversationPlan.PLUS to ConversationPlan.MAX, TrainingPlan.PLUS to TrainingPlan.MAX)) {
             assertTrue(cents(plus.product) < cents(max.product))
             assertTrue(cents(plus.product) + cents(max.upgrade) <= cents(max.product))
         }

@@ -6,8 +6,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.carangels.app.billing.Product
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.concurrent.thread
@@ -70,6 +72,25 @@ class StoreTest {
         assertEquals(4, store().siteScans.value)
         store().addBoughtScans("token-a", 5)
         assertEquals(4, store().siteScans.value)
+    }
+
+    @Test fun trainingsAreCountedOverAllModelsAndLevels() {
+        val store = store()
+        assertEquals(2, store.trainings.active.value.limit)
+        repeat(2) { store.useTraining() }
+        assertFalse(store.canTrain)
+        assertFalse("A restart gives nothing back", store().canTrain)
+
+        store.setOwned(setOf(Product.TRAININGS_5), complete = false)
+        repeat(2) { store.useTraining() }
+        assertTrue(store.canTrain)
+        store.useTraining()
+        assertFalse(store.canTrain)
+
+        assertEquals(Product.TRAININGS_UPGRADE, store.trainings.productFor(TrainingPlan.MAX))
+        store.setOwned(setOf(Product.TRAININGS_UPGRADE), complete = false)
+        repeat(20) { store.useTraining() }
+        assertTrue(store.canTrain)
     }
 
     @Test fun theTestUserCanTryEveryLevel() {

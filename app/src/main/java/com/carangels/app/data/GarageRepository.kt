@@ -3,6 +3,7 @@ package com.carangels.app.data
 import android.net.Uri
 import com.carangels.app.guide.JobGuide
 import com.carangels.app.guide.JobPages
+import com.carangels.app.learn.Learning
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -28,6 +29,8 @@ class GarageRepository(
     private val carLimit: () -> Int,
     private val documentLimit: () -> Int,
     private val conversationLimit: () -> Int,
+    /** What the assistant has learned about the pages for a question. */
+    private val learned: suspend (carId: String, question: String) -> Learning.Weights = { _, _ -> Learning.Weights.NONE },
 ) {
     val maxCars get() = carLimit()
 
@@ -121,7 +124,8 @@ class GarageRepository(
             if (search.isEmpty) return@withContext emptyList()
             // The same manual can be there twice, for example once added by hand and once from a website.
             val years = years(carId)
-            val ranked = search.rank(candidates(carId, search), years::weight).distinctBy { it.text }
+            val learned = learned(carId, question)
+            val ranked = search.rank(candidates(carId, search)) { years.weight(it) * learned.of(it) }.distinctBy { it.text }
             val best = ranked.take(forText)
             val shown = (ranked - best.toSet()).filter { it.hasPicture }.take(extraPictures)
             best.mapNotNull { page ->
@@ -184,7 +188,8 @@ class GarageRepository(
         val value = PageSearch.forQuestion("$job $settings")
         if (search.isEmpty) return@withContext emptyList()
         val years = years(carId)
-        val ranked = search.rank(candidates(carId, search)) { JobPages.usefulness(it) * years.weight(it) }.filterNot { JobPages.isContents(it.text) }.distinctBy { it.text }
+        val learned = learned(carId, job)
+        val ranked = search.rank(candidates(carId, search)) { JobPages.usefulness(it) * years.weight(it) * learned.of(it) }.filterNot { JobPages.isContents(it.text) }.distinctBy { it.text }
         val steps = ranked.take(work)
         val known = steps.map { it.text }.toSet()
         val tables = candidates(carId, value).filter { it.text !in known && !JobPages.isContents(it.text) }.distinctBy { it.text }

@@ -2,7 +2,7 @@
 
 An Android app for owners of rare and collector cars who maintain and repair them themselves. Each car has its own stamp, its own reference documents and its own maintenance assistant. The assistant is an LLM that runs on the phone.
 
-- **Install it:** `deliverables/CarAngels-0.9.0-arm64.apk`, for phones with Android 12 or newer
+- **Install it:** `deliverables/CarAngels-1.0.0-arm64.apk`, for phones with Android 12 or newer
 - **Tests, competitors and prices:** [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md)
 - **Sell it on Google Play:** [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
 - **How the code works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -14,16 +14,19 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Five languages:** English, French, Spanish, Italian and German, for the menus, the assistant's answers and the notes.
 - **Separate space per car:** documents, conversations, notes and service history belong to one car and are deleted with it.
 - **Documents:** import PDFs, pictures and videos. The app reads pages with several columns and tables, and uses text recognition on scanned pages and pictures. A bar at the top shows how many documents are read and ready for the assistant.
+- **Refresh for a new model:** one button lets the model in use go through every document of a car and note what each one is good for.
+- **Extra training:** a model goes through mechanics subjects for two minutes, with your documents and repair pages on the web. Each training adds to the last.
+- **It learns from you:** the assistant remembers what you say about your car, what you ask, and which pages helped. You can read and delete all of it.
 - **Videos and photos:** a model that can see and hear, such as Gemma 4, watches the videos and writes down what each moment shows and what is said. The assistant then uses them like pages of a manual.
 - **Assistant:** a question about a job gets a job card in the detail of a garage: safety, tools, parts, values, every step and the final checks. The steps come with the app, and the assistant adds what the car's own manual says, with the page. The card also names each value the job needs that no source gives, and what garages have already done there. Ask about "step 5" to have it explained in single movements. A question about one value gets a short answer.
 - **Schematics:** 38 drawings of how parts work, such as a disc brake cut open, stand at the step they belong to, with a numbered legend. Drawings of the car's own manual appear at the step that cites their page, with a ring around the letters the step names.
 - **Drawings of values:** the app draws torques, tyre pressures, fluids and the order of the wheel nuts from the values in an answer. Web answers can show diagrams from the pages found.
 - **Protection:** values that are in no source get the mark ⚠, and an answer that goes in circles is stopped.
-- **Voice:** ask a question with the microphone, and let the phone read the answers aloud.
+- **Voice:** ask a question with the microphone. A loudspeaker under each answer reads it aloud, or let the phone read every answer.
 - **Conversations:** each question can start a new conversation or continue a stored one.
 - **Web search:** a switch in each conversation lets the assistant read a few web pages too. The answer links to them, and the car's own documents take priority. Buttons repeat the search on Qwant or Google in the browser.
 - **Websites:** add the address of a site with manuals. The app lists up to 20 PDFs, videos and pictures it found there, and the owner imports all of them or a selection.
-- **Generated notes:** turns a conversation into a printable job card, with steps to tick off, tables, torques and drawings from the car's manuals.
+- **Generated notes:** the second page of the **Documents** tab. It turns a conversation into a printable job card, with steps to tick off, tables, torques and drawings from the car's manuals.
 - **Service:** the services the car needs, found in the documents and completed from the web, then checked by the owner. Oil, filters, spark plugs, fluids and belts always come first. When no document names them, the app suggests the usual interval. It shows what is due, the distance driven, and the history.
 - **Out services:** work done by a garage. Scan the bill or describe the work, and the app makes a stamp with the date, the odometer, the garage and each thing that was replaced, repaired, serviced, checked or advised.
 - **Car state:** a drawing of the car with ten sections, from the engine to the interior, each with its state and the reasons for it. The owner can add, change and remove points.
@@ -33,16 +36,17 @@ An Android app for owners of rare and collector cars who maintain and repair the
 - **Official inspection:** the rule in the car's home country, the next date, and the faults found at each inspection.
 - **Kilometres or miles:** set by the car's home country, and can be changed.
 - **ID card:** a trading card with the car's specifications for ordering parts, shared as a picture and text. Chassis, engine and gearbox numbers are hidden unless the owner shows them.
-- **Models:** ten free models for phones, with their size, including Ministral from Mistral AI. Download, load, import or delete them in **Settings > Models**. A bar shows the progress while a model loads.
+- **Models:** ten free models for phones, including Ministral from Mistral AI. **Settings > Models** suggests the best one for your phone, and **More models and options** shows the others.
 - **Automatic power:** the app chooses the NPU, the graphics chip or the processor by itself. There is nothing to set.
 - **Model updates:** one button updates all models. A reminder appears when the model in use has a newer version.
-- **Store:** larger limits, paid once through Google Play. The document limit is for each car, and the limit of conversations for all cars together. Scans are used up, and "+" adds to those left.
+- **Store:** larger limits, paid once through Google Play. The document limit is for each car. Conversations and trainings count for all cars and models together. Scans are used up, and "+" adds to those left.
 
 | | Free | Option 1 | Option 2 |
 | --- | --- | --- | --- |
 | Cars in the garage | 2 | 10 for €9.99 | Unlimited for €19.99 |
 | Reference documents for each car | 70 | 150 for €4.99 | 500 for €8.99 |
 | Stored conversations | 5 | 10 for €1.99 | 20 for €3.49 |
+| Trainings of a model | 2 | 5 for €2.99 | Unlimited for €5.99 |
 | Website scans | 1 | +1 for €0.99 | +5 for €3.99 |
 
 Owners who already have option 1 pay only the difference for option 2. The [report](ANALYSIS_REPORT.md#prices) explains the prices.
@@ -51,7 +55,7 @@ Owners who already have option 1 pay only the difference for option 2. The [repo
 
 ### Language
 
-The app asks for the language at the first start. Change it later in **Settings > Language**. On Android 13 and newer it is also in the phone's own settings for the app.
+The app asks for the language at the first start. Change it later in **Settings > App**. On Android 13 and newer it is also in the phone's own settings for the app.
 
 The owner's documents are not translated. The assistant reads them as they are and answers in the chosen language, so a French owner can use an English workshop manual.
 
@@ -96,6 +100,23 @@ Three things protect the owner from the mistakes of small models:
 - **Circles:** some models repeat themselves without end. The app stops them, keeps the useful part and limits the length.
 - **Empty answers:** when a model stops after a word, the app asks it once more.
 
+### Refresh and extra training
+
+A phone cannot change the file of a model: the software for running models on Android has no training. So the app keeps what a model learns beside it and uses that in its answers. Nothing of it reaches another car.
+
+```text
+Refresh                          # Documents tab. The model notes in one sentence what each document is good for
+                                 # A model that can see also looks at the photos and videos again
+Extra training                   # Settings > Models. Two minutes at most, with a bar and a stop button
+  1. Your documents              # Which pages really explain this job? They come first in later answers
+  2. The web                     # Advice from a repair page, with its address. Never a torque or another value
+Your conversations               # What you say about the car, word for word, and the pages that helped you
+```
+
+A training goes through 59 subjects, such as brakes, gearbox, traction and electrical faults. It starts with those you asked about and your documents did not explain. The next training goes on where the last one stopped. One that learned nothing does not count towards your trainings.
+
+**Settings > Models > See what it has learned** lists everything, with the web page it comes from. Delete a line, or forget everything. Each model has its own trainings and notes on documents. What you say yourself counts for all models.
+
 ### Power
 
 When a model starts, the app looks at the model file, the chip, the memory and the temperature:
@@ -106,7 +127,7 @@ Graphics chip                    # First choice for all other models, because it
 Processor                        # When there is no usable graphics chip, or when it proved faster here
 ```
 
-The app measures every longer answer and starts the model on the faster part next time. A hot phone, or one in power saving mode, uses half the processor cores. Phones with 12 GB of memory get longer excerpts from the documents. **Settings > This phone** shows what was chosen and why.
+The app measures every longer answer and starts the model on the faster part next time. A hot phone, or one in power saving mode, uses half the processor cores. Phones with 12 GB of memory get longer excerpts from the documents. **Settings > App > Details of this phone** shows what was chosen and why.
 
 ### Out services
 
@@ -148,7 +169,7 @@ From the web                     # Not ticked in advance. The page can be about 
 Usual practice                   # Essential services that no source names, with the interval workshops use for cars of this age
 ```
 
-The timetable shows the services the owner added. Red means overdue. An empty frame means that the job was never logged, so check it at the next stop. Tap a job to open its DIY note. The buttons below the timetable log a job or change its interval.
+The timetable shows the services the owner added. Red means overdue. An empty frame means that the job was never logged, so check it at the next stop. Tap a job to open its DIY note. The cards below the timetable log a job, and the menu of a card changes its interval.
 
 ### Voice
 
@@ -156,10 +177,11 @@ In a car's **Assistant** tab:
 
 ```text
 Microphone, in the question field   # Speak. The words appear as you talk, and the question is sent when you stop
-Speaker, above the conversation     # On: every new answer is read aloud while it is being written
 Speaker, under an answer            # Reads that answer only
 Stop reading                        # Appears while the phone reads
 ```
+
+To hear every new answer while it is being written, turn on **Settings > App > Read answers aloud**.
 
 The app uses the voices and the speech recognition of the phone, in the language of the app. It reads only with voices that work offline. If the phone has none for that language, the app says so and offers a button to the phone's voice settings.
 
@@ -167,7 +189,7 @@ When the phone cannot recognise speech by itself, the app asks before it uses th
 
 ### Model updates
 
-Once a day, the app asks Hugging Face for the newest version of each model. When the model in use has a newer one, a card appears in the garage and in the assistant. A phone notification appears too, if the owner allows it. **Settings > Models > Remind me of new versions** turns the reminder and the daily check off.
+Once a day, the app asks Hugging Face for the newest version of each model. When the model in use has a newer one, a card appears in the garage and in the assistant. A phone notification appears too, if the owner allows it. **Settings > Models > More models and options > Remind me of new versions** turns the reminder and the daily check off.
 
 **Update all models** first shows how much it will download. Then:
 
@@ -194,7 +216,7 @@ Google cannot be read by the app itself. Its [search service for programs](https
 
 ### Website scan
 
-1. In **Documents**, tap **Add website** and enter its address.
+1. In **Documents**, tap **Add documents > Add website** and enter its address.
 2. Tap the scan button. The app reads up to 80 pages of that site.
 3. Tick files in the list, or import all of them. Imported files count towards the document limit.
 
@@ -209,7 +231,7 @@ The list is kept with the website, so more files can be imported later. Scanning
 
 ### Generated notes
 
-In a conversation with at least one answer, tap **Make a PDF note**. The assistant writes the note, and the app puts it in the car's **Generated notes** tab, where it can be opened, shared, renamed or deleted.
+In a conversation with at least one answer, tap **Make a PDF note**. The assistant writes the note, and the app puts it in **Documents > Generated notes**, where it can be opened, shared, renamed or deleted.
 
 ```text
 Goal                             # One sentence
@@ -229,6 +251,8 @@ A note has one or two pages, and up to six for a job card with many steps and dr
 
 ## Limits to know about
 
+- **Training does not make a small model a large one.** It finds better pages and has advice at hand, but it still writes and reasons as before. Advice from the web can be wrong, so its source stands below the answer.
+- **Trainings are counted on the phone.** Removing the app deletes what was learned and gives the two free trainings again.
 - **Purchases are not tested yet.** The code is complete, but the products must first exist in the developer's Play Console account. Until then, the buy buttons say that Google Play cannot sell. Debug builds unlock everything.
 - **Bought website scans stay on the phone.** They are lost when the app is removed. The other options come back with **Restore my purchases**.
 - **There is no backup.** When the phone is lost, so is the garage.
@@ -253,12 +277,13 @@ A note has one or two pages, and up to six for a job card with many steps and dr
 
 ## What leaves the phone
 
-Documents, photos, bills, the state of the car, conversations and notes stay on the phone. The app goes online for these things only:
+Documents, photos, bills, the state of the car, conversations, notes and what the assistant has learned stay on the phone. The app goes online for these things only:
 
 - Finding car photos on Wikimedia Commons, which receives the make, model and year.
 - Downloading models from Hugging Face, and asking it once a day for new versions. It receives the names of the models in the app's list, and nothing about the cars.
 - Speaking a question, only on phones that cannot recognise speech by themselves, and only after the owner agrees. The phone's speech service may then send the recording to its provider.
 - Web search, when the owner turns it on in a conversation. DuckDuckGo receives the make, model, year and the question. The app then opens the pages found and loads pictures from them.
+- An extra training, when the owner starts one. DuckDuckGo receives the name of a mechanics subject, in every second round with the make, model and year of a car. It never receives questions, documents or what the owner said.
 - Opening the same search on Qwant or Google, when the owner taps the button. The browser then sends it.
 - Prices and purchases, which the Google Play app on the phone handles.
 - Looking for services or car details on the web, when the owner asks. The search contains the make, model and year, and never the chassis, engine or gearbox number.
@@ -300,8 +325,8 @@ adb shell cmd locale set-app-locales com.carangels.app --locales fr
 ### Files to deliver
 
 ```text
-deliverables/CarAngels-0.9.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
-deliverables/CarAngels-0.9.0.aab         # Upload to Google Play. It cannot be installed directly
+deliverables/CarAngels-1.0.0-arm64.apk   # Install directly on a phone. Everyone starts with the free limits
+deliverables/CarAngels-1.0.0.aab         # Upload to Google Play. It cannot be installed directly
 deliverables/SHA256SUMS.txt              # Checksums of both
 ```
 

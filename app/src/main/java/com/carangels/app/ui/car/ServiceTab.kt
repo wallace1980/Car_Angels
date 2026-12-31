@@ -1,5 +1,7 @@
 package com.carangels.app.ui.car
 
+import com.carangels.app.ui.MenuAction
+import com.carangels.app.ui.MoreMenu
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -29,7 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -401,8 +402,21 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
             Column(Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(item.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    IconButton({ editing = item }) { Icon(Icons.Default.Edit, stringResource(R.string.service_edit_named, item.title)) }
-                    IconButton({ deleting = item }) { Icon(Icons.Default.Delete, stringResource(R.string.models_delete, item.title)) }
+                    val last = due.service.last
+                    MoreMenu(
+                        item.title,
+                        listOfNotNull(
+                            MenuAction(stringResource(R.string.service_edit)) { editing = item },
+                            MenuAction(stringResource(R.string.diy_again)) { writeNote(item) }.takeIf { due.service.note != null && noteStates[item.id] == null },
+                            when {
+                                due.service.document != null -> MenuAction(stringResource(R.string.service_source_page, item.page ?: 1)) { viewing = due.service }
+                                item.url != null -> MenuAction(stringResource(R.string.service_source_web)) { context.openLink(item.url) }
+                                else -> null
+                            },
+                            last?.let { MenuAction(stringResource(R.string.service_remove_last)) { removing = it } },
+                            MenuAction(stringResource(R.string.delete)) { deleting = item },
+                        ),
+                    )
                 }
                 Text(intervalText(item.everyKm, item.everyMonths, unit))
                 if (item.usual) Text(stringResource(R.string.service_usual), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -410,15 +424,11 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                 if (due.state != DueState.NEVER_LOGGED) Meter(due.state, due.used)
                 Text(dueText(due, unit), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 due.service.last?.let { last ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            listOfNotNull(stringResource(R.string.service_last, last.doneOn.shown()), last.odometerKm?.let(unit::format), last.note.ifBlank { null }).joinToString(", "),
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        TextButton({ removing = last }) { Text(stringResource(R.string.service_remove)) }
-                    }
+                    Text(
+                        listOfNotNull(stringResource(R.string.service_last, last.doneOn.shown()), last.odometerKm?.let(unit::format), last.note.ifBlank { null }).joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 NoteProgress(noteStates[item.id], onStop = { viewModel.stopNote(item) })
                 FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -429,12 +439,6 @@ private fun Services(viewModel: ServiceViewModel, state: ServiceViewModel.State,
                         }
                     }
                     OutlinedButton({ logging = item }) { Text(stringResource(R.string.service_done)) }
-                    if (due.service.note != null && noteStates[item.id] == null) TextButton({ writeNote(item) }) { Text(stringResource(R.string.diy_again)) }
-                    if (due.service.document != null) {
-                        TextButton({ viewing = due.service }) { Text(stringResource(R.string.service_source_page, item.page ?: 1)) }
-                    } else if (item.url != null) {
-                        TextButton({ context.openLink(item.url) }) { Text(stringResource(R.string.service_source_web)) }
-                    }
                 }
             }
         }

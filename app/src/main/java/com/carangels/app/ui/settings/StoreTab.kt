@@ -49,6 +49,7 @@ fun StoreTab(viewModel: SettingsViewModel) {
     val cars by viewModel.carCount.collectAsStateWithLifecycle()
     val documents by viewModel.documentCount.collectAsStateWithLifecycle()
     val conversations by viewModel.conversationCount.collectAsStateWithLifecycle()
+    val trainings by store.trainingsUsed.collectAsStateWithLifecycle()
     val message by billing.message.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose(billing::clearMessage) }
 
@@ -79,6 +80,9 @@ fun StoreTab(viewModel: SettingsViewModel) {
             }
             PlanOption(viewModel, store.conversations, conversations, R.drawable.ic_forum, Accent.LAVENDER, R.string.store_conversations, R.string.store_conversations_body) {
                 stringResource(R.string.store_conversations_plan, it)
+            }
+            PlanOption(viewModel, store.trainings, trainings, R.drawable.ic_school, Accent.SAGE, R.string.store_trainings, R.string.store_trainings_body) { limit ->
+                if (limit == UNLIMITED) stringResource(R.string.store_trainings_unlimited) else stringResource(R.string.store_trainings_plan, limit)
             }
             SiteScans(viewModel)
             Text(stringResource(R.string.store_terms), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
